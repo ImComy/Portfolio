@@ -1,0 +1,34 @@
+import { type MetadataRoute } from "next";
+import { profile } from "@/data/profile";
+import { projects } from "@/data/projects";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date();
+
+  const staticRoutes: MetadataRoute.Sitemap = [
+    {
+      url: profile.siteUrl,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 1,
+    },
+    {
+      url: `${profile.siteUrl}/projects`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+  ];
+
+  const projectRoutes: MetadataRoute.Sitemap = projects
+    .filter((p) => p.kind === "case-study")
+    .map((p) => ({
+      url: `${profile.siteUrl}/projects/${p.slug}`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    }));
+
+  return [...staticRoutes, ...projectRoutes];
+}
+

@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light Mode — Warm editorial paper paired with sky/day (cerulean & cream clouds) */
+  --background: 40 28% 97%;
+  --surface: 38 22% 94%;
+  --surface-elevated: 0 0% 100%;
+  --foreground: 222 28% 12%;
+  --muted-foreground: 220 12% 40%;
+  --border: 36 16% 86%;
+  --accent: 211 65% 42%;
+  --accent-foreground: 0 0% 100%;
+  --warm: 26 70% 52%;
+}
+
+.dark {
+  /* Dark Mode — Midnight navy paired with sky/night (deep indigo & cobalt clouds) */
+  --background: 228 36% 7%;
+  --surface: 228 30% 11%;
+  --surface-elevated: 228 28% 14%;
+  --foreground: 220 20% 94%;
+  --muted-foreground: 220 14% 64%;
+  --border: 226 22% 18%;
+  --accent: 214 82% 68%;
+  --accent-foreground: 228 36% 7%;
+  --warm: 38 78% 65%;
+}
+
+@layer base {
+  html {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: hsl(var(--accent) / 0.22);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--accent));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* One-way pixel bleed helpers: strictly for atmosphere & companion sprites */
+.pixel-art {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Seamless horizontal GPU-composited cloud drift (2x tiled track) */
+@keyframes sky-drift-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes sky-drift-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes pixel-rain {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-18px, 640px, 0);
+  }
+}
+
+@keyframes pixel-snow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(16px, 640px, 0);
+  }
+}
+
+.animate-sky-drift-left {
+  animation-name: sky-drift-left;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.animate-sky-drift-right {
+  animation-name: sky-drift-right;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-sky-drift-left,
+  .animate-sky-drift-right {
+    animation: none !important;
+    transform: translate3d(0, 0, 0) !important;
+  }
+}
+
