@@ -1,15 +1,19 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { type Project } from "@/types/project";
 import { Tag } from "@/components/ui/Tag";
 import { Divider } from "@/components/ui/Divider";
+import { useI18n } from "@/components/layout/LocaleProvider";
 
 export interface CaseStudyLayoutProps {
   project: Project;
 }
 
 export function CaseStudyLayout({ project }: CaseStudyLayoutProps): React.ReactElement {
+  const { t } = useI18n();
   const { caseStudy } = project;
 
   return (
@@ -18,8 +22,8 @@ export function CaseStudyLayout({ project }: CaseStudyLayoutProps): React.ReactE
         href="/projects"
         className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-        <span>All projects</span>
+        <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
+        <span>{t("projects.allProjectsBack")}</span>
       </Link>
 
       <header className="mt-8 space-y-4">
@@ -47,8 +51,8 @@ export function CaseStudyLayout({ project }: CaseStudyLayoutProps): React.ReactE
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
             >
-              <span>Live site</span>
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("projects.liveSite")}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
             </a>
           )}
           {project.links.github && (
@@ -58,8 +62,8 @@ export function CaseStudyLayout({ project }: CaseStudyLayoutProps): React.ReactE
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
             >
-              <span>Source</span>
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("projects.source")}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
             </a>
           )}
         </div>
@@ -77,21 +81,21 @@ export function CaseStudyLayout({ project }: CaseStudyLayoutProps): React.ReactE
         <div className="max-w-prose space-y-10 text-[15px] leading-[1.7] text-foreground/90">
           <section className="space-y-2.5">
             <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Context
+              {t("projects.context")}
             </h2>
             <p>{caseStudy.context}</p>
           </section>
 
           <section className="space-y-2.5">
             <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Problem
+              {t("projects.problem")}
             </h2>
             <p>{caseStudy.problem}</p>
           </section>
 
           <section className="space-y-6">
             <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Approach
+              {t("projects.approach")}
             </h2>
             {caseStudy.approach.map((section) => (
               <div key={section.heading} className="space-y-2.5">
@@ -114,7 +118,7 @@ export function CaseStudyLayout({ project }: CaseStudyLayoutProps): React.ReactE
 
           <section className="space-y-2.5">
             <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Outcome
+              {t("projects.outcome")}
             </h2>
             <ul className="list-disc space-y-1.5 pl-5 text-foreground/85 marker:text-accent">
               {caseStudy.outcomes.map((outcome) => (

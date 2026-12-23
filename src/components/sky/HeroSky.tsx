@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { skyScenes } from "@/data/sky-scenes";
 import { type SkySceneId, type WeatherState } from "@/types/sky";
 import { useAtmosphere } from "@/hooks/useAtmosphere";
@@ -10,9 +10,9 @@ import { WeatherOverlay } from "@/components/sky/WeatherOverlay";
 import { cn } from "@/lib/cn";
 
 export interface HeroSkyProps {
-  /** Override the theme-synced scene (e.g., "dawn" or "dusk") */
+  /** Override the theme-synced scene */
   scene?: SkySceneId;
-  /** Future weather overlay slot (clear | rain | snow | fog) */
+  /** Override weather state */
   weather?: WeatherState;
   /** Future drop-in horizon/ground strip right above the dissolve edge */
   horizon?: React.ReactNode;
@@ -21,12 +21,22 @@ export interface HeroSkyProps {
   className?: string;
 }
 
+/** Depth parallax multiplier (px at full cursor offset) per layer id */
+function getLayerDepth(id: string): { x: number; y: number } {
+  if (id === "day-sun" || id === "night-moon-stars") return { x: 7, y: 5 };
+  if (id === "day-far" || id === "night-clouds-back") return { x: 14, y: 7 };
+  if (id === "day-cumulus" || id === "night-clouds-frame") return { x: 22, y: 10 };
+  if (id === "day-near" || id === "night-mist-1" || id === "night-mist-2") {
+    return { x: 30, y: 12 };
+  }
+  return { x: 0, y: 0 };
+}
+
 /**
- * Swap-ready layered pixel-art sky hero.
- * - Base sky gradient layer (`layers[0]`) fills 100% of the hero height so there is never
- *   a horizontal color seam on tall mobile viewports.
- * - Cloud/celestial layers (`layers[1..]`) are anchored to the bottom on mobile and full-bleed
- *   on desktop, each tagged with `data-sky-layer` for future per-layer hover/scroll animations.
+ * Swap-ready layered pixel-art sky hero with smooth GPU-composited hover parallax.
+ * - Updates `--px` / `--py` directly on the section via lerped rAF (zero React re-renders).
+ * - Each layer shifts on its own outer wrapper so continuous cloud drift and hover parallax
+ *   compose cleanly without jitter or edge gaps.
  */
 export function HeroSky({
   scene,
@@ -35,6 +45,7 @@ export function HeroSky({
   children,
   className,
 }: HeroSkyProps): React.ReactElement {
+  const sectionRef = useRef<HTMLElement>(null);
   const { activeScene: atmosphereScene, activeWeather: atmosphereWeather } = useAtmosphere();
   const prefersReducedMotion = useReducedMotion();
 
@@ -43,10 +54,63 @@ export function HeroSky({
   const activeScene = skyScenes[activeSceneId];
   const [baseSkyLayer, ...allForegroundLayers] = activeScene.layers;
 
-  // Distinct cloud density per weather state using native palette-matched layers:
-  // - clear: open sky with sun/wisps (Day) or moon/stars + low clouds (Night)
-  // - partly-cloudy: scattered/mid clouds (cumulus / back clouds, sun/moon still visible)
-  // - cloudy / rain / snow / fog / dusty: full cloud layers (sun/moon veiled)
+  // Smooth depth-weighted hover parallax using CSS custom properties (60fps, zero re-renders)
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || prefersReducedMotion) return;
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = 0;
+    let running = false;
+
+    const animate = (): void => {
+      currentX += (targetX - currentX) * 0.065;
+      currentY += (targetY - currentY) * 0.065;
+
+      el.style.setProperty("--px", currentX.toFixed(4));
+      el.style.setProperty("--py", currentY.toFixed(4));
+
+      if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+        rafId = window.requestAnimationFrame(animate);
+      } else {
+        running = false;
+      }
+    };
+
+    const kick = (): void => {
+      if (!running) {
+        running = true;
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent): void => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      targetY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+      kick();
+    };
+
+    const onPointerLeave = (): void => {
+      targetX = 0;
+      targetY = 0;
+      kick();
+    };
+
+    el.addEventListener("pointermove", onPointerMove, { passive: true });
+    el.addEventListener("pointerleave", onPointerLeave);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [prefersReducedMotion]);
+
+  // Distinct cloud density per weather state using native palette-matched layers
   const foregroundLayers =
     activeWeather === "clear"
       ? allForegroundLayers.filter(
@@ -82,13 +146,20 @@ export function HeroSky({
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Hero"
       data-pixel-surface="true"
       className={cn(
         "relative flex min-h-[82svh] w-full flex-col justify-start overflow-hidden sm:min-h-[76vh] md:min-h-[80vh] md:max-h-[820px]",
         className
       )}
-      style={{ backgroundColor: activeScene.fallbackBg }}
+      style={
+        {
+          backgroundColor: activeScene.fallbackBg,
+          "--px": "0",
+          "--py": "0",
+        } as React.CSSProperties
+      }
     >
       {/* Layer 0: Full-height sky gradient (seamless from top to bottom on every screen size) */}
       {baseSkyLayer && (
@@ -112,7 +183,7 @@ export function HeroSky({
         </div>
       )}
 
-      {/* Layers 1..N: Celestial & cloud layers anchored to bottom on mobile, full-bleed on desktop */}
+      {/* Layers 1..N: Celestial & cloud layers with independent hover parallax wrappers */}
       <div
         aria-hidden="true"
         className={cn(
@@ -121,23 +192,36 @@ export function HeroSky({
         )}
       >
         {foregroundLayers.map((layer) => {
+          const depth = getLayerDepth(layer.id);
+          const parallaxStyle: React.CSSProperties = {
+            transform: prefersReducedMotion
+              ? undefined
+              : `translate3d(calc(var(--px, 0) * ${-depth.x}px), calc(var(--py, 0) * ${-depth.y}px), 0) scale(1.06)`,
+            willChange: prefersReducedMotion ? undefined : "transform",
+          };
+
           const isDrifting =
             Boolean(layer.driftSeconds && layer.driftSeconds > 0) && !prefersReducedMotion;
 
           if (!isDrifting) {
             return (
-              <img
+              <div
                 key={layer.id}
                 data-sky-layer={layer.id}
-                src={layer.src}
-                alt={layer.alt}
-                width={576}
-                height={324}
-                loading={layer.priority ? "eager" : "lazy"}
-                decoding={layer.priority ? "sync" : "async"}
-                className="pixel-art absolute inset-0 h-full w-full select-none object-cover object-bottom"
-                style={{ opacity: layer.opacity ?? 1 }}
-              />
+                className="absolute inset-0"
+                style={parallaxStyle}
+              >
+                <img
+                  src={layer.src}
+                  alt={layer.alt}
+                  width={576}
+                  height={324}
+                  loading={layer.priority ? "eager" : "lazy"}
+                  decoding={layer.priority ? "sync" : "async"}
+                  className="pixel-art h-full w-full select-none object-cover object-bottom"
+                  style={{ opacity: layer.opacity ?? 1 }}
+                />
+              </div>
             );
           }
 
@@ -148,38 +232,41 @@ export function HeroSky({
             <div
               key={layer.id}
               data-sky-layer={layer.id}
-              className={cn("absolute inset-y-0 left-0 flex h-full w-[200%]", animationClass)}
-              style={{
-                animationDuration: `${layer.driftSeconds}s`,
-                opacity: layer.opacity ?? 1,
-              }}
+              className="absolute inset-0"
+              style={parallaxStyle}
             >
-              <img
-                src={layer.src}
-                alt=""
-                width={576}
-                height={324}
-                loading="lazy"
-                decoding="async"
-                className="pixel-art h-full w-1/2 select-none object-cover object-bottom"
-              />
-              <img
-                src={layer.src}
-                alt=""
-                width={576}
-                height={324}
-                loading="lazy"
-                decoding="async"
-                className="pixel-art h-full w-1/2 -scale-x-100 select-none object-cover object-bottom"
-              />
+              <div
+                className={cn("absolute inset-y-0 left-0 flex h-full w-[200%]", animationClass)}
+                style={{
+                  animationDuration: `${layer.driftSeconds}s`,
+                  opacity: layer.opacity ?? 1,
+                }}
+              >
+                <img
+                  src={layer.src}
+                  alt=""
+                  width={576}
+                  height={324}
+                  loading="lazy"
+                  decoding="async"
+                  className="pixel-art h-full w-1/2 select-none object-cover object-bottom"
+                />
+                <img
+                  src={layer.src}
+                  alt=""
+                  width={576}
+                  height={324}
+                  loading="lazy"
+                  decoding="async"
+                  className="pixel-art h-full w-1/2 -scale-x-100 select-none object-cover object-bottom"
+                />
+              </div>
             </div>
           );
         })}
-
-        {/* Optional future horizon / ground strip */}
       </div>
 
-      {/* Grounded pixel-art horizon silhouette across all scenes & weather states */}
+      {/* Grounded pixel-art horizon silhouette with gentle parallax */}
       <div
         aria-hidden="true"
         data-sky-layer="horizon"
@@ -188,17 +275,27 @@ export function HeroSky({
           weatherFilterClass
         )}
       >
-        {horizon ?? (
-          <img
-            src={`/sky/horizon/${activeSceneId}.png`}
-            alt=""
-            width={576}
-            height={324}
-            loading="eager"
-            decoding="sync"
-            className="pixel-art absolute inset-0 h-full w-full select-none object-cover object-bottom"
-          />
-        )}
+        <div
+          className="h-full w-full"
+          style={{
+            transform: prefersReducedMotion
+              ? undefined
+              : "translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -4px), 0) scale(1.05)",
+            willChange: prefersReducedMotion ? undefined : "transform",
+          }}
+        >
+          {horizon ?? (
+            <img
+              src={`/sky/horizon/${activeSceneId}.png`}
+              alt=""
+              width={576}
+              height={324}
+              loading="eager"
+              decoding="sync"
+              className="pixel-art absolute inset-0 h-full w-full select-none object-cover object-bottom"
+            />
+          )}
+        </div>
       </div>
 
       {/* Full-hero weather atmosphere (rain/snow/fog/dust) */}

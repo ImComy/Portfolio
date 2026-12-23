@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 :root {
+  /* Typography tokens (automatically switch to IBM Plex Sans Arabic in RTL) */
+  --font-sans: var(--font-sans-en), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-en), var(--font-arabic), ui-serif, Georgia, serif;
+
   /* Light Mode — Warm editorial paper paired with sky/day */
   --background: 40 28% 97%;
   --surface: 38 22% 94%;
@@ -38,6 +42,24 @@
   --scrim-foreground: 0 0% 100%;
   --nav-glass: 228 48% 5%;
   --nav-glass-border: 220 20% 94%;
+}
+
+html[lang="ar"] {
+  --font-sans: var(--font-arabic), var(--font-sans-en), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-arabic), var(--font-serif-en), ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] p,
+html[lang="ar"] a,
+html[lang="ar"] button {
+  letter-spacing: 0;
+}
+
+html[lang="ar"] body {
+  line-height: 1.75;
 }
 
 @layer base {

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { type AudioMood, type AudioTrackSlot } from "@/types/companion";
+import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
 const STORAGE_KEY = "imcomy-audio-muted";
@@ -19,6 +20,7 @@ const TRACK_SLOTS: AudioTrackSlot[] = [
  * - Ready to wire mood-synced playlists with crossfades via `TRACK_SLOTS[].src`.
  */
 export function AudioDeck(): React.ReactElement {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(true);
   const [mood, setMood] = useState<AudioMood>("night");
@@ -68,12 +70,12 @@ export function AudioDeck(): React.ReactElement {
       {open && (
         <div
           role="dialog"
-          aria-label="Ambient audio controls"
+          aria-label={t("audio.dialogLabel")}
           className="absolute bottom-10 right-0 w-56 rounded-ui border border-border bg-surface-elevated p-3 text-foreground shadow-sm"
         >
           <div className="mb-2 flex items-center justify-between">
             <span className="font-mono text-[11px] font-medium text-muted-foreground">
-              Ambient audio
+              {t("audio.title")}
             </span>
             <button
               type="button"
@@ -81,7 +83,7 @@ export function AudioDeck(): React.ReactElement {
               aria-pressed={!muted}
               className="font-mono text-[11px] text-accent hover:underline"
             >
-              {muted ? "Unmute" : "Mute"}
+              {muted ? t("audio.unmute") : t("audio.mute")}
             </button>
           </div>
 
@@ -99,9 +101,11 @@ export function AudioDeck(): React.ReactElement {
                   )}
                 >
                   <div>
-                    <div className="text-xs font-medium leading-tight">{slot.label}</div>
+                    <div className="text-xs font-medium leading-tight">
+                      {t(`audio.moods.${slot.mood}.label`)}
+                    </div>
                     <div className="font-mono text-[10px] text-muted-foreground">
-                      {slot.description}
+                      {t(`audio.moods.${slot.mood}.description`)}
                     </div>
                   </div>
                   <span
@@ -117,7 +121,7 @@ export function AudioDeck(): React.ReactElement {
           </div>
 
           <p className="mt-2.5 border-t border-border pt-2 font-mono text-[10px] leading-snug text-muted-foreground">
-            Playlist stub — muted by default. Audio assets can be dropped in later.
+            {t("audio.stubNote")}
           </p>
         </div>
       )}
@@ -126,8 +130,8 @@ export function AudioDeck(): React.ReactElement {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label={muted ? "Open ambient audio deck (muted)" : "Open ambient audio deck (playing)"}
-        title="Ambient audio"
+        aria-label={muted ? t("audio.openMuted") : t("audio.openPlaying")}
+        title={t("audio.title")}
         className="inline-flex h-8 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated/95 px-2.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/25 hover:text-foreground"
       >
         {muted ? (
@@ -135,7 +139,9 @@ export function AudioDeck(): React.ReactElement {
         ) : (
           <Volume2 className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} aria-hidden="true" />
         )}
-        <span className="hidden sm:inline">{muted ? "Muted" : mood}</span>
+        <span className="hidden sm:inline">
+          {muted ? t("audio.muted") : t(`audio.moods.${mood}.label`)}
+        </span>
       </button>
     </div>
   );

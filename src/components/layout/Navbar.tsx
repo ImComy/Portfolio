@@ -6,25 +6,22 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/data/profile";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
 const NAV_LINKS = [
-  { href: "/#about-heading", label: "About" },
-  { href: "/#experience-heading", label: "Experience" },
-  { href: "/#stack-heading", label: "Stack" },
-  { href: "/projects", label: "Projects" },
+  { href: "/#about-heading", labelKey: "nav.about" },
+  { href: "/#experience-heading", labelKey: "nav.experience" },
+  { href: "/#stack-heading", labelKey: "nav.stack" },
+  { href: "/projects", labelKey: "nav.projects" },
 ];
 
 const NAV_BAND_HEIGHT = 64;
 
-/**
- * Adaptive navbar with 3 clean states using strictly semantic palette tokens:
- * 1. Top of page over pixel art (`overPixel && !scrolled`): completely backgroundless.
- * 2. Scrolled over any `[data-pixel-surface]` section: airy translucent frosted glass + bottom border.
- * 3. Over regular document body: distinct elevated `--nav` surface + bottom border.
- */
 export function Navbar(): React.ReactElement {
   const pathname = usePathname();
+  const { t } = useI18n();
   const isHome = pathname === "/";
   const [overPixel, setOverPixel] = useState(isHome);
   const [scrolled, setScrolled] = useState(false);
@@ -76,23 +73,19 @@ export function Navbar(): React.ReactElement {
       )}
     >
       <div className="mx-auto flex max-w-editorial items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
-        {/* Left: Brand Wordmark */}
         <Link
           href="/"
           className={cn(
             "inline-flex h-9 shrink-0 items-center rounded-ui px-2.5 font-sans text-sm font-semibold tracking-tight transition-all duration-300 hover:opacity-80",
-            overPixel
-              ? "text-scrim-foreground"
-              : "text-foreground"
+            overPixel ? "text-scrim-foreground" : "text-foreground"
           )}
         >
           {profile.domain}
         </Link>
 
-        {/* Right Group (Desktop): Segmented Links + Theme + Resume */}
         <div className="flex items-center gap-2">
           <nav
-            aria-label="Primary navigation"
+            aria-label={t("nav.primaryLabel")}
             className={cn(
               "hidden h-9 items-center gap-0.5 rounded-ui border p-1 transition-all duration-300 md:flex",
               pillSurface
@@ -116,17 +109,24 @@ export function Navbar(): React.ReactElement {
                         : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
                   )}
                 >
-                  {link.label}
+                  {t(link.labelKey)}
                 </Link>
               );
             })}
           </nav>
 
+          <LanguageToggle
+            className={cn(
+              pillSurface,
+              overPixel ? "hover:bg-nav-glass/40" : "hover:bg-foreground/5"
+            )}
+          />
+
           <ThemeToggle
             className={cn(
               "h-9 w-9 rounded-ui border transition-all duration-300",
               pillSurface,
-              overPixel ? "hover:bg-scrim-foreground/25" : "hover:bg-foreground/5"
+              overPixel ? "hover:bg-nav-glass/40" : "hover:bg-foreground/5"
             )}
           />
 
@@ -141,19 +141,19 @@ export function Navbar(): React.ReactElement {
                 : "border-foreground bg-foreground text-background shadow-sm hover:opacity-90"
             )}
           >
-            <span>Resume</span>
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-75" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t("nav.resume")}</span>
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-75 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
           </a>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             className={cn(
               "inline-flex h-9 w-9 items-center justify-center rounded-ui border transition-all duration-300 md:hidden",
               pillSurface,
-              overPixel ? "hover:bg-scrim-foreground/25" : "hover:bg-foreground/5"
+              overPixel ? "hover:bg-nav-glass/40" : "hover:bg-foreground/5"
             )}
           >
             {mobileOpen ? (
@@ -165,14 +165,13 @@ export function Navbar(): React.ReactElement {
         </div>
       </div>
 
-      {/* Mobile Dropdown Panel */}
       {mobileOpen && (
         <nav
-          aria-label="Mobile navigation"
+          aria-label={t("nav.mobileLabel")}
           className={cn(
             "mx-5 mt-2 rounded-ui border p-1.5 shadow-lg backdrop-blur-md md:hidden",
             overPixel
-              ? "border-scrim-foreground/25 bg-scrim/60 text-scrim-foreground"
+              ? "border-nav-glass-border/20 bg-scrim/60 text-scrim-foreground"
               : "border-border bg-nav/95 text-foreground"
           )}
         >
@@ -189,7 +188,7 @@ export function Navbar(): React.ReactElement {
                     : "text-foreground/90 hover:bg-foreground/5 hover:text-foreground"
                 )}
               >
-                {link.label}
+                {t(link.labelKey)}
               </Link>
             ))}
           </div>

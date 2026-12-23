@@ -1,13 +1,17 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { type Project } from "@/types/project";
+import { useI18n } from "@/components/layout/LocaleProvider";
 
 export interface ProjectRowProps {
   project: Project;
 }
 
 export function ProjectRow({ project }: ProjectRowProps): React.ReactElement {
+  const { t } = useI18n();
   const isCaseStudy = project.kind === "case-study";
 
   const content = (
@@ -18,7 +22,9 @@ export function ProjectRow({ project }: ProjectRowProps): React.ReactElement {
             {project.title}
           </h3>
           {!isCaseStudy && (
-            <span className="font-mono text-[11px] text-muted-foreground">archive</span>
+            <span className="font-mono text-[11px] text-muted-foreground">
+              {t("projects.archiveBadge")}
+            </span>
           )}
         </div>
         <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -29,7 +35,7 @@ export function ProjectRow({ project }: ProjectRowProps): React.ReactElement {
       <div className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums text-muted-foreground">
         <span>{project.period}</span>
         <ArrowUpRight
-          className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+          className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
           strokeWidth={1.75}
           aria-hidden="true"
         />

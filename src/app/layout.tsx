@@ -1,24 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import {
+  Fraunces,
+  IBM_Plex_Sans_Arabic,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { LocaleProvider } from "@/components/layout/LocaleProvider";
 import { AudioDeck } from "@/features/audio/AudioDeck";
 import { PixelCat } from "@/features/cat/PixelCat";
 import { SkyDebugMenu } from "@/features/debug/SkyDebugMenu";
 import { profile } from "@/data/profile";
 import { buildPersonJsonLd } from "@/lib/metadata";
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans-en",
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-serif-en",
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
   display: "swap",
   adjustFontFallback: false,
 });
@@ -90,7 +105,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${fraunces.variable} ${ibmPlexArabic.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFoucThemeScript }} />
@@ -100,30 +115,32 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-ui focus:bg-accent focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-accent-foreground"
-        >
-          Skip to content
-        </a>
+        <LocaleProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-ui focus:bg-accent focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-accent-foreground"
+          >
+            Skip to content
+          </a>
 
-        <Navbar />
+          <Navbar />
 
-        <main id="main-content" className="min-h-screen">
-          {children}
-        </main>
+          <main id="main-content" className="min-h-screen">
+            {children}
+          </main>
 
-        <Footer />
+          <Footer />
 
-        {/* Persistent ambient companions bar (bottom-right, unobtrusive) */}
-        <aside
-          aria-label="Ambient controls"
-          className="fixed bottom-3 right-3 z-40 flex items-center gap-1.5 sm:bottom-4 sm:right-4"
-        >
-          <AudioDeck />
-          <PixelCat />
-          <SkyDebugMenu />
-        </aside>
+          {/* Persistent ambient companions bar (bottom-right, unobtrusive) */}
+          <aside
+            aria-label="Ambient controls"
+            className="fixed bottom-3 right-3 z-40 flex items-center gap-1.5 sm:bottom-4 sm:right-4"
+          >
+            <AudioDeck />
+            <PixelCat />
+            <SkyDebugMenu />
+          </aside>
+        </LocaleProvider>
       </body>
     </html>
   );

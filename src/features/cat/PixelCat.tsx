@@ -5,6 +5,7 @@ import { Cat, Send, X } from "lucide-react";
 import { type CatMode } from "@/types/companion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrollPark } from "@/hooks/useScrollPark";
+import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
 const STORAGE_KEY = "imcomy-cat-mode";
@@ -50,11 +51,11 @@ const ANIMS: Record<CatAnim, { row: number; frames: number; fps: number }> = {
   happy: { row: 8, frames: 4, fps: 6 },
 };
 
-const QUICK_PROMPTS = [
-  "What is Modaresy?",
-  "What's your stack?",
-  "Tell me about StudySync",
-  "How to contact Ahmed?",
+const QUICK_PROMPT_KEYS = [
+  "cat.prompts.modaresy",
+  "cat.prompts.stack",
+  "cat.prompts.studysync",
+  "cat.prompts.contact",
 ];
 
 interface BallState {
@@ -87,6 +88,7 @@ function isInteractiveElement(target: EventTarget | null): boolean {
  * - Click-the-bed AI Q&A popover wired to rate-limited `/api/cat`
  */
 export function PixelCat(): React.ReactElement {
+  const { t } = useI18n();
   const [mode, setMode] = useState<CatMode>("nap");
   const [state, setState] = useState<CompanionState>("SLEEP");
   const [chatOpen, setChatOpen] = useState(false);
@@ -443,8 +445,8 @@ export function PixelCat(): React.ReactElement {
           <button
             type="button"
             onClick={handleBedClick}
-            aria-label="Cat bed home — click to call the cat and ask a question"
-            title="Click the bed to call the cat home & ask a question"
+            aria-label={t("cat.bedLabel")}
+            title={t("cat.bedLabel")}
             className="pixel-art pointer-events-auto absolute hidden cursor-pointer border-0 bg-transparent p-0 transition-transform hover:scale-105 focus-visible:outline-accent sm:block"
             style={{
               left: `${BED_LEFT}px`,
@@ -484,12 +486,8 @@ export function PixelCat(): React.ReactElement {
           <button
             type="button"
             onClick={handleBedClick}
-            aria-label="Ask the portfolio cat a question"
-            title={
-              mode === "roam"
-                ? "Click me to chat · Double-click empty space to toss a ball"
-                : "Click me to ask about Ahmed"
-            }
+            aria-label={t("cat.spriteLabel")}
+            title={t("cat.spriteLabel")}
             className="pixel-art pointer-events-auto absolute hidden cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-accent sm:block"
             style={{
               left: `${Math.round(catX - CELL_DRAW / 2)}px`,
@@ -509,12 +507,12 @@ export function PixelCat(): React.ReactElement {
       {chatOpen && (
         <div
           role="dialog"
-          aria-label="Ask the portfolio cat"
+          aria-label={t("cat.title")}
           className="fixed bottom-20 left-3 z-50 flex w-72 flex-col overflow-hidden rounded-ui border border-border bg-surface-elevated text-foreground shadow-lg sm:left-4 sm:w-80"
         >
           <div className="flex items-center justify-between border-b border-border bg-nav px-3 py-2">
             <span className="font-mono text-[11px] font-medium text-foreground">
-              Ask the kitty · {state.toLowerCase()}
+              {t("cat.title")}
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -522,7 +520,7 @@ export function PixelCat(): React.ReactElement {
                 onClick={() => spawnBall(window.innerWidth * 0.48, 130)}
                 className="rounded-[4px] border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
               >
-                Toss ball
+                {t("cat.tossBall")}
               </button>
               <button
                 type="button"
@@ -530,7 +528,7 @@ export function PixelCat(): React.ReactElement {
                   setChatOpen(false);
                   setCompanionState(mode === "roam" ? "FOLLOW_CURSOR" : "SLEEP");
                 }}
-                aria-label="Close cat chat"
+                aria-label={t("cat.closeChat")}
                 className="rounded-[4px] p-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -554,21 +552,21 @@ export function PixelCat(): React.ReactElement {
             ))}
             {loading && (
               <div className="mr-4 rounded-ui border border-border bg-surface px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
-                thinking...
+                {t("cat.thinking")}
               </div>
             )}
           </div>
 
           {/* Quick prompts */}
           <div className="flex flex-wrap gap-1 border-t border-border/70 px-2.5 py-2">
-            {QUICK_PROMPTS.map((prompt) => (
+            {QUICK_PROMPT_KEYS.map((key) => (
               <button
-                key={prompt}
+                key={key}
                 type="button"
-                onClick={() => askQuestion(prompt)}
+                onClick={() => askQuestion(t(key))}
                 className="rounded-ui border border-border bg-surface px-2 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
               >
-                {prompt}
+                {t(key)}
               </button>
             ))}
           </div>
@@ -579,16 +577,16 @@ export function PixelCat(): React.ReactElement {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about projects or stack..."
+              placeholder={t("cat.placeholder")}
               className="min-w-0 flex-1 rounded-ui border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              aria-label="Send question"
+              aria-label={t("cat.send")}
               className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-ui bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-40"
             >
-              <Send className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <Send className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </form>
         </div>
@@ -598,8 +596,8 @@ export function PixelCat(): React.ReactElement {
       <button
         type="button"
         onClick={cycleMode}
-        aria-label={`Pixel cat mode: ${mode}. Click to switch.`}
-        title={`Cat: ${mode} (Nap / Roam / Off)`}
+        aria-label={t("cat.modeLabel", { mode: t(`cat.modes.${mode}`) })}
+        title={t("cat.modeLabel", { mode: t(`cat.modes.${mode}`) })}
         className="inline-flex h-8 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated/95 px-2.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/25 hover:text-foreground"
       >
         <Cat
@@ -607,7 +605,7 @@ export function PixelCat(): React.ReactElement {
           strokeWidth={1.75}
           aria-hidden="true"
         />
-        <span className="hidden capitalize sm:inline">{mode}</span>
+        <span className="hidden sm:inline">{t(`cat.modes.${mode}`)}</span>
       </button>
     </>
   );

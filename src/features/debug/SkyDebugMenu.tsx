@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { RefreshCw, SlidersHorizontal } from "lucide-react";
 import { useAtmosphere, type SceneOverride, type WeatherOverride } from "@/hooks/useAtmosphere";
+import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
 const SCENE_OPTIONS: { value: SceneOverride; label: string }[] = [
@@ -23,6 +24,7 @@ const WEATHER_OPTIONS: { value: WeatherOverride; label: string }[] = [
 ];
 
 export function SkyDebugMenu(): React.ReactElement {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -67,12 +69,12 @@ export function SkyDebugMenu(): React.ReactElement {
       {open && (
         <div
           role="dialog"
-          aria-label="Sky and weather debug menu"
+          aria-label={t("debug.title")}
           className="absolute bottom-10 right-0 w-72 rounded-ui border border-border bg-surface-elevated p-3.5 text-foreground shadow-sm"
         >
           <div className="mb-3 flex items-center justify-between border-b border-border pb-2">
             <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Atmosphere Debug
+              {t("debug.title")}
             </span>
             <button
               type="button"
@@ -82,14 +84,14 @@ export function SkyDebugMenu(): React.ReactElement {
               }}
               className="font-mono text-[11px] text-accent hover:underline"
             >
-              Reset Auto
+              {t("debug.resetAuto")}
             </button>
           </div>
 
           {/* Scene selector */}
           <div className="mb-3 space-y-1.5">
             <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              Sky Scene ({activeScene})
+              {t("debug.skyScene")} ({t(`debug.scenes.${activeScene}`)})
             </span>
             <div className="grid grid-cols-3 gap-1">
               {SCENE_OPTIONS.map((opt) => (
@@ -104,7 +106,7 @@ export function SkyDebugMenu(): React.ReactElement {
                       : "border-border bg-surface text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {opt.label}
+                  {t(`debug.scenes.${opt.value}`)}
                 </button>
               ))}
             </div>
@@ -113,7 +115,7 @@ export function SkyDebugMenu(): React.ReactElement {
           {/* Weather selector */}
           <div className="mb-3 space-y-1.5">
             <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              Weather ({activeWeather})
+              {t("debug.weather")} ({t(`debug.weathers.${activeWeather}`)})
             </span>
             <div className="grid grid-cols-4 gap-1">
               {WEATHER_OPTIONS.map((opt) => (
@@ -128,7 +130,7 @@ export function SkyDebugMenu(): React.ReactElement {
                       : "border-border bg-surface text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {opt.label}
+                  {t(`debug.weathers.${opt.value}`)}
                 </button>
               ))}
             </div>
@@ -140,12 +142,12 @@ export function SkyDebugMenu(): React.ReactElement {
               <span>
                 {telemetry
                   ? `${telemetry.city}${telemetry.country ? `, ${telemetry.country}` : ""} (${telemetry.source})`
-                  : "Fetching weather..."}
+                  : t("debug.fetching")}
               </span>
               <button
                 type="button"
                 onClick={handleRefresh}
-                aria-label="Refresh weather telemetry"
+                aria-label={t("debug.refreshLabel")}
                 className="text-foreground transition-opacity hover:opacity-75"
               >
                 <RefreshCw
@@ -167,12 +169,12 @@ export function SkyDebugMenu(): React.ReactElement {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label="Toggle sky and weather debug menu"
-        title="Sky & weather debug"
+        aria-label={t("debug.toggleLabel")}
+        title={t("debug.title")}
         className="inline-flex h-8 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated/95 px-2.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/25 hover:text-foreground"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-        <span className="hidden sm:inline">Debug</span>
+        <span className="hidden sm:inline">{t("debug.button")}</span>
       </button>
     </div>
   );

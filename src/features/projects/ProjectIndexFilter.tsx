@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { type Project, type ProjectCategory } from "@/types/project";
 import { ProjectRow } from "@/features/projects/ProjectRow";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
 type FilterValue = "All" | ProjectCategory;
@@ -16,6 +17,7 @@ export interface ProjectIndexFilterProps {
 }
 
 export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React.ReactElement {
+  const { t } = useI18n();
   const [active, setActive] = useState<FilterValue>("All");
   const prefersReducedMotion = useReducedMotion();
 
@@ -32,7 +34,7 @@ export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React
       {/* Minimal underline filter tabs */}
       <div
         role="tablist"
-        aria-label="Filter projects by category"
+        aria-label={t("projects.filterLabel")}
         className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-3"
       >
         {FILTERS.map((filter) => {
@@ -51,7 +53,7 @@ export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <span>{filter}</span>
+              <span>{t(`projects.filters.${filter}`)}</span>
               {isSelected && (
                 <motion.span
                   layoutId="projects-filter-indicator"
@@ -75,7 +77,7 @@ export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React
             id="case-studies-heading"
             className="mb-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
           >
-            Case Studies ({caseStudies.length})
+            {t("projects.caseStudies")} ({caseStudies.length})
           </h2>
           <div className="border-t border-border">
             {caseStudies.map((project) => (
@@ -92,7 +94,7 @@ export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React
             id="archive-heading"
             className="mb-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
           >
-            Archive ({archive.length})
+            {t("projects.archive")} ({archive.length})
           </h2>
           <div className="border-t border-border">
             {archive.map((project) => (
@@ -103,7 +105,7 @@ export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React
       )}
 
       {filtered.length === 0 && (
-        <p className="py-12 text-sm text-muted-foreground">No projects match this filter.</p>
+        <p className="py-12 text-sm text-muted-foreground">{t("projects.emptyFilter")}</p>
       )}
     </div>
   );

@@ -1,0 +1,142 @@
+{
+  "nav": {
+    "about": "About",
+    "experience": "Experience",
+    "stack": "Stack",
+    "projects": "Projects",
+    "resume": "Resume",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "primaryLabel": "Primary navigation",
+    "mobileLabel": "Mobile navigation",
+    "switchLang": "Switch language to Arabic"
+  },
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
+  "hero": {
+    "roleLine": "MERN Stack Developer & UI/UX Designer building clean web apps, browser extensions, and offline-first tools.",
+    "selectedWork": "Selected work",
+    "resume": "Resume"
+  },
+  "home": {
+    "aboutHeading": "About",
+    "bio": "I design and build clean, reliable web applications, browser extensions, and offline-first tools. Currently studying Computer Science at Suez Canal University and shipping frontend systems at Mot7km and Modaresy.",
+    "education": "B.Sc. Computer Science, Suez Canal University (2023–2027)",
+    "experienceHeading": "Experience",
+    "stackHeading": "Stack & Tools",
+    "workEyebrow": "Work",
+    "selectedProjectsHeading": "Selected Projects",
+    "allProjects": "All projects"
+  },
+  "projects": {
+    "pageTitle": "Projects",
+    "pageSubtitle": "Selected web platforms, browser extensions, and offline-first tools — structured case studies on top, smaller archive builds below.",
+    "caseStudies": "Case Studies",
+    "archive": "Archive",
+    "archiveBadge": "archive",
+    "emptyFilter": "No projects match this filter.",
+    "allProjectsBack": "All projects",
+    "liveSite": "Live site",
+    "source": "Source",
+    "context": "Context",
+    "problem": "Problem",
+    "approach": "Approach",
+    "outcome": "Outcome",
+    "filterLabel": "Filter projects by category",
+    "filters": {
+      "All": "All",
+      "Full-Stack": "Full-Stack",
+      "Frontend": "Frontend",
+      "Tooling": "Tooling",
+      "PWA": "PWA",
+      "Backend": "Backend"
+    }
+  },
+  "footer": {
+    "heading": "Get in touch",
+    "blurb": "Open to frontend, full-stack, and product engineering roles or collaborations. Based in {location}.",
+    "copied": "Copied",
+    "copyEmail": "Copy email address {email}",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "downloadCv": "Download CV",
+    "contactLinksLabel": "Contact and external links"
+  },
+  "audio": {
+    "title": "Ambient audio",
+    "muted": "Muted",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "stubNote": "Playlist stub — muted by default. Audio assets can be dropped in later.",
+    "openMuted": "Open ambient audio deck (muted)",
+    "openPlaying": "Open ambient audio deck (playing)",
+    "dialogLabel": "Ambient audio controls",
+    "moods": {
+      "day": { "label": "Day", "description": "Quiet breeze & warm keys" },
+      "rain": { "label": "Rain", "description": "Soft window rain loop" },
+      "night": { "label": "Night", "description": "Late focus ambience" }
+    }
+  },
+  "cat": {
+    "title": "Ask the kitty",
+    "tossBall": "Toss ball",
+    "closeChat": "Close cat chat",
+    "placeholder": "Ask about projects or stack...",
+    "send": "Send question",
+    "thinking": "thinking...",
+    "greeting": "Meow. Ask me about Ahmed's projects, stack, experience, or how to reach him.",
+    "error": "Meow — connection hiccup. Try again in a moment.",
+    "bedLabel": "Cat bed home — click to call the cat and ask a question",
+    "spriteLabel": "Ask the portfolio cat a question",
+    "modeLabel": "Pixel cat mode: {mode}. Click to switch.",
+    "modes": {
+      "nap": "Nap",
+      "roam": "Roam",
+      "off": "Off"
+    },
+    "prompts": {
+      "modaresy": "What is Modaresy?",
+      "stack": "What's your stack?",
+      "studysync": "Tell me about StudySync",
+      "contact": "How to contact Ahmed?"
+    }
+  },
+  "debug": {
+    "button": "Debug",
+    "title": "Atmosphere Debug",
+    "resetAuto": "Reset Auto",
+    "skyScene": "Sky Scene",
+    "weather": "Weather",
+    "fetching": "Fetching weather...",
+    "refreshLabel": "Refresh weather telemetry",
+    "toggleLabel": "Toggle sky and weather debug menu",
+    "scenes": {
+      "auto": "Auto",
+      "day": "Day",
+      "night": "Night"
+    },
+    "weathers": {
+      "auto": "Auto",
+      "clear": "Clear",
+      "partly-cloudy": "Partly",
+      "cloudy": "Cloudy",
+      "rain": "Rain",
+      "snow": "Snow",
+      "fog": "Fog",
+      "dusty": "Dusty"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link you followed doesn't map to a page here. Head back home or browse the project index.",
+    "backHome": "Back home",
+    "projects": "Projects"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "ambientControls": "Ambient controls"
+  }
+}
+
