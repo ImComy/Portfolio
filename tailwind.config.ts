@@ -9,6 +9,7 @@ const config: Config = {
         background: "hsl(var(--background))",
         surface: "hsl(var(--surface))",
         "surface-elevated": "hsl(var(--surface-elevated))",
+        nav: "hsl(var(--nav))",
         foreground: "hsl(var(--foreground))",
         "muted-foreground": "hsl(var(--muted-foreground))",
         border: "hsl(var(--border))",
@@ -17,6 +18,14 @@ const config: Config = {
           foreground: "hsl(var(--accent-foreground))",
         },
         warm: "hsl(var(--warm))",
+        scrim: {
+          DEFAULT: "hsl(var(--scrim))",
+          foreground: "hsl(var(--scrim-foreground))",
+        },
+        "nav-glass": {
+          DEFAULT: "hsl(var(--nav-glass))",
+          border: "hsl(var(--nav-glass-border))",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],

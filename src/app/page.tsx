@@ -15,19 +15,19 @@ export default function HomePage(): React.ReactElement {
     <>
       {/* 1. Immersive Pixel Sky Scenery with Upper-Left Clear Sky Header */}
       <HeroSky>
-        <div className="max-w-md space-y-3.5 text-white">
-          <p className="font-mono text-xs tracking-wide text-white/85">
+        <div className="max-w-md space-y-3.5 text-scrim-foreground">
+          <p className="font-mono text-xs tracking-wide text-scrim-foreground/85">
             {profile.location} · {profile.handle}
           </p>
           <h1
-            className="font-serif text-[clamp(2.25rem,4.8vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.025em] text-white"
-            style={{ textShadow: "0 2px 12px rgba(0, 0, 0, 0.25)" }}
+            className="font-serif text-[clamp(2.25rem,4.8vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.025em] text-scrim-foreground"
+            style={{ textShadow: "0 2px 12px hsl(var(--scrim) / 0.35)" }}
           >
             {profile.shortName}
           </h1>
           <p
-            className="text-sm leading-relaxed text-white/95 sm:text-[15px]"
-            style={{ textShadow: "0 1px 8px rgba(0, 0, 0, 0.25)" }}
+            className="text-sm leading-relaxed text-scrim-foreground/95 sm:text-[15px]"
+            style={{ textShadow: "0 1px 8px hsl(var(--scrim) / 0.35)" }}
           >
             MERN Stack Developer &amp; UI/UX Designer building clean web apps, browser extensions, and
             offline-first tools.
@@ -36,7 +36,7 @@ export default function HomePage(): React.ReactElement {
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 rounded-ui bg-white px-3.5 py-1.5 text-xs font-medium text-slate-950 transition-opacity hover:opacity-90 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-ui bg-scrim-foreground px-3.5 py-1.5 text-xs font-medium text-scrim transition-opacity hover:opacity-90 sm:text-sm"
             >
               <span>Selected work</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -45,7 +45,7 @@ export default function HomePage(): React.ReactElement {
               href={profile.cvPath}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-ui border border-white/30 bg-black/15 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-[2px] transition-colors hover:bg-black/25 sm:text-sm"
+              className="inline-flex items-center gap-1 rounded-ui border border-scrim-foreground/30 bg-scrim/25 px-3.5 py-1.5 text-xs font-medium text-scrim-foreground backdrop-blur-[2px] transition-colors hover:bg-scrim/35 sm:text-sm"
             >
               <span>Resume</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-80" strokeWidth={1.75} aria-hidden="true" />

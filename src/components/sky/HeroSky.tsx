@@ -41,20 +41,49 @@ export function HeroSky({
   const activeSceneId: SkySceneId = scene ?? atmosphereScene;
   const activeWeather: WeatherState = weather ?? atmosphereWeather;
   const activeScene = skyScenes[activeSceneId];
-  const [baseSkyLayer, ...foregroundLayers] = activeScene.layers;
+  const [baseSkyLayer, ...allForegroundLayers] = activeScene.layers;
+
+  // Distinct cloud density per weather state using native palette-matched layers:
+  // - clear: open sky with sun/wisps (Day) or moon/stars + low clouds (Night)
+  // - partly-cloudy: scattered/mid clouds (cumulus / back clouds, sun/moon still visible)
+  // - cloudy / rain / snow / fog / dusty: full cloud layers (sun/moon veiled)
+  const foregroundLayers =
+    activeWeather === "clear"
+      ? allForegroundLayers.filter(
+          (layer) =>
+            layer.id === "day-sun" ||
+            layer.id === "day-far" ||
+            layer.id === "night-moon-stars" ||
+            layer.id === "night-clouds-back" ||
+            layer.id === "night-mist-1"
+        )
+      : activeWeather === "partly-cloudy"
+        ? allForegroundLayers.filter(
+            (layer) => layer.id !== "day-near" && layer.id !== "night-clouds-frame"
+          )
+        : activeWeather === "cloudy" || activeWeather === "rain" || activeWeather === "fog"
+          ? allForegroundLayers.filter(
+              (layer) => layer.id !== "day-sun" && layer.id !== "night-moon-stars"
+            )
+          : allForegroundLayers.filter((layer) => layer.id !== "day-sun");
 
   const weatherFilterClass =
     activeWeather === "rain"
-      ? "brightness-[0.82] saturate-[0.52] contrast-[1.04]"
+      ? "brightness-[0.8] saturate-[0.5] contrast-[1.04]"
       : activeWeather === "snow"
         ? "brightness-[0.94] saturate-[0.42] contrast-[0.95]"
         : activeWeather === "fog"
           ? "brightness-[0.92] saturate-[0.38] contrast-[0.88]"
-          : "";
+          : activeWeather === "cloudy"
+            ? "brightness-[0.82] saturate-[0.52] contrast-[0.96]"
+            : activeWeather === "dusty"
+              ? "sepia-[0.38] saturate-[0.85] brightness-[0.94]"
+              : "";
 
   return (
     <section
       aria-label="Hero"
+      data-pixel-surface="true"
       className={cn(
         "relative flex min-h-[82svh] w-full flex-col justify-start overflow-hidden sm:min-h-[76vh] md:min-h-[80vh] md:max-h-[820px]",
         className
@@ -150,7 +179,29 @@ export function HeroSky({
         {/* Optional future horizon / ground strip */}
       </div>
 
-      {/* Full-hero weather atmosphere (rain/snow/fog) */}
+      {/* Grounded pixel-art horizon silhouette across all scenes & weather states */}
+      <div
+        aria-hidden="true"
+        data-sky-layer="horizon"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[56svh] min-h-[340px] overflow-hidden transition-[filter] duration-700 sm:inset-0 sm:h-full",
+          weatherFilterClass
+        )}
+      >
+        {horizon ?? (
+          <img
+            src={`/sky/horizon/${activeSceneId}.png`}
+            alt=""
+            width={576}
+            height={324}
+            loading="eager"
+            decoding="sync"
+            className="pixel-art absolute inset-0 h-full w-full select-none object-cover object-bottom"
+          />
+        )}
+      </div>
+
+      {/* Full-hero weather atmosphere (rain/snow/fog/dust) */}
       <WeatherOverlay weather={activeWeather} />
 
       {/* Whisper-light top gradient for navbar + upper-left text legibility */}
@@ -164,13 +215,6 @@ export function HeroSky({
       {children && (
         <div className="relative z-10 mx-auto w-full max-w-editorial px-5 pt-24 sm:px-8 sm:pt-28 md:pt-32 lg:px-10">
           {children}
-        </div>
-      )}
-
-      {/* Optional future horizon / ground strip */}
-      {horizon && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10">
-          {horizon}
         </div>
       )}
 

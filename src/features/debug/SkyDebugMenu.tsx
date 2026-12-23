@@ -9,16 +9,17 @@ const SCENE_OPTIONS: { value: SceneOverride; label: string }[] = [
   { value: "auto", label: "Auto" },
   { value: "day", label: "Day" },
   { value: "night", label: "Night" },
-  { value: "dawn", label: "Dawn" },
-  { value: "dusk", label: "Dusk" },
 ];
 
 const WEATHER_OPTIONS: { value: WeatherOverride; label: string }[] = [
   { value: "auto", label: "Auto" },
   { value: "clear", label: "Clear" },
+  { value: "partly-cloudy", label: "Partly" },
+  { value: "cloudy", label: "Cloudy" },
   { value: "rain", label: "Rain" },
   { value: "snow", label: "Snow" },
   { value: "fog", label: "Fog" },
+  { value: "dusty", label: "Dusty" },
 ];
 
 export function SkyDebugMenu(): React.ReactElement {
@@ -90,7 +91,7 @@ export function SkyDebugMenu(): React.ReactElement {
             <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
               Sky Scene ({activeScene})
             </span>
-            <div className="grid grid-cols-5 gap-1">
+            <div className="grid grid-cols-3 gap-1">
               {SCENE_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
@@ -114,7 +115,7 @@ export function SkyDebugMenu(): React.ReactElement {
             <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
               Weather ({activeWeather})
             </span>
-            <div className="grid grid-cols-5 gap-1">
+            <div className="grid grid-cols-4 gap-1">
               {WEATHER_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}

@@ -25,31 +25,39 @@ Embrace **instead**:
 
 Defined in `src/app/globals.css` and mapped through `tailwind.config.ts`. Values are tuned so the solid document surface harmonizes naturally with the pixel skies (`day` cerulean/cream clouds in Light Mode; `night` deep indigo/cobalt clouds in Dark Mode).
 
+> **Strict Color Token Rule:** Do **not** introduce ad-hoc hex, RGB, or raw Tailwind palette colors (`bg-white`, `bg-black`, `text-slate-950`, `bg-blue-500`, etc.) in UI components. Every UI surface, border, icon, button, and text element **must** reference one of the semantic tokens below (`background`, `surface`, `surface-elevated`, `nav`, `foreground`, `muted-foreground`, `border`, `accent`, `accent-foreground`, `warm`, `scrim`, `scrim-foreground`). The only place raw colors are allowed is inside pixel-art image assets (`public/sky/*`) and the weather canvas particles.
+
 ### Light Mode (`:root` — pairs with `sky/day/`)
 | Token | HSL | Purpose |
 | --- | --- | --- |
-| `--background` | `40 28% 97%` | Warm editorial off-white page surface (cozy paper feel, pairs with cream/peach clouds) |
+| `--background` | `40 28% 97%` | Warm editorial off-white page surface |
 | `--surface` | `38 22% 94%` | Subtle secondary surface (code blocks, compact strips, hover rows) |
 | `--surface-elevated` | `0 0% 100%` | Popovers, audio deck, small floating controls |
+| `--nav` | `38 20% 91%` | Distinct scrolled/default navigation bar surface |
 | `--foreground` | `222 28% 12%` | Crisp near-black ink for primary text |
 | `--muted-foreground` | `220 12% 40%` | Secondary metadata, dates, stack labels |
-| `--border` | `36 16% 86%` | Hairline editorial dividers |
+| `--border` | `36 16% 84%` | Hairline editorial dividers |
 | `--accent` | `211 65% 42%` | Restrained cerulean sky-blue accent for links, focus rings, active states |
 | `--accent-foreground` | `0 0% 100%` | Text on accent fills |
-| `--warm` | `26 70% 52%` | Subtle peach/amber indicator (active badges, cat nap tint — used sparingly) |
+| `--warm` | `26 70% 52%` | Subtle peach/amber indicator (used sparingly) |
+| `--scrim` | `222 47% 8%` | Translucent contrast backing strictly over pixel sky scenery |
+| `--scrim-foreground` | `0 0% 100%` | Text/icons over `--scrim` and sky scenery |
 
 ### Dark Mode (`.dark` — pairs with `sky/night/`)
 | Token | HSL | Purpose |
 | --- | --- | --- |
-| `--background` | `228 36% 7%` | Deep midnight navy document surface (matches night sky indigo) |
+| `--background` | `228 36% 7%` | Deep midnight navy document surface |
 | `--surface` | `228 30% 11%` | Secondary row/code surface |
 | `--surface-elevated` | `228 28% 14%` | Popovers, audio deck, small controls |
+| `--nav` | `228 28% 13%` | Distinct lifted scrolled/default navigation bar surface |
 | `--foreground` | `220 20% 94%` | Crisp off-white reading ink |
 | `--muted-foreground` | `220 14% 64%` | Dates, metadata, captions |
-| `--border` | `226 22% 18%` | Quiet hairline dividers |
+| `--border` | `226 22% 20%` | Quiet hairline dividers |
 | `--accent` | `214 82% 68%` | Soft moonlit cobalt/sky link accent |
 | `--accent-foreground` | `228 36% 7%` | Dark text on bright accent fills |
 | `--warm` | `38 78% 65%` | Subtle starlight/amber status dot |
+| `--scrim` | `228 48% 5%` | Translucent contrast backing strictly over pixel sky scenery |
+| `--scrim-foreground` | `0 0% 100%` | Text/icons over `--scrim` and sky scenery |
 
 > **Contrast rule:** Every foreground/background pair must meet **WCAG AA** (`≥ 4.5:1` normal text, `≥ 3:1` large text / UI controls). Over the pixel sky in the hero, use a subtle top/side readability scrim (or crisp high-contrast ink over open sky bands) — never a heavy blurred card.
 

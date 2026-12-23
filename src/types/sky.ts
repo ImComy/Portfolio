@@ -1,6 +1,13 @@
-export type SkySceneId = "day" | "night" | "dawn" | "dusk";
+export type SkySceneId = "day" | "night";
 
-export type WeatherState = "clear" | "rain" | "snow" | "fog";
+export type WeatherState =
+  | "clear"
+  | "partly-cloudy"
+  | "cloudy"
+  | "rain"
+  | "snow"
+  | "fog"
+  | "dusty";
 
 export interface SkyLayerConfig {
   id: string;

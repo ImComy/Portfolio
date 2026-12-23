@@ -3,29 +3,41 @@
 @tailwind utilities;
 
 :root {
-  /* Light Mode — Warm editorial paper paired with sky/day (cerulean & cream clouds) */
+  /* Light Mode — Warm editorial paper paired with sky/day */
   --background: 40 28% 97%;
   --surface: 38 22% 94%;
   --surface-elevated: 0 0% 100%;
+  --nav: 38 20% 91%;
   --foreground: 222 28% 12%;
   --muted-foreground: 220 12% 40%;
-  --border: 36 16% 86%;
+  --border: 36 16% 84%;
   --accent: 211 65% 42%;
   --accent-foreground: 0 0% 100%;
   --warm: 26 70% 52%;
+  /* Sky-overlay contrast tokens (used strictly over pixel sky scenery) */
+  --scrim: 222 47% 8%;
+  --scrim-foreground: 0 0% 100%;
+  --nav-glass: 0 0% 100%;
+  --nav-glass-border: 0 0% 100%;
 }
 
 .dark {
-  /* Dark Mode — Midnight navy paired with sky/night (deep indigo & cobalt clouds) */
+  /* Dark Mode — Midnight navy paired with sky/night */
   --background: 228 36% 7%;
   --surface: 228 30% 11%;
   --surface-elevated: 228 28% 14%;
+  --nav: 228 28% 13%;
   --foreground: 220 20% 94%;
   --muted-foreground: 220 14% 64%;
-  --border: 226 22% 18%;
+  --border: 226 22% 20%;
   --accent: 214 82% 68%;
   --accent-foreground: 228 36% 7%;
   --warm: 38 78% 65%;
+  /* Sky-overlay contrast tokens */
+  --scrim: 228 48% 5%;
+  --scrim-foreground: 0 0% 100%;
+  --nav-glass: 228 48% 5%;
+  --nav-glass-border: 220 20% 94%;
 }
 
 @layer base {

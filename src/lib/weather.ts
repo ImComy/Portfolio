@@ -4,6 +4,8 @@ export interface WeatherTelemetry {
   city: string;
   country: string;
   rawWmoCode: number | null;
+  cloudCover: number | null;
+  dustUgM3: number | null;
   rawLabel: string;
   clampedWeather: WeatherState;
   wasClampedFromExtreme: boolean;
@@ -17,35 +19,30 @@ const FALLBACK_COORDS = {
   country: "EG",
 };
 
-const CACHE_KEY = "imcomy-weather-v1";
-const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const CACHE_KEY = "imcomy-weather-v2";
+const CACHE_TTL_MS = 30 * 60 * 1000;
 
 /**
  * Calm Weather Clamper:
- * Maps all WMO weather codes (including severe thunderstorms, hail, and blizzards)
- * into at most 4 gentle, ambient states so the hero never flashes, shakes, or
- * distracts from the scenery and reading flow.
+ * Maps all WMO weather codes + cloud cover + dust telemetry into 7 calm,
+ * non-distracting ambient states (`clear`, `partly-cloudy`, `cloudy`, `rain`,
+ * `snow`, `fog`, `dusty`). Severe storms/blizzards are clamped to gentle versions.
  */
-export function sanitizeWeatherCode(code: number): {
+export function sanitizeWeatherCode(
+  code: number,
+  cloudCover = 0,
+  dustUgM3 = 0
+): {
   state: WeatherState;
   label: string;
   clampedFromExtreme: boolean;
 } {
-  // 0-2: Clear / Mainly clear / Partly cloudy
-  if (code <= 2) {
-    return { state: "clear", label: code === 0 ? "Clear sky" : "Partly cloudy", clampedFromExtreme: false };
-  }
-  // 3, 45, 48: Overcast / Fog
-  if (code === 3 || code === 45 || code === 48) {
-    return { state: "fog", label: code === 3 ? "Overcast" : "Fog", clampedFromExtreme: false };
-  }
-  // 51-67, 80-82: Drizzle / Rain / Showers
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-    const heavy = code === 65 || code === 67 || code === 82;
+  // 95-99: Thunderstorm / Hail -> clamped strictly to gentle rain
+  if (code >= 95) {
     return {
       state: "rain",
-      label: heavy ? "Heavy rain (clamped to gentle)" : "Rain",
-      clampedFromExtreme: heavy,
+      label: "Thunderstorm (clamped to gentle rain)",
+      clampedFromExtreme: true,
     };
   }
   // 71-77, 85-86: Snow / Snow grains / Snow showers
@@ -57,16 +54,37 @@ export function sanitizeWeatherCode(code: number): {
       clampedFromExtreme: heavy,
     };
   }
-  // 95-99: Thunderstorm / Hail -> clamped strictly to gentle rain (no lightning/storm)
-  if (code >= 95) {
+  // 51-67, 80-82: Drizzle / Rain / Showers
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    const heavy = code === 65 || code === 67 || code === 82;
     return {
       state: "rain",
-      label: "Thunderstorm (clamped to gentle rain)",
-      clampedFromExtreme: true,
+      label: heavy ? "Heavy rain (clamped to gentle)" : "Rain",
+      clampedFromExtreme: heavy,
     };
   }
+  // 45, 48: Fog / Rime fog
+  if (code === 45 || code === 48) {
+    return { state: "fog", label: "Fog", clampedFromExtreme: false };
+  }
+  // High airborne dust (e.g., Khamsin / desert haze >= 80 ug/m3)
+  if (dustUgM3 >= 80) {
+    return {
+      state: "dusty",
+      label: `Dusty haze (${Math.round(dustUgM3)} µg/m³)`,
+      clampedFromExtreme: dustUgM3 > 250,
+    };
+  }
+  // 3 or heavy cloud cover: Cloudy / Overcast
+  if (code === 3 || cloudCover >= 75) {
+    return { state: "cloudy", label: "Overcast / Cloudy", clampedFromExtreme: false };
+  }
+  // 1, 2 or moderate cloud cover: Partly cloudy
+  if (code === 1 || code === 2 || cloudCover >= 25) {
+    return { state: "partly-cloudy", label: "Partly cloudy", clampedFromExtreme: false };
+  }
 
-  return { state: "clear", label: "Clear", clampedFromExtreme: false };
+  return { state: "clear", label: "Clear sky", clampedFromExtreme: false };
 }
 
 async function fetchApproximateCoords(): Promise<{
@@ -118,18 +136,46 @@ export async function getApproximateWeather(forceRefresh = false): Promise<Weath
   const coords = await fetchApproximateCoords();
 
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.latitude}&longitude=${coords.longitude}&current=weather_code`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    if (!res.ok) throw new Error("Weather fetch failed");
+    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${coords.latitude}&longitude=${coords.longitude}&current=weather_code,cloud_cover`;
+    const dustUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${coords.latitude}&longitude=${coords.longitude}&current=dust`;
 
-    const json = (await res.json()) as { current?: { weather_code?: number } };
-    const code = typeof json.current?.weather_code === "number" ? json.current.weather_code : 0;
-    const sanitized = sanitizeWeatherCode(code);
+    const [forecastRes, dustRes] = await Promise.allSettled([
+      fetch(forecastUrl, { signal: AbortSignal.timeout(4000) }),
+      fetch(dustUrl, { signal: AbortSignal.timeout(3500) }),
+    ]);
+
+    if (forecastRes.status !== "fulfilled" || !forecastRes.value.ok) {
+      throw new Error("Weather fetch failed");
+    }
+
+    const forecastJson = (await forecastRes.value.json()) as {
+      current?: { weather_code?: number; cloud_cover?: number };
+    };
+    const code =
+      typeof forecastJson.current?.weather_code === "number"
+        ? forecastJson.current.weather_code
+        : 0;
+    const cloudCover =
+      typeof forecastJson.current?.cloud_cover === "number"
+        ? forecastJson.current.cloud_cover
+        : 0;
+
+    let dust = 0;
+    if (dustRes.status === "fulfilled" && dustRes.value.ok) {
+      const dustJson = (await dustRes.value.json()) as { current?: { dust?: number } };
+      if (typeof dustJson.current?.dust === "number") {
+        dust = dustJson.current.dust;
+      }
+    }
+
+    const sanitized = sanitizeWeatherCode(code, cloudCover, dust);
 
     const telemetry: WeatherTelemetry = {
       city: coords.city,
       country: coords.country,
       rawWmoCode: code,
+      cloudCover,
+      dustUgM3: dust,
       rawLabel: sanitized.label,
       clampedWeather: sanitized.state,
       wasClampedFromExtreme: sanitized.clampedFromExtreme,
@@ -148,6 +194,8 @@ export async function getApproximateWeather(forceRefresh = false): Promise<Weath
       city: coords.city,
       country: coords.country,
       rawWmoCode: null,
+      cloudCover: null,
+      dustUgM3: null,
       rawLabel: "Offline fallback",
       clampedWeather: "clear",
       wasClampedFromExtreme: false,
@@ -155,4 +203,3 @@ export async function getApproximateWeather(forceRefresh = false): Promise<Weath
     };
   }
 }
-

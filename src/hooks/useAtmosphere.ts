@@ -12,26 +12,44 @@ const SCENE_KEY = "imcomy-debug-scene";
 const WEATHER_KEY = "imcomy-debug-weather";
 const SYNC_EVENT = "imcomy-atmosphere-sync";
 
+let memoryScene: SceneOverride = "auto";
+let memoryWeather: WeatherOverride = "auto";
+
 function readStoredScene(): SceneOverride {
-  if (typeof window === "undefined") return "auto";
+  if (typeof window === "undefined") return memoryScene;
   try {
     const val = localStorage.getItem(SCENE_KEY) as SceneOverride | null;
-    if (val === "day" || val === "night" || val === "dawn" || val === "dusk") return val;
+    if (val === "day" || val === "night" || val === "auto") {
+      memoryScene = val;
+      return val;
+    }
   } catch {
     // Ignore
   }
-  return "auto";
+  return memoryScene;
 }
 
 function readStoredWeather(): WeatherOverride {
-  if (typeof window === "undefined") return "auto";
+  if (typeof window === "undefined") return memoryWeather;
   try {
     const val = localStorage.getItem(WEATHER_KEY) as WeatherOverride | null;
-    if (val === "clear" || val === "rain" || val === "snow" || val === "fog") return val;
+    if (
+      val === "auto" ||
+      val === "clear" ||
+      val === "partly-cloudy" ||
+      val === "cloudy" ||
+      val === "rain" ||
+      val === "snow" ||
+      val === "fog" ||
+      val === "dusty"
+    ) {
+      memoryWeather = val;
+      return val;
+    }
   } catch {
     // Ignore
   }
-  return "auto";
+  return memoryWeather;
 }
 
 export function useAtmosphere(): {
@@ -70,6 +88,7 @@ export function useAtmosphere(): {
   }, []);
 
   const setSceneOverride = useCallback((next: SceneOverride): void => {
+    memoryScene = next;
     setSceneState(next);
     try {
       localStorage.setItem(SCENE_KEY, next);
@@ -80,6 +99,7 @@ export function useAtmosphere(): {
   }, []);
 
   const setWeatherOverride = useCallback((next: WeatherOverride): void => {
+    memoryWeather = next;
     setWeatherState(next);
     try {
       localStorage.setItem(WEATHER_KEY, next);

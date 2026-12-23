@@ -15,7 +15,8 @@ This document is the single source of truth for engineering standards, architect
 3. **Server Components by default.** Every route (`page.tsx`, `layout.tsx`) and static section is a React Server Component (RSC). Add `"use client"` **only** to leaf interactive components (e.g., `<HeroSky />`, `<PixelCat />`, `<AudioDeck />`, `<ThemeToggle />`, `<ProjectFilter />`, copy-to-clipboard button).
 4. **Separation of concerns.** Business logic, static content, types, hooks, and UI primitives live in dedicated folders. Components never hardcode biographical copy or project metadata inline—import from `src/data/*`.
 5. **No bloat.** Prefer native browser APIs, CSS custom properties, and GPU-composited `transform: translate3d(...)` over heavy libraries or GIFs. Never add WebGL shaders, scroll-jacking libraries, or heavy icon bundles when targeted imports suffice.
-6. **Clean slate hygiene.** When executing the v1 reset, remove legacy `src/components/{os,p5,home,scrapbook,cursor,recruiter,work}`, legacy `/contact` and `/recruiter` routes, and duplicate assets in `public/` — **preserving `public/Ahmed-CV.pdf`** (and verifying its link target).
+6. **Strict semantic color tokens.** Never use ad-hoc hex, RGB, or raw Tailwind palette colors (`bg-white`, `bg-black`, `text-slate-950`, etc.) in UI components. Use only the semantic CSS/Tailwind tokens defined in `src/app/globals.css` and documented in `.agent/DESIGN.md` (`background`, `surface`, `surface-elevated`, `nav`, `foreground`, `muted-foreground`, `border`, `accent`, `accent-foreground`, `warm`, `scrim`, `scrim-foreground`).
+7. **Clean slate hygiene.** When executing the v1 reset, remove legacy `src/components/{os,p5,home,scrapbook,cursor,recruiter,work}`, legacy `/contact` and `/recruiter` routes, and duplicate assets in `public/` — **preserving `public/Ahmed-CV.pdf`** (and verifying its link target).
 
 ---
 
@@ -88,6 +89,7 @@ protofolio/
 | --- | --- | --- | --- |
 | **Theme (Light / Dark)** | Root inline `<script>` + `useTheme` | `localStorage("imcomy-theme")` | Applied via `.dark` class on `<html>` **before paint** to guarantee zero FOUC and zero hydration mismatch. |
 | **Hero Sky Scene** | `HeroSky` (`data/sky-scenes.ts`) | Derived from active theme (`day` for light, `night` for dark) | Declarative layer registry; adding a horizon strip or weather overlay (`rain`, `snow`, `fog`, `dawn`, `dusk`) must only add config/layer entries, never refactor routes. |
+| **Navbar Surface Adaptation** | `components/layout/Navbar` | Stateless (scroll-driven) | Floating pill clusters (no full-width bar). Queries `[data-pixel-surface]` elements intersecting the top `64px` band — tag `<HeroSky />` and any future mid-page pixel-art section with `data-pixel-surface="true"` so contrast adapts automatically. |
 | **Ambient Audio Deck** | `features/audio/AudioDeck` | `localStorage("imcomy-audio-muted")` | **Muted by default.** Zero autoplay on load. Architected around `AudioMood` (`day`, `rain`, `night`) with crossfade-ready interface stubs. |
 | **Pixel Cat Companion** | `features/cat/PixelCat` | `localStorage("imcomy-cat-mode")` | Isolated fixed overlay with `pointer-events-none` on the container (only the cat/ball hitboxes accept clicks). Easy `Roam` / `Nap` / `Off` toggle. Parks neatly when scrolled deep so it never obstructs text, links, or code. |
 | **Project Filter** | `features/projects/ProjectIndexFilter` | URL search param or local client state | Filters `src/data/projects.ts` without network requests. |
