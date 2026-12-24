@@ -124,6 +124,48 @@ html[lang="ar"] body {
   *::-webkit-scrollbar-corner {
     background: transparent;
   }
+
+  /* Custom cursors from user pack (Future Cursor — sleek rounded minimal set) */
+  html,
+  body,
+  .dark,
+  .dark body {
+    cursor: url("/cursors/future-default.png") 6 4, auto;
+  }
+  a,
+  button,
+  [role="button"],
+  [role="slider"],
+  input[type="range"],
+  select,
+  .cursor-pointer,
+  .dark a,
+  .dark button,
+  .dark [role="button"],
+  .dark [role="slider"],
+  .dark input[type="range"],
+  .dark select,
+  .dark .cursor-pointer {
+    cursor: url("/cursors/future-pointer.png") 12 5, pointer;
+  }
+  input[type="text"],
+  input[type="search"],
+  textarea,
+  [contenteditable="true"],
+  .dark input[type="text"],
+  .dark input[type="search"],
+  .dark textarea,
+  .dark [contenteditable="true"] {
+    cursor: url("/cursors/future-text.png") 15 14, text;
+  }
+  .cursor-grab,
+  .cursor-grabbing,
+  .cursor-grab:active,
+  .dark .cursor-grab,
+  .dark .cursor-grabbing,
+  .dark .cursor-grab:active {
+    cursor: url("/cursors/future-grab.png") 16 16, grab;
+  }
 }
 
 /* One-way pixel bleed helpers: strictly for atmosphere & companion sprites */
@@ -229,6 +271,21 @@ html[lang="ar"] body {
   50% {
     transform: scaleY(1);
   }
+}
+
+@keyframes cursor-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-cursor-ripple {
+  animation: cursor-ripple 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-vinyl-spin {
