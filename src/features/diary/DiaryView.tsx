@@ -1,0 +1,88 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Divider } from "@/components/ui/Divider";
+import { useI18n } from "@/components/layout/LocaleProvider";
+import { profile } from "@/data/profile";
+
+const ENTRY_KEYS = [
+  "studysync",
+  "subany",
+  "cipher",
+  "donation",
+  "gymrat",
+  "ttt",
+  "modaresy",
+  "mot7km",
+  "scu",
+] as const;
+
+export function DiaryView(): React.ReactElement {
+  const { t } = useI18n();
+
+  return (
+    <article className="mx-auto max-w-editorial px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:px-10">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
+        <span>{t("diary.backHome")}</span>
+      </Link>
+
+      <header className="mt-8 space-y-3">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          {t("diary.eyebrow")}
+        </p>
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+          {t("diary.title")}
+        </h1>
+        <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
+          {t("diary.subtitle")}
+        </p>
+      </header>
+
+      <Divider className="my-10" />
+
+      <ol className="space-y-0 border-s border-border ps-6 sm:ps-8">
+        {ENTRY_KEYS.map((key) => (
+          <li key={key} className="relative pb-9 last:pb-0">
+            <span
+              aria-hidden="true"
+              className="absolute -start-[29px] top-1.5 h-2 w-2 rounded-full border border-border bg-accent sm:-start-[37px]"
+            />
+            <div className="space-y-1.5">
+              <p className="font-mono text-xs tabular-nums text-muted-foreground">
+                {t(`diary.entries.${key}.date`)}
+              </p>
+              <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                {t(`diary.entries.${key}.title`)}
+              </h2>
+              <p className="max-w-prose text-sm leading-[1.7] text-muted-foreground sm:text-[15px]">
+                {t(`diary.entries.${key}.body`)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <Divider className="my-12" />
+
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <p className="text-sm text-muted-foreground">{t("diary.closing")}</p>
+        <a
+          href={profile.cvPath}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-9 w-fit items-center gap-1.5 rounded-ui bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90"
+        >
+          <span>{t("diary.closingCta")}</span>
+          <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      </div>
+    </article>
+  );
+}
+

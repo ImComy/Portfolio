@@ -171,6 +171,20 @@ html[lang="ar"] body {
   }
 }
 
+@keyframes ray-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-ray-breathe {
+  animation: ray-breathe 7.5s ease-in-out infinite;
+}
+
 .animate-sky-drift-left {
   animation-name: sky-drift-left;
   animation-timing-function: linear;
@@ -192,7 +206,8 @@ html[lang="ar"] body {
   }
 
   .animate-sky-drift-left,
-  .animate-sky-drift-right {
+  .animate-sky-drift-right,
+  .animate-ray-breathe {
     animation: none !important;
     transform: translate3d(0, 0, 0) !important;
   }

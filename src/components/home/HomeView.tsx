@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { HeroSky } from "@/components/sky/HeroSky";
+import { AboutSection } from "@/components/home/AboutSection";
 import { Divider } from "@/components/ui/Divider";
 import { ProjectRow } from "@/features/projects/ProjectRow";
 import { useI18n } from "@/components/layout/LocaleProvider";
@@ -57,20 +58,7 @@ export function HomeView(): React.ReactElement {
       </HeroSky>
 
       <div className="mx-auto max-w-editorial px-5 pt-10 sm:px-8 sm:pt-14 lg:px-10">
-        <section aria-labelledby="about-heading" className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-8">
-          <h2
-            id="about-heading"
-            className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground md:col-span-3 md:pt-1"
-          >
-            {t("home.aboutHeading")}
-          </h2>
-          <div className="space-y-3 md:col-span-9">
-            <p className="max-w-prose text-base leading-[1.7] text-foreground/90">
-              {t("home.bio")}
-            </p>
-            <p className="font-mono text-xs text-muted-foreground">{t("home.education")}</p>
-          </div>
-        </section>
+        <AboutSection />
 
         <Divider className="my-12 sm:my-14" />
 

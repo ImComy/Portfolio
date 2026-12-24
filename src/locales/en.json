@@ -30,6 +30,144 @@
     "selectedProjectsHeading": "Selected Projects",
     "allProjects": "All projects"
   },
+  "about": {
+    "eyebrow": "About",
+    "heading": "Building software that feels calm and holds up in production.",
+    "headingLine1": "Building software that feels calm",
+    "headingLine2": "and holds up in production.",
+    "p1": "I'm Ahmed El-Shazly — a Computer Science student at Suez Canal University and a MERN stack developer who cares as much about how an interface feels as how it's architected underneath.",
+    "p2": "Since May 2024 I've been shipping production interfaces at Mot7km and leading frontend architecture at Modaresy (3rd place & 15,000 EGP at the Creativa Ismailia Hackathon). Outside client work, I build open-source tooling like SubAny and offline-first PWAs.",
+    "caption": "Ismailia, Egypt · CS '27",
+    "readStory": "Read my story",
+    "downloadCv": "Download CV",
+    "ctaLine": "Want the full context behind the builds, milestones, and lessons?",
+    "metaLocation": "Based in",
+    "metaLocationVal": "Ismailia, Egypt",
+    "metaEducation": "Education",
+    "metaEducationVal": "B.Sc. CS, Suez Canal Univ. (2023–2027)",
+    "metaLanguages": "Languages",
+    "metaLanguagesVal": "Arabic (Native) · English (C1) · German (B1)",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "email": "Email",
+    "deck": {
+      "hint": "Drag, toss, or click to shuffle",
+      "shuffle": "Next card",
+      "cards": {
+        "portrait": {
+          "tag": "Ismailia, EG",
+          "caption": "Ahmed El-Shazly · ImComy"
+        },
+        "hackathon": {
+          "eyebrow": "Creativa Ismailia Hackathon",
+          "title": "3rd Place & 15,000 EGP",
+          "body": "Led frontend architecture at Modaresy — auth, video tutor profiles, WhatsApp booking, and modular REST APIs.",
+          "caption": "Award · Modaresy"
+        },
+        "experience": {
+          "eyebrow": "May 2024 – Present",
+          "title": "Mot7km & Modaresy",
+          "body": "Translating Figma design systems into responsive production UIs and leading frontend engineering for a student startup.",
+          "caption": "Experience · Production"
+        },
+        "study": {
+          "eyebrow": "Suez Canal University",
+          "title": "B.Sc. Computer Science",
+          "body": "Class of 2023–2027. Currently building StudySync — a university management system with AI-assisted workflows.",
+          "caption": "Education · Capstone"
+        }
+      }
+    },
+    "strip": {
+      "mot7km": "Mot7km",
+      "modaresy": "Modaresy",
+      "scu": "Suez Canal CS",
+      "creativa": "Creativa · 3rd"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "experience": "Experience",
+      "languages": "Languages"
+    },
+    "pillars": {
+      "ui": {
+        "title": "Design to production",
+        "body": "Translating Figma systems into crisp, responsive, accessible interfaces."
+      },
+      "systems": {
+        "title": "Full-stack reliability",
+        "body": "Modular MERN & REST architectures built to stay predictable as they grow."
+      },
+      "craft": {
+        "title": "Tools & open source",
+        "body": "Browser extensions (WXT), offline-first PWAs, and calm software craft."
+      }
+    },
+    "orbitHint": "Hover or tap an orbiting node",
+    "orbit": {
+      "location": { "label": "Location", "value": "Ismailia, Egypt" },
+      "education": { "label": "Education", "value": "B.Sc. CS, Suez Canal Univ. (2023–2027)" },
+      "languages": { "label": "Languages", "value": "Arabic (Native) · English (C1) · German (B1)" },
+      "stack": { "label": "Core Stack", "value": "TypeScript, React, Next.js, Node & MongoDB" },
+      "award": { "label": "Hackathon", "value": "3rd Place & 15,000 EGP — Creativa Ismailia" },
+      "opensource": { "label": "Open Source", "value": "SubAny (WXT) & Classic Cipher Tool (PWA)" }
+    }
+  },
+  "diary": {
+    "backHome": "Back home",
+    "eyebrow": "Diary & Journey",
+    "title": "How I got here",
+    "subtitle": "A short, honest timeline of the projects, milestones, and lessons shaping how I engineer software today.",
+    "closing": "Want to build something together or talk about a role?",
+    "closingCta": "Download CV",
+    "entries": {
+      "scu": {
+        "date": "2023",
+        "title": "Started B.Sc. in Computer Science",
+        "body": "Began studying Computer Science at Suez Canal University in Ismailia, focusing on fundamentals — data structures, algorithms, databases, and systems — while learning modern web development hands-on."
+      },
+      "mot7km": {
+        "date": "May 2024",
+        "title": "Joined Mot7km as Frontend Developer & UI/UX Designer",
+        "body": "Started translating Figma design systems into responsive, accessible production interfaces — learning how tight design-to-code discipline prevents UI drift as products grow."
+      },
+      "modaresy": {
+        "date": "May 2024",
+        "title": "Led frontend at Modaresy & won 3rd place at Creativa",
+        "body": "Took ownership of frontend architecture for a student tutoring startup — auth, video tutor profiles, WhatsApp hand-off, and modular REST integrations. Our team placed 3rd and won 15,000 EGP at the Creativa Ismailia Hackathon."
+      },
+      "ttt": {
+        "date": "Aug 2024",
+        "title": "Shipped Special Tic-Tac-Toe",
+        "body": "Built a real-time multiplayer React + Node.js/Express game with authentication and chat to sharpen my state synchronization and backend API instincts."
+      },
+      "gymrat": {
+        "date": "Jan 2025",
+        "title": "Built GymRat",
+        "body": "Focused on responsive layout craft and clean TypeScript ergonomics in a Next.js fitness tracking interface."
+      },
+      "donation": {
+        "date": "Dec 2025 – Feb 2026",
+        "title": "Collaborated on Donation Management System",
+        "body": "Stepped deeper into relational backend architecture with .NET, SQL Server, and REST APIs in a team repository."
+      },
+      "cipher": {
+        "date": "Jul – Aug 2026",
+        "title": "Released Classic Cipher Tool (PWA)",
+        "body": "Built an offline-capable cryptography analysis PWA using vite-plugin-pwa and IndexedDB so it stays fast and reliable with zero network dependency."
+      },
+      "subany": {
+        "date": "Sep – Oct 2026",
+        "title": "Launched SubAny (Open Source)",
+        "body": "Created a WXT browser extension that dynamically locates, tracks, and parses subtitles across arbitrary websites instead of hardcoding a single video player."
+      },
+      "studysync": {
+        "date": "Ongoing",
+        "title": "Building StudySync (Graduation Project)",
+        "body": "Architecting my senior capstone: a university management system bringing schedules, assignments, and AI-assisted academic workflows into one calm workspace."
+      }
+    }
+  },
   "projects": {
     "pageTitle": "Projects",
     "pageSubtitle": "Selected web platforms, browser extensions, and offline-first tools — structured case studies on top, smaller archive builds below.",

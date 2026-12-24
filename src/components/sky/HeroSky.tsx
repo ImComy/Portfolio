@@ -7,6 +7,7 @@ import { useAtmosphere } from "@/hooks/useAtmosphere";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { SkyDissolveEdge } from "@/components/sky/SkyDissolveEdge";
 import { WeatherOverlay } from "@/components/sky/WeatherOverlay";
+import { CelestialRays } from "@/components/sky/CelestialRays";
 import { cn } from "@/lib/cn";
 
 export interface HeroSkyProps {
@@ -297,6 +298,9 @@ export function HeroSky({
           )}
         </div>
       </div>
+
+      {/* Volumetric sun/moon rays aligned with the sky & parallax */}
+      <CelestialRays scene={activeSceneId} weather={activeWeather} />
 
       {/* Full-hero weather atmosphere (rain/snow/fog/dust) */}
       <WeatherOverlay weather={activeWeather} />
