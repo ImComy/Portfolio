@@ -61,11 +61,12 @@ function buildParticles(count: number, seed: number, isDay: boolean): FloatingPa
 }
 
 /**
- * Clean, unified full-page ambient lighting & atmosphere layer:
- * 1. Dual-color atmospheric gradient mesh (two harmonious hues overlapping across the viewport)
- *    using smooth layered radial gradients anchored gently away from the very top edge.
- * 2. Zero-lag, refined pointer illumination that mixes naturally with the mesh beneath it.
- * 3. Calm, continuously drifting stars (night) or weather-matched motes (day).
+ * Clean, unified viewport-fixed ambient layer:
+ * 1. Instant, compact weather-matched cursor light lantern (blends naturally over section glows).
+ * 2. Calm, continuously drifting stars (night) or weather-matched motes (day).
+ *
+ * Note: Broad dual-color section glow pools live in the scrollable document flow (e.g. `HomeView`)
+ * so they stay anchored to specific sections rather than sticking to the viewport.
  */
 export function PageAtmosphere(): React.ReactElement {
   const { activeScene, activeWeather } = useAtmosphere();
@@ -113,53 +114,7 @@ export function PageAtmosphere(): React.ReactElement {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Layer 1: Intentional dual-color overlapping atmospheric mesh */}
-      <div
-        className="absolute inset-0 transition-opacity duration-700"
-        style={{
-          maskImage:
-            "linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 100%)",
-          WebkitMaskImage:
-            "linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 100%)",
-        }}
-      >
-        {/* Color A sweep (anchored upper-right so cerulean sky blue visibly lights the page) */}
-        <div
-          className={cn(
-            "absolute -right-[8%] top-[14%] h-[64vh] w-[58vw] max-w-[820px] rounded-full blur-[110px]",
-            !reduced && "animate-ambient-orb"
-          )}
-          style={
-            {
-              "--orb-x": "-28px",
-              "--orb-y": "24px",
-              animationDuration: "22s",
-              background: palette.colorA,
-              opacity: palette.meshOpacityA,
-            } as React.CSSProperties
-          }
-        />
-
-        {/* Color B sweep (anchored lower-left so it overlaps Color A through the center) */}
-        <div
-          className={cn(
-            "absolute -left-[8%] bottom-[4%] h-[60vh] w-[54vw] max-w-[740px] rounded-full blur-[115px]",
-            !reduced && "animate-ambient-orb"
-          )}
-          style={
-            {
-              "--orb-x": "30px",
-              "--orb-y": "-26px",
-              animationDuration: "26s",
-              animationDelay: "-8s",
-              background: palette.colorB,
-              opacity: palette.meshOpacityB,
-            } as React.CSSProperties
-          }
-        />
-      </div>
-
-      {/* Layer 2: Instant, compact cursor light that layers & blends naturally with the mesh */}
+      {/* Instant, compact cursor light that blends naturally over section lighting */}
       {!reduced && (
         <div
           ref={cursorRef}

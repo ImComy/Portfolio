@@ -8,12 +8,16 @@ import { AboutSection } from "@/components/home/AboutSection";
 import { Divider } from "@/components/ui/Divider";
 import { ProjectRow } from "@/features/projects/ProjectRow";
 import { useI18n } from "@/components/layout/LocaleProvider";
+import { useAtmosphere } from "@/hooks/useAtmosphere";
+import { getAtmospherePalette } from "@/lib/atmosphere-palette";
 import { profile } from "@/data/profile";
 import { getFeaturedProjects } from "@/data/projects";
 import { stackGroups } from "@/data/stack";
 
 export function HomeView(): React.ReactElement {
   const { t } = useI18n();
+  const { activeScene, activeWeather } = useAtmosphere();
+  const palette = getAtmospherePalette(activeScene, activeWeather);
   const featuredProjects = getFeaturedProjects();
 
   return (
@@ -57,18 +61,72 @@ export function HomeView(): React.ReactElement {
         </div>
       </HeroSky>
 
-      {/* Seamless vertical dissolve from solid --background into the live ambient mesh below */}
+      {/* Soft transition veil directly under HeroSky so nothing hard-cuts below the pixel dissolve */}
       <div
         aria-hidden="true"
-        className="pointer-events-none relative z-10 -mb-44 h-44 w-full"
+        className="pointer-events-none relative z-10 -mb-24 h-24 w-full"
         style={{
           background:
-            "linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.72) 38%, transparent 100%)",
+            "linear-gradient(180deg, hsl(var(--background)) 0%, transparent 100%)",
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-editorial px-5 pt-10 sm:px-8 sm:pt-14 lg:px-10">
-        <AboutSection />
+      <div className="relative z-10">
+        {/* Non-sticky, section-anchored radial gradients (NO overflow-hidden, NO blur clipping — mathematically zero sharp edges) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            maskImage:
+              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 140px, rgba(0,0,0,1) calc(100% - 140px), transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 140px, rgba(0,0,0,1) calc(100% - 140px), transparent 100%)",
+          }}
+        >
+          {/* 1. About section — soft dual-color framing behind Polaroid stage & copy */}
+          <div
+            className="absolute right-[-6%] top-[-40px] h-[760px] w-[760px]"
+            style={{
+              background: `radial-gradient(circle, ${palette.colorA} 0%, transparent 66%)`,
+              opacity: palette.meshOpacityA,
+            }}
+          />
+          <div
+            className="absolute left-[-8%] top-[20px] h-[640px] w-[640px]"
+            style={{
+              background: `radial-gradient(circle, ${palette.colorB} 0%, transparent 66%)`,
+              opacity: palette.meshOpacityB,
+            }}
+          />
+
+          {/* 2. Experience & Stack — opposing soft feather washes */}
+          <div
+            className="absolute left-[-4%] top-[34%] h-[720px] w-[720px]"
+            style={{
+              background: `radial-gradient(circle, ${palette.colorA} 0%, transparent 66%)`,
+              opacity: palette.meshOpacityA * 0.85,
+            }}
+          />
+          <div
+            className="absolute right-[-6%] top-[38%] h-[680px] w-[680px]"
+            style={{
+              background: `radial-gradient(circle, ${palette.colorB} 0%, transparent 66%)`,
+              opacity: palette.meshOpacityB * 0.9,
+            }}
+          />
+
+          {/* 3. Selected Projects — centered feathered spotlight */}
+          <div
+            className="absolute left-1/2 top-[68%] h-[680px] w-[860px] -translate-x-1/2"
+            style={{
+              background: `radial-gradient(ellipse, ${palette.colorA} 0%, transparent 65%)`,
+              opacity: palette.meshOpacityA * 0.8,
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-editorial px-5 pt-10 sm:px-8 sm:pt-14 lg:px-10">
+          <AboutSection />
 
         <Divider className="my-12 sm:my-14" />
 
@@ -164,6 +222,7 @@ export function HomeView(): React.ReactElement {
             ))}
           </div>
         </section>
+        </div>
       </div>
     </>
   );
