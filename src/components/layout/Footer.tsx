@@ -11,7 +11,7 @@ export function Footer(): React.ReactElement {
   const { t } = useI18n();
 
   return (
-    <footer id="contact" className="mx-auto max-w-editorial px-5 pb-20 pt-12 sm:px-8 lg:px-10">
+    <footer id="contact" className="relative z-10 mx-auto max-w-editorial px-5 pb-20 pt-12 sm:px-8 lg:px-10">
       <Divider className="mb-10" />
 
       <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">

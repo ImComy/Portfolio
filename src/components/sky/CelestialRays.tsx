@@ -73,10 +73,6 @@ export function CelestialRays({
       )}
       style={{
         opacity: baseOpacity,
-        transform: reduced
-          ? undefined
-          : "translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0)",
-        willChange: reduced ? undefined : "transform",
       }}
     >
       {/* Soft radial bloom around the sun/moon */}

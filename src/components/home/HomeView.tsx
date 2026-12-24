@@ -57,7 +57,17 @@ export function HomeView(): React.ReactElement {
         </div>
       </HeroSky>
 
-      <div className="mx-auto max-w-editorial px-5 pt-10 sm:px-8 sm:pt-14 lg:px-10">
+      {/* Seamless vertical dissolve from solid --background into the live ambient mesh below */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative z-10 -mb-44 h-44 w-full"
+        style={{
+          background:
+            "linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.72) 38%, transparent 100%)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-editorial px-5 pt-10 sm:px-8 sm:pt-14 lg:px-10">
         <AboutSection />
 
         <Divider className="my-12 sm:my-14" />

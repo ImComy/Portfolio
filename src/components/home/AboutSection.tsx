@@ -19,6 +19,7 @@ import {
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useAtmosphere } from "@/hooks/useAtmosphere";
+import { getAtmospherePalette } from "@/lib/atmosphere-palette";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/cn";
 
@@ -49,9 +50,11 @@ interface Mote {
  * behind/around the Polaroid stack.
  */
 function DeskLightMotes({
+  rgb,
   isDay,
   reduced,
 }: {
+  rgb: string;
   isDay: boolean;
   reduced: boolean;
 }): React.ReactElement | null {
@@ -84,7 +87,6 @@ function DeskLightMotes({
       if (now - last >= stepMs) {
         last = now;
         ctx.clearRect(0, 0, W, H);
-        const rgb = isDay ? "255, 236, 190" : "186, 214, 255";
         for (const m of motes) {
           m.x += m.vx + Math.sin(now * 0.0007 + m.phase) * 0.06;
           m.y += m.vy;
@@ -105,7 +107,7 @@ function DeskLightMotes({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isDay, reduced]);
+  }, [rgb, isDay, reduced]);
 
   if (reduced) return null;
 
@@ -130,8 +132,9 @@ function DeskLightMotes({
 export function AboutSection(): React.ReactElement {
   const { t } = useI18n();
   const prefersReducedMotion = useReducedMotion();
-  const { activeScene } = useAtmosphere();
+  const { activeScene, activeWeather } = useAtmosphere();
   const isDay = activeScene === "day";
+  const palette = getAtmospherePalette(activeScene, activeWeather);
 
   const [order, setOrder] = useState<CardId[]>(INITIAL_ORDER);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -306,16 +309,11 @@ export function AboutSection(): React.ReactElement {
             }}
           />
 
-          {/* Volumetric diagonal sunlight / moonlight window beams */}
+          {/* Volumetric diagonal window beams (anchored flush to frame, weather-aware tint) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700"
-            style={{
-              transform: prefersReducedMotion
-                ? undefined
-                : "translate3d(calc(var(--lx) * -10px), calc(var(--ly) * -6px), 0)",
-              willChange: prefersReducedMotion ? undefined : "transform",
-            }}
+            style={{ opacity: palette.beamOpacity }}
           >
             <div
               className={cn(
@@ -323,9 +321,7 @@ export function AboutSection(): React.ReactElement {
                 !prefersReducedMotion && "animate-ray-breathe"
               )}
               style={{
-                background: isDay
-                  ? "linear-gradient(180deg, hsl(var(--warm) / 0.24) 0%, hsl(var(--warm) / 0.08) 55%, transparent 90%)"
-                  : "linear-gradient(180deg, hsl(var(--accent) / 0.22) 0%, hsl(var(--accent) / 0.06) 55%, transparent 90%)",
+                background: `linear-gradient(180deg, ${palette.beamPrimary} 0%, ${palette.beamFade} 55%, transparent 90%)`,
               }}
             />
             <div
@@ -335,23 +331,19 @@ export function AboutSection(): React.ReactElement {
               )}
               style={{
                 animationDelay: "2s",
-                background: isDay
-                  ? "linear-gradient(180deg, hsl(var(--warm) / 0.18) 0%, transparent 82%)"
-                  : "linear-gradient(180deg, hsl(var(--accent) / 0.16) 0%, transparent 82%)",
+                background: `linear-gradient(180deg, ${palette.beamPrimary} 0%, transparent 82%)`,
               }}
             />
             <div
               className="absolute -left-16 -top-16 h-64 w-64 rounded-full blur-2xl"
               style={{
-                background: isDay
-                  ? "radial-gradient(circle, hsl(var(--warm) / 0.20) 0%, transparent 70%)"
-                  : "radial-gradient(circle, hsl(var(--accent) / 0.18) 0%, transparent 70%)",
+                background: `radial-gradient(circle, ${palette.beamHalo} 0%, transparent 70%)`,
               }}
             />
           </div>
 
-          {/* Floating dust motes inside the sun/moon shaft */}
-          <DeskLightMotes isDay={isDay} reduced={prefersReducedMotion} />
+          {/* Floating dust motes inside the window shaft */}
+          <DeskLightMotes rgb={palette.deskMoteRgb} isDay={isDay} reduced={prefersReducedMotion} />
 
           {/* Draggable / Flickable Polaroid Stack */}
           <div className="relative z-10 h-[332px] w-[268px] sm:h-[364px] sm:w-[292px]">

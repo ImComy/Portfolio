@@ -138,3 +138,28 @@ Loaded via `next/font/google` for zero layout shift and automatic subsetting.
 - **Framer Motion scope:** Micro-interactions only — active filter underline (`layoutId`), subtle popover reveal (`150ms`), gentle hover shift (`2px`). No dramatic page-load fades or slide-in walls.
 - **Reduced Motion:** Under `@media (prefers-reduced-motion: reduce)` and `useReducedMotion()`, halt all cloud drift, disable weather particles, park the pixel cat in `Nap` (static), and collapse Framer Motion transitions to instant opacity changes.
 
+---
+
+## 8. Atmospheric Lighting & Weather Philosophy
+
+The **entire page** should feel like a calm, continuous extension of the active sky (`day`/`night`) and weather state—never a disconnected white/black document slapped beneath a pixel banner.
+
+### Core Rules
+1. **Smooth atmosphere below the pixel horizon (one-way pixel bleed):**
+   - Pixel art belongs strictly to `<HeroSky />`, `<SkyDissolveEdge />`, and `<PixelCat />`.
+   - Below the dissolve edge, the ambient layer (`<PageAtmosphere />` + section light pools) is **smooth and non-pixelated**: soft radial blurs, gentle rising stars/motes, and subtle ambient glow.
+2. **Calm, continuous motion (never static, never frantic):**
+   - Stars in Night mode and motes in Day mode drift slowly upward across the viewport (`55s–115s` cycles, gentle `±32px` sway, `5.5s–11s` twinkle) with negative delays so the viewport is populated mid-flight immediately on load.
+   - Large background light pools behind sections (`blur-[110px]`–`blur-[130px]`) drift gently (`18s–22s`) and use strictly semantic tokens (`--accent`, `--warm`, `--muted-foreground`)—never neon cyan/fuchsia.
+3. **Weather-aware lighting (Light Mode ≠ Always Sunny):**
+   - Driven from a single shared helper: `src/lib/atmosphere-palette.ts`.
+   - **Day + `clear`/`partly-cloudy`:** Warm golden sunbeam pools (`--warm`) balanced with soft sky bounce (`--accent`) and warm golden motes.
+   - **Day + `rain`/`cloudy`/`fog`:** Stays unmistakably readable **Light Mode**, but replaces warm golden glow with **cool overcast/slate daylight** (`--accent` + `--muted-foreground`), dims particles, and cools window beams so a rainy day never feels falsely sunny.
+   - **Day/Night + `snow`:** Crisp pale winter ice tones (`--accent` + `--scrim-foreground`/`--foreground`).
+   - **Day/Night + `dusty`:** Soft muted warm desert amber haze (`--warm` toned down).
+   - **Night + `rain`/`cloudy`/`fog`:** Muted slate-indigo storm-calm pools with dimmed stars and zero warm glow.
+4. **Anchored light & zero seam cuts:**
+   - **Never** shift light beams or window glows on pointer hover in a way that offsets them from rounded card frames or container edges—keep directional rays calmly anchored (opacity breathing only).
+   - **Never** slice a broad fixed beam directly underneath `<HeroSky />`. Place broad section light pools **inside** the scrollable document flow with a top-edge fade mask (`linear-gradient(180deg, transparent 0%, black 240px, black 100%)`) so the dissolve transition into the page is completely seamless.
+
+

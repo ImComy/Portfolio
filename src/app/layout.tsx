@@ -9,6 +9,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { LocaleProvider } from "@/components/layout/LocaleProvider";
+import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { AudioDeck } from "@/features/audio/AudioDeck";
 import { PixelCat } from "@/features/cat/PixelCat";
 import { SkyDebugMenu } from "@/features/debug/SkyDebugMenu";
@@ -123,9 +124,11 @@ export default function RootLayout({
             Skip to content
           </a>
 
+          <PageAtmosphere />
+
           <Navbar />
 
-          <main id="main-content" className="min-h-screen">
+          <main id="main-content" className="relative z-10 min-h-screen">
             {children}
           </main>
 
