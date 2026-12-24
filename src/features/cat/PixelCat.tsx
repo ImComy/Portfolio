@@ -1311,21 +1311,6 @@ export function PixelCat(): React.ReactElement {
         </div>
       )}
 
-      {/* Compact mode toggle button in bottom-right ambient bar */}
-      <button
-        type="button"
-        onClick={cycleMode}
-        aria-label={t("cat.modeLabel", { mode: t(`cat.modes.${settings.mode}`) })}
-        title={t("cat.modeLabel", { mode: t(`cat.modes.${settings.mode}`) })}
-        className="inline-flex h-8 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated/95 px-2.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/25 hover:text-foreground"
-      >
-        <Cat
-          className={cn("h-3.5 w-3.5", settings.mode === "off" ? "opacity-45" : "text-warm")}
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
-        <span className="hidden sm:inline">{t(`cat.modes.${settings.mode}`)}</span>
-      </button>
     </>
   );
 }
