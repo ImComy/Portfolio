@@ -478,7 +478,7 @@ export function PixelCat(): React.ReactElement {
         const targetX = Math.max(32, Math.min(window.innerWidth - 32, e.clientX));
         const targetY = Math.max(
           8,
-          Math.min(window.innerHeight - 40, window.innerHeight - e.clientY - 30)
+          Math.min(window.innerHeight - CAT_CELL_DRAW, window.innerHeight - e.clientY - 50)
         );
         catXRef.current = targetX;
         catYRef.current = targetY;

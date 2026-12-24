@@ -178,7 +178,7 @@ html[lang="ar"] body {
   }
   .cursor-cat-lift,
   .dark .cursor-cat-lift {
-    cursor: url("/cursors/cat-lift.png") 16 24, grabbing !important;
+    cursor: url("/cursors/cat-lift.png") 16 26, grabbing !important;
   }
 
   /* Custom directional middle-click autoscroll cursors */
