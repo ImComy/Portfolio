@@ -2,54 +2,34 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Cat, Send, X } from "lucide-react";
-import { type CatMode } from "@/types/companion";
+import {
+  type CatAnimKey,
+  type CatChatPhase,
+  type CatCompanionState,
+  type CatMood,
+  type CatStationId,
+} from "@/types/cat";
+import {
+  CAT_ANIMS,
+  CAT_CELL_DRAW,
+  CAT_SHEET_DRAW_H,
+  CAT_SHEET_DRAW_W,
+  CAT_STATIONS,
+  CAT_STATION_ORDER,
+  getStationCatX,
+  getStationCenterX,
+  pickDirectionalWalkAnim,
+  pickStationActivity,
+} from "@/data/cat-animations";
+import {
+  publishCatTelemetry,
+  subscribeCatCommands,
+  useCatSettings,
+} from "@/hooks/useCatSettings";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrollPark } from "@/hooks/useScrollPark";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
-
-const STORAGE_KEY = "imcomy-cat-mode";
-const MODES: CatMode[] = ["nap", "roam", "off"];
-
-/** Home anchor (corner bed) position relative to bottom-left of viewport */
-const BED_LEFT = 16;
-const BED_BOTTOM = 10;
-const BED_WIDTH = 72;
-const HOME_CAT_X = BED_LEFT + BED_WIDTH / 2;
-
-/** Sprite sheet: /cat/sprite.png (9 cols x 9 rows of 32x32 cells, rendered 2x -> 64x64) */
-const CELL_DRAW = 64;
-const SHEET_DRAW = CELL_DRAW * 9;
-
-type CompanionState =
-  | "SLEEP"
-  | "FOLLOW_CURSOR"
-  | "CHASE_BALL"
-  | "RETURN_HOME"
-  | "ASK_AI";
-
-type CatAnim =
-  | "idle"
-  | "walkRight"
-  | "walkLeft"
-  | "sleep"
-  | "meow"
-  | "wash"
-  | "pawLeft"
-  | "pawRight"
-  | "happy";
-
-const ANIMS: Record<CatAnim, { row: number; frames: number; fps: number }> = {
-  idle: { row: 0, frames: 1, fps: 1 },
-  walkRight: { row: 1, frames: 8, fps: 10 },
-  walkLeft: { row: 2, frames: 8, fps: 10 },
-  sleep: { row: 3, frames: 2, fps: 2 },
-  meow: { row: 4, frames: 3, fps: 6 },
-  wash: { row: 5, frames: 9, fps: 6 },
-  pawLeft: { row: 6, frames: 7, fps: 11 },
-  pawRight: { row: 7, frames: 7, fps: 11 },
-  happy: { row: 8, frames: 4, fps: 6 },
-};
 
 const QUICK_PROMPT_KEYS = [
   "cat.prompts.modaresy",
@@ -72,6 +52,12 @@ interface ChatMessage {
   text: string;
 }
 
+interface MoodBubble {
+  symbol: string;
+  tone: "accent" | "warm" | "muted";
+  until: number;
+}
+
 function isInteractiveElement(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   return Boolean(
@@ -81,19 +67,44 @@ function isInteractiveElement(target: EventTarget | null): boolean {
   );
 }
 
+function pickRandom<T>(arr: readonly T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
 /**
- * Unified 5-state desktop companion combining:
- * - Home Anchor (corner pixel-art bed from CatPackFree)
- * - Roam + double-click / button ball chase minigame (real pixel ball sprite)
- * - Click-the-bed AI Q&A popover wired to rate-limited `/api/cat`
+ * Full-featured pixel-art desktop companion:
+ * - Multiple furniture stations (Bed, Food Bowl, Scratcher Post, Scratching Tower) with unique activities.
+ * - Autonomous moods (playful, sleepy, curious, relaxed, angry) & varied idle animations.
+ * - Hold Right-Click on the cat to physically LIFT & carry her anywhere across the viewport
+ *   with pendulum tilt, dynamic floor shadow, mood reactions, and gravity drop/bounce on release.
+ * - Left-click the bed/cat for AI Q&A (`/api/cat`); double-click empty space to toss the ball.
+ * - Fully controllable from `SkyDebugMenu` via shared `useCatSettings`.
  */
 export function PixelCat(): React.ReactElement {
   const { t } = useI18n();
-  const [mode, setMode] = useState<CatMode>("nap");
-  const [state, setState] = useState<CompanionState>("SLEEP");
+  const { settings, setMode } = useCatSettings();
+  const prefersReducedMotion = useReducedMotion();
+  const isParked = useScrollPark(950);
+
+  const [viewportW, setViewportW] = useState(1280);
+  const [mounted, setMounted] = useState(false);
+  const [catX, setCatX] = useState<number>(52);
+  const [catY, setCatY] = useState<number>(20); // px from bottom of viewport
+  const [activeStation, setActiveStation] = useState<CatStationId>("bed");
+  const [tilt, setTilt] = useState<number>(0);
+  const [anim, setAnim] = useState<CatAnimKey>("idle");
+  const [animSpeed, setAnimSpeed] = useState<number>(1);
+  const [frame, setFrame] = useState<number>(0);
+  const [ball, setBall] = useState<BallState | null>(null);
+  const [bubble, setBubble] = useState<MoodBubble | null>(null);
+  const [following, setFollowing] = useState(false);
+
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatPhase, setChatPhase] = useState<CatChatPhase>("waiting");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const chatPhaseRef = useRef<CatChatPhase>("waiting");
+  const typingTimerRef = useRef<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "cat",
@@ -101,41 +112,132 @@ export function PixelCat(): React.ReactElement {
     },
   ]);
 
-  const [catX, setCatX] = useState<number>(HOME_CAT_X);
-  const [anim, setAnim] = useState<CatAnim>("sleep");
-  const [frame, setFrame] = useState<number>(0);
-  const [ball, setBall] = useState<BallState | null>(null);
-
-  const prefersReducedMotion = useReducedMotion();
-  const isParked = useScrollPark(950);
-
-  const stateRef = useRef<CompanionState>("SLEEP");
-  const mouseXRef = useRef<number>(HOME_CAT_X);
-  const catXRef = useRef<number>(HOME_CAT_X);
-  const ballRef = useRef<BallState | null>(null);
-  const idleTicksRef = useRef<number>(0);
-  const pawCooldownRef = useRef<number>(0);
-  const tempAnimRef = useRef<{ name: CatAnim; until: number } | null>(null);
-  const chatInputRef = useRef<HTMLInputElement>(null);
-
-  const setCompanionState = useCallback((next: CompanionState): void => {
-    stateRef.current = next;
-    setState(next);
+  const setChatPhaseSafe = useCallback((next: CatChatPhase): void => {
+    chatPhaseRef.current = next;
+    setChatPhase(next);
   }, []);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY) as CatMode | null;
-      if (saved && MODES.includes(saved)) {
-        setMode(saved);
-        if (saved === "roam") {
-          setCompanionState("FOLLOW_CURSOR");
-        }
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  const stateRef = useRef<CatCompanionState>("AT_STATION");
+  const moodRef = useRef<CatMood>("relaxed");
+  const stationRef = useRef<CatStationId>("bed");
+  const catXRef = useRef<number>(52);
+  const catYRef = useRef<number>(22);
+  const vyRef = useRef<number>(0);
+  const tiltRef = useRef<number>(0);
+  const lastPointerXRef = useRef<number>(52);
+  const lastPointerYRef = useRef<number>(600);
+  const liftStartedAtRef = useRef<number>(0);
+  const liftShakeRef = useRef<number>(0);
+  const isLiftedRef = useRef<boolean>(false);
+  const pointerDownRef = useRef<{ x: number; y: number; at: number } | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const didLiftOnDownRef = useRef<boolean>(false);
+
+  const ballRef = useRef<BallState | null>(null);
+  const animRef = useRef<CatAnimKey>("idle");
+  const animSpeedRef = useRef<number>(1);
+  const mouseXRef = useRef<number>(200);
+  const mouseYRef = useRef<number>(80);
+  const petRubRef = useRef<{ score: number; lastX: number; cooldownUntil: number }>({
+    score: 0,
+    lastX: 0,
+    cooldownUntil: 0,
+  });
+  const nextActivityAtRef = useRef<number>(0);
+  const nextRoamAtRef = useRef<number>(0);
+  const pawCooldownRef = useRef<number>(0);
+  const tempAnimRef = useRef<{ name: CatAnimKey; until: number } | null>(null);
+  const chatInputRef = useRef<HTMLInputElement>(null);
+
+  const showBubble = useCallback(
+    (symbol: string, tone: MoodBubble["tone"] = "warm", ms = 1400): void => {
+      setBubble({ symbol, tone, until: performance.now() + ms });
+    },
+    []
+  );
+
+  const reportTelemetry = useCallback((): void => {
+    publishCatTelemetry({
+      state: stateRef.current,
+      mood: moodRef.current,
+      anim: animRef.current,
+      station: stationRef.current,
+    });
+  }, []);
+
+  const setAnimSafe = useCallback(
+    (next: CatAnimKey): void => {
+      if (animRef.current !== next) {
+        animRef.current = next;
+        setAnim(next);
+        reportTelemetry();
       }
-    } catch {
-      // Ignore
+    },
+    [reportTelemetry]
+  );
+
+  const setCompanionState = useCallback(
+    (next: CatCompanionState): void => {
+      if (stateRef.current !== next) {
+        stateRef.current = next;
+        reportTelemetry();
+      }
+    },
+    [reportTelemetry]
+  );
+
+  const setMood = useCallback(
+    (next: CatMood): void => {
+      if (moodRef.current !== next) {
+        moodRef.current = next;
+        reportTelemetry();
+      }
+    },
+    [reportTelemetry]
+  );
+
+  // Track viewport width & randomize initial corner station/activity on mount (zero hydration mismatch)
+  useEffect(() => {
+    const update = (): void => setViewportW(window.innerWidth);
+    update();
+    window.addEventListener("resize", update, { passive: true });
+
+    const curSettings = settingsRef.current;
+    if (curSettings.mode === "roam") {
+      const enabled = CAT_STATION_ORDER.filter((id) => curSettings.enabledStations[id]);
+      const pool = enabled.length > 0 ? enabled : (["bed"] as CatStationId[]);
+      const startStation = pickRandom(pool);
+      const st = CAT_STATIONS[startStation];
+      const startX = getStationCatX(st);
+      const startY = st.catBottomOffset;
+      const startAnim =
+        curSettings.animOverride !== "auto"
+          ? curSettings.animOverride
+          : st.mainActivity;
+      const startMood =
+        curSettings.moodOverride !== "auto" ? curSettings.moodOverride : st.mood;
+
+      stationRef.current = startStation;
+      setActiveStation(startStation);
+      catXRef.current = startX;
+      catYRef.current = startY;
+      setCatX(startX);
+      setCatY(startY);
+      setMood(startMood);
+      setAnimSafe(startAnim);
+      nextActivityAtRef.current = performance.now() + 5000 + Math.random() * 4500;
+      nextRoamAtRef.current = performance.now() + 18000 + Math.random() * 12000;
     }
-  }, [setCompanionState]);
+
+    setMounted(true);
+
+    return () => window.removeEventListener("resize", update);
+  // Run once on client mount for a fresh random corner state every refresh
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (chatOpen) {
@@ -143,21 +245,48 @@ export function PixelCat(): React.ReactElement {
     }
   }, [chatOpen]);
 
-  // Spawn a ball at (x, dropHeight) and transition cleanly into CHASE_BALL
+  // Apply explicit mood override immediately
+  useEffect(() => {
+    if (settings.moodOverride !== "auto") {
+      setMood(settings.moodOverride);
+    }
+  }, [settings.moodOverride, setMood]);
+
+  // React to mode changes from debug menu or bottom toggle
+  useEffect(() => {
+    if (settings.mode === "off") {
+      setBall(null);
+      ballRef.current = null;
+      setChatOpen(false);
+      isLiftedRef.current = false;
+    } else if (settings.mode === "nap") {
+      setBall(null);
+      ballRef.current = null;
+      stationRef.current = "bed";
+      setMood("sleepy");
+      setCompanionState("WALK_TO_STATION");
+    } else if (stateRef.current === "AT_STATION" && stationRef.current === "bed") {
+      nextRoamAtRef.current = performance.now() + 4500;
+    }
+  }, [settings.mode, setCompanionState, setMood]);
+
+  // Clear expired mood bubble
+  useEffect(() => {
+    if (!bubble) return;
+    const wait = Math.max(0, bubble.until - performance.now());
+    const id = window.setTimeout(() => setBubble(null), wait);
+    return () => window.clearTimeout(id);
+  }, [bubble]);
+
+  // Spawn ball helper
   const spawnBall = useCallback(
     (x: number, dropHeight: number): void => {
-      if (mode === "off") return;
-      if (mode === "nap") {
-        setMode("roam");
-        try {
-          localStorage.setItem(STORAGE_KEY, "roam");
-        } catch {
-          // Ignore
-        }
-      }
-      // One active interaction at a time: tossing a ball closes ASK_AI
+      if (settingsRef.current.mode === "off") return;
+      if (settingsRef.current.mode === "nap") setMode("roam");
       setChatOpen(false);
-      const safeX = Math.max(96, Math.min(window.innerWidth - 28, x));
+      isLiftedRef.current = false;
+
+      const safeX = Math.max(88, Math.min(window.innerWidth - 36, x));
       const newBall: BallState = {
         x: safeX,
         y: dropHeight,
@@ -168,48 +297,285 @@ export function PixelCat(): React.ReactElement {
       };
       ballRef.current = newBall;
       setBall(newBall);
-      idleTicksRef.current = 0;
+      setMood("playful");
+      showBubble("!", "accent", 1000);
       setCompanionState("CHASE_BALL");
     },
-    [mode, setCompanionState]
+    [setMode, setMood, showBubble, setCompanionState]
   );
 
-  // Listen for mouse tracking & double-click empty space to toss ball
-  useEffect(() => {
-    if (mode !== "roam" || prefersReducedMotion) return;
+  const changeStation = useCallback(
+    (next: CatStationId): void => {
+      stationRef.current = next;
+      setActiveStation(next);
+      reportTelemetry();
+    },
+    [reportTelemetry]
+  );
 
-    const onMouseMove = (e: MouseEvent): void => {
+  // Send cat to a specific corner station immediately (switches the displayed house!)
+  const sendToStation = useCallback(
+    (stationId: CatStationId): void => {
+      if (settingsRef.current.mode === "off") return;
+      ballRef.current = null;
+      setBall(null);
+      isLiftedRef.current = false;
+      changeStation(stationId);
+      const st = CAT_STATIONS[stationId];
+      if (settingsRef.current.moodOverride === "auto") {
+        setMood(st.mood);
+      }
+      setCompanionState("WALK_TO_STATION");
+      reportTelemetry();
+    },
+    [changeStation, setMood, setCompanionState, reportTelemetry]
+  );
+
+  const triggerPet = useCallback((): void => {
+    if (settingsRef.current.mode === "off") return;
+    setMood("relaxed");
+    tempAnimRef.current = { name: "washLie", until: performance.now() + 1400 };
+    showBubble("♥ purr", "warm", 1400);
+  }, [setMood, showBubble]);
+
+  const triggerBelly = useCallback((): void => {
+    if (settingsRef.current.mode === "off") return;
+    const playful = Math.random() > 0.35;
+    setMood(playful ? "playful" : "angry");
+    tempAnimRef.current = {
+      name: playful ? "pawRight" : "hissRight",
+      until: performance.now() + 1200,
+    };
+    showBubble(playful ? "~ teehee" : "grr!", playful ? "accent" : "warm", 1200);
+  }, [setMood, showBubble]);
+
+  const toggleFollow = useCallback((): void => {
+    if (settingsRef.current.mode === "off") return;
+    if (settingsRef.current.mode === "nap") setMode("roam");
+    setChatOpen(false);
+    ballRef.current = null;
+    setBall(null);
+    const willFollow = stateRef.current !== "FOLLOW_CURSOR";
+    setFollowing(willFollow);
+    if (willFollow) {
+      setMood("curious");
+      showBubble("!", "accent", 1000);
+      setCompanionState("FOLLOW_CURSOR");
+    } else {
+      showBubble("~", "muted", 800);
+      setCompanionState("WALK_TO_STATION");
+    }
+  }, [setMode, setMood, showBubble, setCompanionState]);
+
+  // Subscribe to commands dispatched from SkyDebugMenu
+  useEffect(() => {
+    return subscribeCatCommands((cmd) => {
+      if (cmd.type === "GO_STATION") {
+        setChatOpen(false);
+        setFollowing(false);
+        sendToStation(cmd.station);
+      } else if (cmd.type === "TOSS_BALL") {
+        setFollowing(false);
+        spawnBall(window.innerWidth * (0.35 + Math.random() * 0.35), 140);
+      } else if (cmd.type === "OPEN_CHAT") {
+        setFollowing(false);
+        setChatOpen(true);
+        setChatPhaseSafe("waiting");
+        setCompanionState("ASK_AI");
+      } else if (cmd.type === "TOGGLE_FOLLOW") {
+        toggleFollow();
+      } else if (cmd.type === "PET") {
+        triggerPet();
+      } else if (cmd.type === "BELLY") {
+        triggerBelly();
+      }
+    });
+  }, [
+    sendToStation,
+    spawnBall,
+    setChatPhaseSafe,
+    setCompanionState,
+    toggleFollow,
+    triggerPet,
+    triggerBelly,
+  ]);
+
+  // Left-click hold lift & release global listeners (carry anywhere across the screen!)
+  useEffect(() => {
+    if (settings.mode === "off" || prefersReducedMotion) return;
+
+    const beginLift = (x: number, y: number): void => {
+      if (isLiftedRef.current) return;
+      if (holdTimerRef.current !== null) {
+        window.clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
+      didLiftOnDownRef.current = true;
+      setFollowing(false);
+      setChatOpen(false);
+      ballRef.current = null;
+      setBall(null);
+      isLiftedRef.current = true;
+      liftStartedAtRef.current = performance.now();
+      liftShakeRef.current = 0;
+      lastPointerXRef.current = x;
+      lastPointerYRef.current = y;
+      setCompanionState("LIFTED");
+      setAnimSafe("beg");
+      showBubble("!", "accent", 1200);
+    };
+
+    const onPointerMove = (e: PointerEvent): void => {
+      const dx = e.clientX - lastPointerXRef.current;
+      const dy = e.clientY - lastPointerYRef.current;
+      lastPointerXRef.current = e.clientX;
+      lastPointerYRef.current = e.clientY;
       mouseXRef.current = e.clientX;
+      mouseYRef.current = Math.max(
+        4,
+        Math.min(window.innerHeight - CAT_CELL_DRAW - 8, window.innerHeight - e.clientY - 26)
+      );
+
+      // Live petting / belly-scratch detection when brushing mouse over the cat!
+      if (!isLiftedRef.current && !chatOpen) {
+        const nearX = Math.abs(e.clientX - catXRef.current) < 34;
+        const catTopY = window.innerHeight - catYRef.current - CAT_CELL_DRAW;
+        const nearY = e.clientY >= catTopY && e.clientY <= catTopY + CAT_CELL_DRAW;
+        const now = performance.now();
+        if (nearX && nearY && Math.abs(dx) > 2 && now > petRubRef.current.cooldownUntil) {
+          petRubRef.current.score += Math.abs(dx);
+          if (petRubRef.current.score > 95) {
+            petRubRef.current.score = 0;
+            petRubRef.current.cooldownUntil = now + 1500;
+            const isBelly = e.clientY > catTopY + CAT_CELL_DRAW * 0.55;
+            if (isBelly) {
+              triggerBelly();
+            } else {
+              triggerPet();
+            }
+          }
+        } else if (!nearX || !nearY) {
+          petRubRef.current.score = Math.max(0, petRubRef.current.score - 4);
+        }
+      }
+
+      // Start lifting as soon as user drags while holding left-click
+      if (pointerDownRef.current && !isLiftedRef.current) {
+        const dist = Math.hypot(
+          e.clientX - pointerDownRef.current.x,
+          e.clientY - pointerDownRef.current.y
+        );
+        if (dist > 6) {
+          beginLift(e.clientX, e.clientY);
+        }
+      }
+
+      if (isLiftedRef.current) {
+        const speed = Math.hypot(dx, dy);
+        if (speed > 20) liftShakeRef.current += speed * 0.08;
+
+        const targetX = Math.max(32, Math.min(window.innerWidth - 32, e.clientX));
+        const targetY = Math.max(
+          8,
+          Math.min(window.innerHeight - 40, window.innerHeight - e.clientY - 30)
+        );
+        catXRef.current = targetX;
+        catYRef.current = targetY;
+        tiltRef.current = Math.max(-24, Math.min(24, -dx * 1.45));
+        setCatX(targetX);
+        setCatY(targetY);
+        setTilt(tiltRef.current);
+      }
+    };
+
+    const onPointerUp = (): void => {
+      if (holdTimerRef.current !== null) {
+        window.clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
+      pointerDownRef.current = null;
+
+      if (!isLiftedRef.current) return;
+      isLiftedRef.current = false;
+      vyRef.current = 0;
+      tiltRef.current = 0;
+      setTilt(0);
+      setCompanionState("FALLING");
     };
 
     const onDoubleClick = (e: MouseEvent): void => {
-      if (chatOpen || isParked) return;
+      if (settingsRef.current.mode !== "roam" || chatOpen || isParked || isLiftedRef.current) {
+        return;
+      }
       if (isInteractiveElement(e.target)) return;
-      const dropHeight = Math.max(24, Math.min(240, window.innerHeight - e.clientY - 12));
+      const dropHeight = Math.max(24, Math.min(260, window.innerHeight - e.clientY - 12));
       spawnBall(e.clientX, dropHeight);
     };
 
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("dblclick", onDoubleClick);
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
+      if (holdTimerRef.current !== null) {
+        window.clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("dblclick", onDoubleClick);
     };
-  }, [mode, prefersReducedMotion, chatOpen, isParked, spawnBall]);
+  }, [settings.mode, prefersReducedMotion, chatOpen, isParked, setCompanionState, setAnimSafe, showBubble, spawnBall, triggerPet, triggerBelly]);
 
-  // Main 5-state loop (pauses cleanly when off, sleeping, or reduced-motion)
+  // Hold left-click on cat sprite -> physically lift & carry anywhere!
+  const handleCatPointerDown = (e: React.PointerEvent<HTMLButtonElement>): void => {
+    if (e.button !== 0 || prefersReducedMotion) return;
+    e.stopPropagation();
+
+    didLiftOnDownRef.current = false;
+    pointerDownRef.current = { x: e.clientX, y: e.clientY, at: performance.now() };
+    lastPointerXRef.current = e.clientX;
+    lastPointerYRef.current = e.clientY;
+
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+    }
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
+      if (!pointerDownRef.current) return;
+      didLiftOnDownRef.current = true;
+      setFollowing(false);
+      setChatOpen(false);
+      ballRef.current = null;
+      setBall(null);
+      isLiftedRef.current = true;
+      liftStartedAtRef.current = performance.now();
+      liftShakeRef.current = 0;
+      setCompanionState("LIFTED");
+      setAnimSafe("beg");
+      showBubble("!", "accent", 1200);
+    }, 160);
+  };
+
+  // Main unified state machine + physics loop
   useEffect(() => {
-    if (mode === "off") return;
+    if (settings.mode === "off") return;
+
+    const getStationPos = (id: CatStationId) => {
+      const st = CAT_STATIONS[id];
+      return {
+        x: getStationCatX(st),
+        y: st.catBottomOffset,
+      };
+    };
 
     if (prefersReducedMotion) {
-      setCatX(HOME_CAT_X);
-      catXRef.current = HOME_CAT_X;
-      setAnim("sleep");
+      const pos = getStationPos("bed");
+      catXRef.current = pos.x;
+      catYRef.current = pos.y;
+      setCatX(pos.x);
+      setCatY(pos.y);
+      setAnimSafe("sleep");
       return;
-    }
-
-    if (isParked && stateRef.current === "FOLLOW_CURSOR") {
-      setCompanionState("RETURN_HOME");
     }
 
     let rafId = 0;
@@ -219,10 +585,10 @@ export function PixelCat(): React.ReactElement {
     const loop = (now: number): void => {
       if (now - last >= stepMs) {
         last = now;
-        const maxW = window.innerWidth - 48;
+        const curSettings = settingsRef.current;
         const curState = stateRef.current;
 
-        // 1. Update ball physics when present
+        // 1. Update ball physics
         const b = ballRef.current;
         if (b) {
           b.vy -= 0.52;
@@ -235,8 +601,8 @@ export function PixelCat(): React.ReactElement {
             b.vy = Math.abs(b.vy) > 1.2 ? -b.vy * 0.52 : 0;
             b.vx *= 0.94;
           }
-          if (b.x < 96) {
-            b.x = 96;
+          if (b.x < 88) {
+            b.x = 88;
             b.vx = Math.abs(b.vx) * 0.78;
           } else if (b.x > window.innerWidth - 20) {
             b.x = window.innerWidth - 20;
@@ -247,42 +613,104 @@ export function PixelCat(): React.ReactElement {
           setBall(ballRef.current);
         }
 
-        // 2. Temporary animation override (meow / paw attack / happy)
+        if (pawCooldownRef.current > 0) pawCooldownRef.current -= stepMs;
+
+        // 2. Active right-click lift state (highest priority!)
+        if (curState === "LIFTED") {
+          const heldMs = now - liftStartedAtRef.current;
+          const activeMood: CatMood =
+            curSettings.moodOverride !== "auto"
+              ? curSettings.moodOverride
+              : liftShakeRef.current > 36 || heldMs > 4200
+                ? "angry"
+                : heldMs > 2200
+                  ? moodRef.current
+                  : "curious";
+
+          if (curSettings.moodOverride === "auto") {
+            setMood(activeMood);
+          }
+
+          // Smoothly decay pendulum tilt back toward 0 when mouse pauses
+          if (Math.abs(tiltRef.current) > 0.2) {
+            tiltRef.current *= 0.86;
+            setTilt(tiltRef.current);
+          }
+
+          if (curSettings.animOverride !== "auto") {
+            setAnimSafe(curSettings.animOverride);
+          } else if (activeMood === "angry") {
+            setAnimSafe(tiltRef.current >= 0 ? "hissRight" : "hissLeft");
+            if (Math.random() < 0.03) showBubble("grr", "warm", 900);
+          } else if (activeMood === "playful") {
+            setAnimSafe(tiltRef.current >= 0 ? "pawRight" : "pawLeft");
+            if (Math.random() < 0.025) showBubble("!", "accent", 900);
+          } else if (activeMood === "sleepy") {
+            setAnimSafe("yawn");
+            if (Math.random() < 0.02) showBubble("zZ", "muted", 1100);
+          } else if (activeMood === "relaxed") {
+            setAnimSafe("idle");
+            if (Math.random() < 0.02) showBubble("♥", "warm", 1000);
+          } else {
+            setAnimSafe("beg");
+          }
+
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        // 3. Falling with gravity & gentle bounce after releasing right-click
+        if (curState === "FALLING") {
+          vyRef.current -= 1.15;
+          catYRef.current += vyRef.current;
+
+          if (catYRef.current <= 4) {
+            catYRef.current = 4;
+            if (Math.abs(vyRef.current) > 6) {
+              vyRef.current = -vyRef.current * 0.34;
+            } else {
+              vyRef.current = 0;
+              if (moodRef.current === "angry") {
+                tempAnimRef.current = { name: "hissRight", until: now + 950 };
+                showBubble("grr", "warm", 1100);
+              } else {
+                tempAnimRef.current = { name: "meow", until: now + 650 };
+                showBubble("♥", "warm", 950);
+              }
+              setCompanionState("WALK_TO_STATION");
+              nextRoamAtRef.current = now + 18000;
+            }
+          }
+          setCatY(catYRef.current);
+          setAnimSafe("beg");
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        // 4. Temporary reaction override (meow / paw swipe / hiss)
         if (tempAnimRef.current) {
           if (now < tempAnimRef.current.until) {
-            setAnim(tempAnimRef.current.name);
+            setAnimSafe(tempAnimRef.current.name);
             rafId = window.requestAnimationFrame(loop);
             return;
           }
           tempAnimRef.current = null;
         }
 
-        if (pawCooldownRef.current > 0) pawCooldownRef.current -= stepMs;
+        // 5. Explicit animation override from Debug Menu
+        if (curSettings.animOverride !== "auto" && curState !== "CHASE_BALL") {
+          setAnimSafe(curSettings.animOverride);
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
 
-        // 3. State machine transitions
-        if (curState === "SLEEP" || curState === "ASK_AI") {
-          const dxHome = HOME_CAT_X - catXRef.current;
-          if (Math.abs(dxHome) > 2) {
-            catXRef.current += Math.sign(dxHome) * Math.min(3.5, Math.abs(dxHome));
-            setCatX(catXRef.current);
-            setAnim(dxHome >= 0 ? "walkRight" : "walkLeft");
-          } else {
-            setAnim(curState === "ASK_AI" ? "idle" : "sleep");
-          }
-        } else if (curState === "RETURN_HOME") {
-          const dxHome = HOME_CAT_X - catXRef.current;
-          if (Math.abs(dxHome) > 6) {
-            catXRef.current += Math.sign(dxHome) * Math.min(4.4, Math.abs(dxHome));
-            setCatX(catXRef.current);
-            setAnim(dxHome >= 0 ? "walkRight" : "walkLeft");
-          } else {
-            catXRef.current = HOME_CAT_X;
-            setCatX(HOME_CAT_X);
-            setCompanionState(chatOpen ? "ASK_AI" : "SLEEP");
-          }
-        } else if (curState === "CHASE_BALL" && b) {
+        // 6. Ball chase minigame
+        if (curState === "CHASE_BALL" && b) {
           const dx = b.x - catXRef.current;
           const absDx = Math.abs(dx);
+          catYRef.current += (4 - catYRef.current) * 0.2;
+          setCatY(catYRef.current);
+
           if (absDx < 28 && b.y < 36 && pawCooldownRef.current <= 0) {
             const dir = dx >= 0 ? 1 : -1;
             tempAnimRef.current = {
@@ -295,8 +723,9 @@ export function PixelCat(): React.ReactElement {
             if (b.batsLeft <= 0) {
               ballRef.current = null;
               setBall(null);
-              tempAnimRef.current = { name: "happy", until: now + 850 };
-              setCompanionState(mode === "roam" ? "FOLLOW_CURSOR" : "RETURN_HOME");
+              showBubble("♥", "warm", 1100);
+              nextRoamAtRef.current = now + 18000;
+              setCompanionState("WALK_TO_STATION");
             } else {
               const kickDir =
                 b.x > window.innerWidth * 0.72
@@ -310,27 +739,149 @@ export function PixelCat(): React.ReactElement {
               setBall(ballRef.current);
             }
           } else if (absDx > 16) {
-            catXRef.current += Math.sign(dx) * Math.min(4.4, absDx);
+            catXRef.current += Math.sign(dx) * Math.min(4.6, absDx);
             setCatX(catXRef.current);
-            setAnim(dx >= 0 ? "walkRight" : "walkLeft");
+            setAnimSafe(dx >= 0 ? "walkRight" : "walkLeft");
           }
-        } else if (curState === "FOLLOW_CURSOR") {
-          const targetX = Math.max(96, Math.min(maxW, mouseXRef.current));
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        // 6b. Follow mouse cursor freely in 8 directions with distance-matched walk/jog/run speed!
+        if (curState === "FOLLOW_CURSOR") {
+          const targetX = Math.max(40, Math.min(window.innerWidth - 40, mouseXRef.current - 28));
+          const targetY = Math.max(
+            4,
+            Math.min(window.innerHeight - CAT_CELL_DRAW - 8, mouseYRef.current)
+          );
           const dx = targetX - catXRef.current;
-          if (Math.abs(dx) > 18) {
-            catXRef.current += Math.sign(dx) * Math.min(2.6, Math.abs(dx));
+          const dy = targetY - catYRef.current;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 16) {
+            const isRun = dist > 260;
+            const isJog = !isRun && dist > 110;
+            const maxStep = isRun ? 10.5 : isJog ? 6.2 : 3.4;
+            const targetRate = isRun ? 1.95 : isJog ? 1.45 : 1.0;
+
+            const step = Math.min(maxStep, dist);
+            catXRef.current += (dx / dist) * step;
+            catYRef.current += (dy / dist) * step;
             setCatX(catXRef.current);
-            setAnim(dx >= 0 ? "walkRight" : "walkLeft");
-            idleTicksRef.current = 0;
-          } else {
-            idleTicksRef.current += 1;
-            if (idleTicksRef.current > 260) {
-              setAnim("sleep");
-            } else if (idleTicksRef.current > 90 && idleTicksRef.current < 190) {
-              setAnim("wash");
-            } else {
-              setAnim("idle");
+            setCatY(catYRef.current);
+            setAnimSafe(pickDirectionalWalkAnim(dx, dy));
+
+            if (animSpeedRef.current !== targetRate) {
+              animSpeedRef.current = targetRate;
+              setAnimSpeed(targetRate);
             }
+          } else {
+            if (animSpeedRef.current !== 1) {
+              animSpeedRef.current = 1;
+              setAnimSpeed(1);
+            }
+            setAnimSafe(now % 7000 > 5500 ? "beg" : "idle");
+          }
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        if (animSpeedRef.current !== 1) {
+          animSpeedRef.current = 1;
+          setAnimSpeed(1);
+        }
+
+        // 7. Walk to target station
+        if (curState === "WALK_TO_STATION") {
+          const targetId = curSettings.enabledStations[stationRef.current]
+            ? stationRef.current
+            : "bed";
+          const target = getStationPos(targetId);
+          const dx = target.x - catXRef.current;
+
+          // Return toward ground height while walking horizontally
+          if (Math.abs(dx) > 6) {
+            catXRef.current += Math.sign(dx) * Math.min(3.4, Math.abs(dx));
+            catYRef.current += (4 - catYRef.current) * 0.2;
+            setCatX(catXRef.current);
+            setCatY(catYRef.current);
+            setAnimSafe(dx >= 0 ? "walkRight" : "walkLeft");
+          } else {
+            catXRef.current = target.x;
+            catYRef.current = target.y;
+            setCatX(target.x);
+            setCatY(target.y);
+            stationRef.current = targetId;
+
+            if (chatOpen) {
+              setCompanionState("ASK_AI");
+              setAnimSafe("idle");
+            } else {
+              const st = CAT_STATIONS[targetId];
+              if (curSettings.moodOverride === "auto") setMood(st.mood);
+              setAnimSafe(
+                curSettings.mode === "nap" ? "sleep" : st.mainActivity
+              );
+              nextActivityAtRef.current = now + 4500 + Math.random() * 4000;
+              nextRoamAtRef.current = now + 11000 + Math.random() * 9000;
+              setCompanionState("AT_STATION");
+            }
+          }
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        // 8. Resting / expressive states while AI chat is open (keeps the current spot!)
+        if (curState === "ASK_AI") {
+          const activeId = curSettings.enabledStations[stationRef.current]
+            ? stationRef.current
+            : "bed";
+          const spot = getStationPos(activeId);
+          catXRef.current = spot.x;
+          catYRef.current = spot.y;
+          setCatX(spot.x);
+          setCatY(spot.y);
+          const phase = chatPhaseRef.current;
+          if (phase === "observing") {
+            setAnimSafe("beg");
+          } else if (phase === "thinking") {
+            setAnimSafe(now % 4000 > 2000 ? "yawn" : "wash");
+          } else if (phase === "answering") {
+            setAnimSafe("meow");
+          } else if (phase === "excited") {
+            setAnimSafe(now % 1600 > 800 ? "pawRight" : "beg");
+          } else {
+            setAnimSafe("idle");
+          }
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        // AT_STATION — cycle rich idle activities & occasionally wander between enabled houses
+        const stId = curSettings.enabledStations[stationRef.current]
+          ? stationRef.current
+          : "bed";
+        const stPos = getStationPos(stId);
+        catXRef.current = stPos.x;
+        catYRef.current = stPos.y;
+        setCatX(stPos.x);
+        setCatY(stPos.y);
+
+        if (curSettings.mode === "nap") {
+          if (stId !== "bed") {
+            changeStation("bed");
+            setCompanionState("WALK_TO_STATION");
+          } else {
+            setAnimSafe(now % 22000 > 19000 ? "yawn" : "sleep");
+          }
+        } else {
+          // Play main activity (~65%) with occasional natural cycle-breaking sub-activities (~35%)
+          // Spots stay fixed until page refresh or an explicit Debug Menu change.
+          if (now >= nextActivityAtRef.current) {
+            const nextAnim = pickStationActivity(CAT_STATIONS[stId], animRef.current);
+            setAnimSafe(nextAnim);
+            const isSub = nextAnim !== CAT_STATIONS[stId].mainActivity;
+            nextActivityAtRef.current = now + (isSub ? 3200 + Math.random() * 2000 : 6500 + Math.random() * 5000);
           }
         }
       }
@@ -340,66 +891,111 @@ export function PixelCat(): React.ReactElement {
 
     rafId = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(rafId);
-  }, [mode, prefersReducedMotion, isParked, chatOpen, setCompanionState]);
+  }, [
+    settings.mode,
+    prefersReducedMotion,
+    isParked,
+    chatOpen,
+    changeStation,
+    setAnimSafe,
+    setCompanionState,
+    setMood,
+    showBubble,
+  ]);
 
-  // Sprite frame ticker
+  // Sprite frame ticker (scales dynamically with walk / jog / run speed)
   useEffect(() => {
-    const spec = ANIMS[anim];
+    const spec = CAT_ANIMS[anim];
     if (spec.frames <= 1 || prefersReducedMotion) {
       setFrame(0);
       return;
     }
+    const ms = Math.max(45, Math.round(1000 / (spec.fps * animSpeed)));
     const interval = window.setInterval(() => {
       setFrame((prev) => (prev + 1) % spec.frames);
-    }, Math.round(1000 / spec.fps));
+    }, ms);
     return () => window.clearInterval(interval);
-  }, [anim, prefersReducedMotion]);
+  }, [anim, animSpeed, prefersReducedMotion]);
 
   const cycleMode = (): void => {
-    const next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+    const order = ["roam", "nap", "off"] as const;
+    const next = order[(order.indexOf(settings.mode) + 1) % order.length];
     setMode(next);
-    if (next === "off") {
-      setBall(null);
-      ballRef.current = null;
-      setChatOpen(false);
-    } else if (next === "nap") {
-      setBall(null);
-      ballRef.current = null;
-      setCompanionState("RETURN_HOME");
-    } else {
-      setChatOpen(false);
-      setCompanionState("FOLLOW_CURSOR");
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore
-    }
   };
 
-  // Clicking the bed/home calls the cat back, clears any ball, and opens ASK_AI
+  // Quick left-click on bed or cat -> open/close AI Q&A popover (ignored right after dragging/lifting!)
   const handleBedClick = (e: React.MouseEvent): void => {
     e.stopPropagation();
+    if (didLiftOnDownRef.current) {
+      didLiftOnDownRef.current = false;
+      return;
+    }
     ballRef.current = null;
     setBall(null);
     const willOpen = !chatOpen;
     setChatOpen(willOpen);
     tempAnimRef.current = { name: "meow", until: performance.now() + 650 };
-    setAnim("meow");
+    setAnimSafe("meow");
     if (willOpen) {
-      setCompanionState(Math.abs(catXRef.current - HOME_CAT_X) > 10 ? "RETURN_HOME" : "ASK_AI");
+      setChatPhaseSafe("waiting");
+      setCompanionState("ASK_AI");
     } else {
-      setCompanionState(mode === "roam" ? "FOLLOW_CURSOR" : "SLEEP");
+      setChatPhaseSafe("waiting");
+      setCompanionState("WALK_TO_STATION");
     }
+  };
+
+  // Quick left-click on the cat:
+  // - In FOLLOW_CURSOR mode: pets / plays / belly-scratches her (never opens AI chat!)
+  // - Otherwise: opens/closes the AI chat popover right where she is
+  const handleCatClick = (e: React.MouseEvent<HTMLButtonElement>): void => {
+    e.stopPropagation();
+    if (didLiftOnDownRef.current) {
+      didLiftOnDownRef.current = false;
+      return;
+    }
+    if (stateRef.current === "FOLLOW_CURSOR") {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const isBelly = e.clientY > rect.top + rect.height * 0.55;
+      if (isBelly) {
+        triggerBelly();
+      } else {
+        triggerPet();
+      }
+      return;
+    }
+    handleBedClick(e);
+  };
+
+  // Clicking the corner spot ALWAYS stops follow mode, walks her back, and opens AI chat
+  const handleStationClick = (_id: CatStationId, e: React.MouseEvent): void => {
+    e.stopPropagation();
+    if (stateRef.current === "FOLLOW_CURSOR" || following) {
+      setFollowing(false);
+      ballRef.current = null;
+      setBall(null);
+      setChatOpen(true);
+      setChatPhaseSafe("waiting");
+      setCompanionState("WALK_TO_STATION");
+      showBubble("!", "accent", 900);
+      return;
+    }
+    handleBedClick(e);
   };
 
   const askQuestion = async (question: string): Promise<void> => {
     const trimmed = question.trim();
     if (!trimmed || loading) return;
 
+    if (typingTimerRef.current !== null) {
+      window.clearTimeout(typingTimerRef.current);
+      typingTimerRef.current = null;
+    }
     setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setInput("");
     setLoading(true);
+    setChatPhaseSafe("thinking");
+    showBubble("...", "muted", 2400);
 
     try {
       const res = await fetch("/api/cat", {
@@ -412,12 +1008,27 @@ export function PixelCat(): React.ReactElement {
         ...prev,
         { role: "cat", text: data.reply ?? "Meow — couldn't reach my brain right now." },
       ]);
-      tempAnimRef.current = { name: "happy", until: performance.now() + 800 };
+
+      const isExcited = /modaresy|studysync|project|hackathon|award|hi|hello|hey|!/i.test(
+        trimmed
+      );
+      setChatPhaseSafe("answering");
+      showBubble("!", "accent", 1200);
+      window.setTimeout(() => {
+        if (isExcited) {
+          setChatPhaseSafe("excited");
+          showBubble("♥", "warm", 1600);
+          window.setTimeout(() => setChatPhaseSafe("waiting"), 2200);
+        } else {
+          setChatPhaseSafe("waiting");
+        }
+      }, 1500);
     } catch {
       setMessages((prev) => [
         ...prev,
         { role: "cat", text: "Meow — connection hiccup. Try again in a moment." },
       ]);
+      setChatPhaseSafe("waiting");
     } finally {
       setLoading(false);
     }
@@ -428,49 +1039,76 @@ export function PixelCat(): React.ReactElement {
     await askQuestion(input);
   };
 
-  const spec = ANIMS[anim];
-  const bgPosX = -(frame % spec.frames) * CELL_DRAW;
-  const bgPosY = -spec.row * CELL_DRAW;
-  const isAtHome = Math.abs(catX - HOME_CAT_X) <= 12;
+  const spec = CAT_ANIMS[anim];
+  const bgPosX = -(frame % spec.frames) * CAT_CELL_DRAW;
+  const bgPosY = -spec.row * CAT_CELL_DRAW;
+  const shadowScale = Math.max(0.35, 1 - catY / 420);
+  const shadowOpacity = Math.max(0.08, 0.28 * shadowScale);
 
   return (
     <>
-      {/* Isolated sprite, bed home-anchor, and ball overlay */}
-      {mode !== "off" && (
+      {/* Full-viewport overlay so lifted cat can move anywhere (waits until mounted so bed never flashes first!) */}
+      {mounted && settings.mode !== "off" && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-72 overflow-hidden"
+          className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
         >
-          {/* Corner Bed Home Anchor (bottom-left) */}
-          <button
-            type="button"
-            onClick={handleBedClick}
-            aria-label={t("cat.bedLabel")}
-            title={t("cat.bedLabel")}
-            className="pixel-art pointer-events-auto absolute hidden cursor-pointer border-0 bg-transparent p-0 transition-transform hover:scale-105 focus-visible:outline-accent sm:block"
-            style={{
-              left: `${BED_LEFT}px`,
-              bottom: `${BED_BOTTOM}px`,
-              width: `${BED_WIDTH}px`,
-              height: "53px",
-            }}
-          >
-            <img
-              src="/cat/bed.png"
-              alt=""
-              width={110}
-              height={81}
-              className="pixel-art h-full w-full select-none object-contain"
-            />
-          </button>
+          {/* Single cozy corner house/station — swaps randomly at the same corner! */}
+          {(() => {
+            const stationId = settings.enabledStations[activeStation] ? activeStation : "bed";
+            const st = CAT_STATIONS[stationId];
+            const centerX = getStationCenterX(st, viewportW);
+            const left = Math.round(centerX - st.width / 2);
 
-          {/* Real pixel-art ball sprite from CatPackFree */}
+            return (
+              <button
+                key={stationId}
+                type="button"
+                onClick={(e) => handleStationClick(stationId, e)}
+                aria-label={t(`cat.stations.${stationId}`)}
+                title={t(`cat.stations.${stationId}`)}
+                className="pixel-art pointer-events-auto absolute hidden cursor-pointer border-0 bg-transparent p-0 transition-transform hover:scale-105 focus-visible:outline-accent sm:block"
+                style={{
+                  left: `${left}px`,
+                  bottom: `${st.bottom}px`,
+                  width: `${st.width}px`,
+                  height: `${st.height}px`,
+                }}
+              >
+                <img
+                  src={st.src}
+                  alt=""
+                  width={st.natWidth}
+                  height={st.natHeight}
+                  draggable={false}
+                  className="pixel-art h-full w-full select-none object-contain"
+                />
+              </button>
+            );
+          })()}
+
+          {/* Dynamic ground shadow beneath the cat (shrinks as you lift her higher!) */}
+          <div
+            className="absolute hidden rounded-full bg-scrim sm:block"
+            style={{
+              left: `${Math.round(catX - 20)}px`,
+              bottom: "10px",
+              width: "40px",
+              height: "8px",
+              opacity: shadowOpacity,
+              transform: `scaleX(${shadowScale.toFixed(2)})`,
+              filter: "blur(3px)",
+            }}
+          />
+
+          {/* Real pixel-art ball sprite */}
           {ball && (
             <img
               src="/cat/ball.png"
               alt=""
               width={22}
               height={20}
+              draggable={false}
               className="pixel-art absolute select-none"
               style={{
                 left: `${Math.round(ball.x - 10)}px`,
@@ -482,22 +1120,59 @@ export function PixelCat(): React.ReactElement {
             />
           )}
 
-          {/* Clickable pixel cat sprite */}
+          {/* Tiny mood reaction bubble right above the cat */}
+          {bubble && (
+            <div
+              className={cn(
+                "absolute hidden -translate-x-1/2 rounded-full border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] font-medium shadow-sm sm:block",
+                bubble.tone === "accent"
+                  ? "text-accent"
+                  : bubble.tone === "warm"
+                    ? "text-warm"
+                    : "text-muted-foreground"
+              )}
+              style={{
+                left: `${Math.round(catX)}px`,
+                bottom: `${Math.round(catY + 62)}px`,
+              }}
+            >
+              {bubble.symbol}
+            </div>
+          )}
+
+          {/* Clickable & left-click-hold-liftable pixel cat sprite */}
           <button
             type="button"
-            onClick={handleBedClick}
+            onClick={handleCatClick}
+            onPointerDown={handleCatPointerDown}
             aria-label={t("cat.spriteLabel")}
-            title={t("cat.spriteLabel")}
-            className="pixel-art pointer-events-auto absolute hidden cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-accent sm:block"
+            title={t("cat.liftHint")}
+            className={cn(
+              "pixel-art pointer-events-auto absolute hidden border-0 bg-transparent p-0 focus-visible:outline-accent sm:block",
+              stateRef.current === "LIFTED" ? "cursor-grabbing" : "cursor-grab"
+            )}
             style={{
-              left: `${Math.round(catX - CELL_DRAW / 2)}px`,
-              bottom: `${isAtHome ? BED_BOTTOM + 12 : 4}px`,
-              width: `${CELL_DRAW}px`,
-              height: `${CELL_DRAW}px`,
+              left: `${Math.round(catX - CAT_CELL_DRAW / 2)}px`,
+              bottom: `${Math.round(catY)}px`,
+              width: `${CAT_CELL_DRAW}px`,
+              height: `${CAT_CELL_DRAW}px`,
               backgroundImage: "url(/cat/sprite.png)",
-              backgroundSize: `${SHEET_DRAW}px ${SHEET_DRAW}px`,
+              backgroundSize: `${CAT_SHEET_DRAW_W}px ${CAT_SHEET_DRAW_H}px`,
               backgroundPosition: `${bgPosX}px ${bgPosY}px`,
               backgroundRepeat: "no-repeat",
+              transform: `rotate(${(
+                tilt +
+                (chatOpen && chatPhase === "observing"
+                  ? frame % 2 === 0
+                    ? -4
+                    : 4
+                  : 0)
+              ).toFixed(1)}deg)${
+                chatOpen && (chatPhase === "answering" || chatPhase === "excited")
+                  ? ` translateY(${frame % 2 === 0 ? "-3px" : "0px"})`
+                  : ""
+              }`,
+              transformOrigin: "50% 20%",
             }}
           />
         </div>
@@ -511,10 +1186,36 @@ export function PixelCat(): React.ReactElement {
           className="fixed bottom-20 left-3 z-50 flex w-72 flex-col overflow-hidden rounded-ui border border-border bg-surface-elevated text-foreground shadow-lg sm:left-4 sm:w-80"
         >
           <div className="flex items-center justify-between border-b border-border bg-nav px-3 py-2">
-            <span className="font-mono text-[11px] font-medium text-foreground">
-              {t("cat.title")}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[11px] font-medium text-foreground">
+                {t("cat.title")}
+              </span>
+              <span
+                className={cn(
+                  "rounded-full border border-border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider",
+                  chatPhase === "excited"
+                    ? "text-warm"
+                    : chatPhase === "answering"
+                      ? "text-accent"
+                      : "text-muted-foreground"
+                )}
+              >
+                {t(`cat.phases.${chatPhase}`)}
+              </span>
+            </div>
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleFollow}
+                className={cn(
+                  "rounded-[4px] border px-1.5 py-0.5 font-mono text-[10px] transition-colors",
+                  following
+                    ? "border-accent bg-accent text-accent-foreground"
+                    : "border-border bg-surface text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {following ? t("cat.stopFollow") : t("cat.followMe")}
+              </button>
               <button
                 type="button"
                 onClick={() => spawnBall(window.innerWidth * 0.48, 130)}
@@ -526,7 +1227,7 @@ export function PixelCat(): React.ReactElement {
                 type="button"
                 onClick={() => {
                   setChatOpen(false);
-                  setCompanionState(mode === "roam" ? "FOLLOW_CURSOR" : "SLEEP");
+                  setCompanionState(settings.mode === "roam" ? "AT_STATION" : "WALK_TO_STATION");
                 }}
                 aria-label={t("cat.closeChat")}
                 className="rounded-[4px] p-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
@@ -557,7 +1258,6 @@ export function PixelCat(): React.ReactElement {
             )}
           </div>
 
-          {/* Quick prompts */}
           <div className="flex flex-wrap gap-1 border-t border-border/70 px-2.5 py-2">
             {QUICK_PROMPT_KEYS.map((key) => (
               <button
@@ -576,7 +1276,26 @@ export function PixelCat(): React.ReactElement {
               ref={chatInputRef}
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setInput(val);
+                if (!loading) {
+                  if (typingTimerRef.current !== null) {
+                    window.clearTimeout(typingTimerRef.current);
+                    typingTimerRef.current = null;
+                  }
+                  if (val.trim()) {
+                    setChatPhaseSafe("observing");
+                    typingTimerRef.current = window.setTimeout(() => {
+                      if (chatPhaseRef.current === "observing") {
+                        setChatPhaseSafe("waiting");
+                      }
+                    }, 1600);
+                  } else if (chatPhaseRef.current === "observing") {
+                    setChatPhaseSafe("waiting");
+                  }
+                }
+              }}
               placeholder={t("cat.placeholder")}
               className="min-w-0 flex-1 rounded-ui border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none"
             />
@@ -596,16 +1315,16 @@ export function PixelCat(): React.ReactElement {
       <button
         type="button"
         onClick={cycleMode}
-        aria-label={t("cat.modeLabel", { mode: t(`cat.modes.${mode}`) })}
-        title={t("cat.modeLabel", { mode: t(`cat.modes.${mode}`) })}
+        aria-label={t("cat.modeLabel", { mode: t(`cat.modes.${settings.mode}`) })}
+        title={t("cat.modeLabel", { mode: t(`cat.modes.${settings.mode}`) })}
         className="inline-flex h-8 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated/95 px-2.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/25 hover:text-foreground"
       >
         <Cat
-          className={cn("h-3.5 w-3.5", mode === "off" ? "opacity-45" : "text-warm")}
+          className={cn("h-3.5 w-3.5", settings.mode === "off" ? "opacity-45" : "text-warm")}
           strokeWidth={1.75}
           aria-hidden="true"
         />
-        <span className="hidden sm:inline">{t(`cat.modes.${mode}`)}</span>
+        <span className="hidden sm:inline">{t(`cat.modes.${settings.mode}`)}</span>
       </button>
     </>
   );

@@ -219,6 +219,10 @@
   },
   "cat": {
     "title": "Ask the kitty",
+    "followMe": "Follow",
+    "stopFollow": "Stop",
+    "pet": "Pet",
+    "belly": "Belly",
     "tossBall": "Toss ball",
     "closeChat": "Close cat chat",
     "placeholder": "Ask about projects or stack...",
@@ -228,7 +232,23 @@
     "error": "Meow — connection hiccup. Try again in a moment.",
     "bedLabel": "Cat bed home — click to call the cat and ask a question",
     "spriteLabel": "Ask the portfolio cat a question",
+    "liftHint": "Hold left-click on the cat to lift & carry her",
     "modeLabel": "Pixel cat mode: {mode}. Click to switch.",
+    "stations": {
+      "bed": "Bed",
+      "bedGreen": "Moss Bed",
+      "bowl": "Food Bowl",
+      "water": "Water Bowl",
+      "ball": "Blue Ball",
+      "yarn": "Purple Ball"
+    },
+    "phases": {
+      "waiting": "Waiting",
+      "observing": "Watching",
+      "thinking": "Thinking",
+      "answering": "Replying",
+      "excited": "Excited"
+    },
     "modes": {
       "nap": "Nap",
       "roam": "Roam",
@@ -249,7 +269,41 @@
     "weather": "Weather",
     "fetching": "Fetching weather...",
     "refreshLabel": "Refresh weather telemetry",
-    "toggleLabel": "Toggle sky and weather debug menu",
+    "toggleLabel": "Toggle sky and cat debug menu",
+    "tabs": {
+      "sky": "Sky",
+      "cat": "Cat"
+    },
+    "cat": {
+      "mode": "Mode",
+      "mood": "Mood",
+      "activity": "Activity",
+      "stations": "Houses & Spots",
+      "toggleStation": "Toggle house visibility",
+      "openChat": "AI Chat",
+      "moods": {
+        "auto": "Auto",
+        "playful": "Playful",
+        "sleepy": "Sleepy",
+        "curious": "Curious",
+        "angry": "Angry",
+        "relaxed": "Relaxed"
+      },
+      "anims": {
+        "auto": "Auto",
+        "idle": "Sit",
+        "sleep": "Sleep",
+        "eatRight": "Eat",
+        "yawn": "Yawn",
+        "wash": "Wash",
+        "itchRight": "Itch",
+        "meow": "Meow",
+        "hissRight": "Hiss",
+        "pawRight": "Play",
+        "beg": "Beg",
+        "sad": "Sad"
+      }
+    },
     "scenes": {
       "auto": "Auto",
       "day": "Day",
