@@ -11,6 +11,7 @@ import { Footer } from "@/components/layout/Footer";
 import { LocaleProvider } from "@/components/layout/LocaleProvider";
 import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { SiteLoader } from "@/components/layout/SiteLoader";
+import { AutoScroll } from "@/components/layout/AutoScroll";
 import { ReduxProvider } from "@/store/ReduxProvider";
 import { AudioDeck } from "@/features/audio/AudioDeck";
 import { PixelCat } from "@/features/cat/PixelCat";
@@ -121,6 +122,7 @@ export default function RootLayout({
         <ReduxProvider>
           <LocaleProvider>
             <SiteLoader />
+            <AutoScroll />
             <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-ui focus:bg-accent focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-accent-foreground"

@@ -98,6 +98,7 @@ export function PixelCat(): React.ReactElement {
   const [ball, setBall] = useState<BallState | null>(null);
   const [bubble, setBubble] = useState<MoodBubble | null>(null);
   const [following, setFollowing] = useState(false);
+  const [catHoverZone, setCatHoverZone] = useState<"none" | "pet" | "belly">("none");
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatPhase, setChatPhase] = useState<CatChatPhase>("waiting");
@@ -1145,11 +1146,22 @@ export function PixelCat(): React.ReactElement {
             type="button"
             onClick={handleCatClick}
             onPointerDown={handleCatPointerDown}
+            onPointerMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setCatHoverZone(
+                e.clientY > rect.top + rect.height * 0.55 ? "belly" : "pet"
+              );
+            }}
+            onPointerLeave={() => setCatHoverZone("none")}
             aria-label={t("cat.spriteLabel")}
             title={t("cat.liftHint")}
             className={cn(
               "pixel-art pointer-events-auto absolute hidden border-0 bg-transparent p-0 focus-visible:outline-accent sm:block",
-              stateRef.current === "LIFTED" ? "cursor-grabbing" : "cursor-grab"
+              stateRef.current === "LIFTED"
+                ? "cursor-cat-lift"
+                : catHoverZone === "belly"
+                  ? "cursor-cat-belly"
+                  : "cursor-cat-pet"
             )}
             style={{
               left: `${Math.round(catX - CAT_CELL_DRAW / 2)}px`,

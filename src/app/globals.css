@@ -166,6 +166,54 @@ html[lang="ar"] body {
   .dark .cursor-grab:active {
     cursor: url("/cursors/future-grab.png") 16 16, grab;
   }
+
+  /* Custom illustrated cat interaction cursors */
+  .cursor-cat-pet,
+  .dark .cursor-cat-pet {
+    cursor: url("/cursors/cat-pet.png") 10 20, pointer !important;
+  }
+  .cursor-cat-belly,
+  .dark .cursor-cat-belly {
+    cursor: url("/cursors/cat-belly.png") 14 14, pointer !important;
+  }
+  .cursor-cat-lift,
+  .dark .cursor-cat-lift {
+    cursor: url("/cursors/cat-lift.png") 16 24, grabbing !important;
+  }
+
+  /* Custom directional middle-click autoscroll cursors */
+  html[data-autoscroll="center"],
+  html[data-autoscroll="center"] * {
+    cursor: url("/cursors/scroll-ns.png") 15 8, all-scroll !important;
+  }
+  html[data-autoscroll="n"],
+  html[data-autoscroll="n"] * {
+    cursor: url("/cursors/scroll-n.png") 16 4, n-resize !important;
+  }
+  html[data-autoscroll="s"],
+  html[data-autoscroll="s"] * {
+    cursor: url("/cursors/scroll-s.png") 15 21, s-resize !important;
+  }
+  html[data-autoscroll="e"],
+  html[data-autoscroll="e"] * {
+    cursor: url("/cursors/scroll-e.png") 23 14, e-resize !important;
+  }
+  html[data-autoscroll="w"],
+  html[data-autoscroll="w"] * {
+    cursor: url("/cursors/scroll-w.png") 9 15, w-resize !important;
+  }
+  html[data-autoscroll="ne"],
+  html[data-autoscroll="ne"] *,
+  html[data-autoscroll="sw"],
+  html[data-autoscroll="sw"] * {
+    cursor: url("/cursors/scroll-ne.png") 16 16, nesw-resize !important;
+  }
+  html[data-autoscroll="nw"],
+  html[data-autoscroll="nw"] *,
+  html[data-autoscroll="se"],
+  html[data-autoscroll="se"] * {
+    cursor: url("/cursors/scroll-nw.png") 16 16, nwse-resize !important;
+  }
 }
 
 /* One-way pixel bleed helpers: strictly for atmosphere & companion sprites */
