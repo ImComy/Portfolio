@@ -47,9 +47,14 @@ export function HeroSky({
   className,
 }: HeroSkyProps): React.ReactElement {
   const sectionRef = useRef<HTMLElement>(null);
-  const { activeScene: atmosphereScene, activeWeather: atmosphereWeather } = useAtmosphere();
+  const {
+    activeScene: atmosphereScene,
+    activeWeather: atmosphereWeather,
+    mounted: atmosphereMounted,
+  } = useAtmosphere();
   const prefersReducedMotion = useReducedMotion();
 
+  const ready = Boolean(scene && weather) || atmosphereMounted;
   const activeSceneId: SkySceneId = scene ?? atmosphereScene;
   const activeWeather: WeatherState = weather ?? atmosphereWeather;
   const activeScene = skyScenes[activeSceneId];
@@ -156,14 +161,14 @@ export function HeroSky({
       )}
       style={
         {
-          backgroundColor: activeScene.fallbackBg,
+          backgroundColor: ready ? activeScene.fallbackBg : "hsl(var(--background))",
           "--px": "0",
           "--py": "0",
         } as React.CSSProperties
       }
     >
-      {/* Layer 0: Full-height sky gradient (seamless from top to bottom on every screen size) */}
-      {baseSkyLayer && (
+      {/* Layer 0: Full-height sky gradient (waits until theme + overrides hydrate — zero dark-on-light flash) */}
+      {ready && baseSkyLayer && (
         <div
           aria-hidden="true"
           data-sky-layer={baseSkyLayer.id}
@@ -185,6 +190,7 @@ export function HeroSky({
       )}
 
       {/* Layers 1..N: Celestial & cloud layers with independent hover parallax wrappers */}
+      {ready && (
       <div
         aria-hidden="true"
         className={cn(
@@ -266,8 +272,10 @@ export function HeroSky({
           );
         })}
       </div>
+      )}
 
       {/* Grounded pixel-art horizon silhouette with gentle parallax */}
+      {ready && (
       <div
         aria-hidden="true"
         data-sky-layer="horizon"
@@ -298,12 +306,13 @@ export function HeroSky({
           )}
         </div>
       </div>
+      )}
 
       {/* Volumetric sun/moon rays aligned with the sky & parallax */}
-      <CelestialRays scene={activeSceneId} weather={activeWeather} />
+      {ready && <CelestialRays scene={activeSceneId} weather={activeWeather} />}
 
       {/* Full-hero weather atmosphere (rain/snow/fog/dust) */}
-      <WeatherOverlay weather={activeWeather} />
+      {ready && <WeatherOverlay weather={activeWeather} />}
 
       {/* Whisper-light top gradient for navbar + upper-left text legibility */}
       <div

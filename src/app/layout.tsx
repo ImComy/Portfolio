@@ -10,6 +10,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { LocaleProvider } from "@/components/layout/LocaleProvider";
 import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
+import { SiteLoader } from "@/components/layout/SiteLoader";
+import { ReduxProvider } from "@/store/ReduxProvider";
 import { AudioDeck } from "@/features/audio/AudioDeck";
 import { PixelCat } from "@/features/cat/PixelCat";
 import { SkyDebugMenu } from "@/features/debug/SkyDebugMenu";
@@ -116,8 +118,10 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
-        <LocaleProvider>
-          <a
+        <ReduxProvider>
+          <LocaleProvider>
+            <SiteLoader />
+            <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-ui focus:bg-accent focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-accent-foreground"
           >
@@ -143,7 +147,8 @@ export default function RootLayout({
             <PixelCat />
             <SkyDebugMenu />
           </aside>
-        </LocaleProvider>
+          </LocaleProvider>
+        </ReduxProvider>
       </body>
     </html>
   );

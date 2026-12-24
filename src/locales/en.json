@@ -329,6 +329,15 @@
   "common": {
     "skipToContent": "Skip to content",
     "ambientControls": "Ambient controls"
+  },
+  "loader": {
+    "ariaLabel": "Loading portfolio assets",
+    "stages": {
+      "preparing": "Preparing workspace",
+      "sky": "Painting the sky",
+      "companions": "Waking the kitty",
+      "ready": "Ready"
+    }
   }
 }
 

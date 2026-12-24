@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { type SkySceneId, type WeatherState } from "@/types/sky";
 import { useTheme } from "@/hooks/useTheme";
 import { getApproximateWeather, type WeatherTelemetry } from "@/lib/weather";
+import { useAppDispatch } from "@/store/hooks";
+import { markAtmosphereReady } from "@/store/slices/appSlice";
 
 export type SceneOverride = "auto" | SkySceneId;
 export type WeatherOverride = "auto" | WeatherState;
@@ -58,23 +60,36 @@ export function useAtmosphere(): {
   sceneOverride: SceneOverride;
   weatherOverride: WeatherOverride;
   telemetry: WeatherTelemetry | null;
+  mounted: boolean;
   setSceneOverride: (next: SceneOverride) => void;
   setWeatherOverride: (next: WeatherOverride) => void;
   refreshWeather: () => Promise<void>;
 } {
-  const { theme } = useTheme();
+  const { theme, mounted: themeMounted } = useTheme();
+  const dispatch = useAppDispatch();
   const [sceneOverride, setSceneState] = useState<SceneOverride>("auto");
   const [weatherOverride, setWeatherState] = useState<WeatherOverride>("auto");
   const [telemetry, setTelemetry] = useState<WeatherTelemetry | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     setSceneState(readStoredScene());
     setWeatherState(readStoredWeather());
+    setHydrated(true);
 
     let cancelled = false;
-    getApproximateWeather().then((data) => {
-      if (!cancelled) setTelemetry(data);
-    });
+    getApproximateWeather()
+      .then((data) => {
+        if (!cancelled) {
+          setTelemetry(data);
+          dispatch(markAtmosphereReady());
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          dispatch(markAtmosphereReady());
+        }
+      });
 
     const onSync = (): void => {
       setSceneState(readStoredScene());
@@ -85,7 +100,7 @@ export function useAtmosphere(): {
       cancelled = true;
       window.removeEventListener(SYNC_EVENT, onSync);
     };
-  }, []);
+  }, [dispatch]);
 
   const setSceneOverride = useCallback((next: SceneOverride): void => {
     memoryScene = next;
@@ -126,6 +141,7 @@ export function useAtmosphere(): {
     sceneOverride,
     weatherOverride,
     telemetry,
+    mounted: themeMounted && hydrated,
     setSceneOverride,
     setWeatherOverride,
     refreshWeather,

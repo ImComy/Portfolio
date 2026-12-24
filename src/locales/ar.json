@@ -329,6 +329,15 @@
   "common": {
     "skipToContent": "تخطي إلى المحتوى",
     "ambientControls": "أدوات الأجواء"
+  },
+  "loader": {
+    "ariaLabel": "جاري تحميل ملفات البورتفوليو",
+    "stages": {
+      "preparing": "تجهيز الصفحة",
+      "sky": "رسم السماء",
+      "companions": "إيقاظ القطة",
+      "ready": "جاهز"
+    }
   }
 }
 

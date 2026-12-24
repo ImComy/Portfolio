@@ -157,3 +157,17 @@ Always represent Ahmed's data accurately from `src/data/profile.ts` and `src/dat
 - **Languages:** Arabic (Native), English (C1), German (B1).
 - Never invent metrics, testimonials, fake commit graphs, or unverified awards.
 
+---
+
+## 8. Redux Toolkit & Session Caching Rules
+
+- **Store location & factory:** Keep all Redux code strictly inside `src/store/` (`index.ts` exporting `makeStore()`, `hooks.ts` exporting typed `useAppDispatch`/`useAppSelector`, `ReduxProvider.tsx`, and feature slices under `src/store/slices/`).
+- **SSR safety:** Always create the store per client session inside `useRef` inside `ReduxProvider` (never a module-level singleton store that leaks state across SSR requests).
+- **Typed hooks only:** Never import untyped `useDispatch` / `useSelector` directly from `react-redux`; always use `useAppDispatch` / `useAppSelector` from `@/store/hooks`.
+- **What belongs in Redux vs local state:**
+  - **Redux (`appSlice`):** Cross-route session cache (`bootComplete`, `bootProgress`, `bootStage`, `atmosphereReady`, `loadedAssets`, `visitedRoutes`, `sectionStatus`, `cachedProjects`).
+  - **Local component state (`useState` / `useRef`):** Ephemeral high-frequency UI/animation state (60fps pointer coordinates, cat physics frames, hover toggles, form input drafts). Never dispatch per-frame animation ticks into Redux.
+- **No-flash boot gate:** `<SiteLoader />` must wait until **both** critical image preloads finish **and** `atmosphereReady` is `true` (with a hard safety timeout fallback) so the revealed hero never flashes the wrong theme or weather state.
+- **Return-visit speed:** Gate the blocking splash screen behind `bootComplete` + `sessionStorage` so route transitions and repeat loads inside the same session remain instant.
+
+
