@@ -103,14 +103,17 @@
         "body": "إضافات متصفح (WXT)، تطبيقات PWA تعمل دون إنترنت، وحرفية هادئة."
       }
     },
-    "orbitHint": "مرّر أو اضغط على أي مدار",
+    "orbitHint": "اسحب للتدوير · مرّر أو اضغط على أي أيقونة",
     "orbit": {
-      "location": { "label": "الموقع", "value": "الإسماعيلية، مصر" },
-      "education": { "label": "الدراسة", "value": "بكالوريوس علوم الحاسب، جامعة قناة السويس (2023–2027)" },
-      "languages": { "label": "اللغات", "value": "العربية (الأم) · الإنجليزية (C1) · الألمانية (B1)" },
-      "stack": { "label": "التقنيات", "value": "TypeScript وReact وNext.js وNode وMongoDB" },
+      "frontend": { "label": "الواجهات الأمامية", "value": "React وNext.js وTypeScript وTailwind CSS" },
+      "backend": { "label": "الأنظمة الخلفية", "value": "Node.js وExpress وMongoDB و.NET وSQL" },
+      "uiux": { "label": "تصميم UI / UX", "value": "Figma وأنظمة التصميم وسهولة الوصول" },
+      "git": { "label": "Git وإدارة الكود", "value": "تنظيم الفروع ومراجعة الكود والعمل الجماعي" },
+      "devops": { "label": "DevOps وLinux", "value": "Bash وCI/CD وVercel وأدوات النشر" },
+      "tooling": { "label": "الإضافات وPWA", "value": "إضافات WXT وتطبيقات تعمل دون إنترنت" },
       "award": { "label": "الهاكاثون", "value": "المركز الثالث و15,000 جنيه — كريتيفا الإسماعيلية" },
-      "opensource": { "label": "مفتوح المصدر", "value": "SubAny (WXT) وClassic Cipher Tool (PWA)" }
+      "experience": { "label": "الخبرة", "value": "+2 سنة · Mot7km وModaresy (مايو 2024 – الآن)" },
+      "languages": { "label": "اللغات", "value": "العربية (الأم) · الإنجليزية (C1) · الألمانية (B1)" }
     }
   },
   "diary": {
@@ -193,14 +196,48 @@
     }
   },
   "footer": {
-    "heading": "تواصل معي",
+    "heading": "لنبني شيئًا يستحق الإطلاق",
     "blurb": "متاح لفرص العمل والتعاون في تطوير الواجهات وتطبيقات الويب الكاملة. مقيم في {location}.",
     "copied": "تم النسخ",
     "copyEmail": "نسخ البريد الإلكتروني {email}",
+    "defaultSubject": "مرحبًا أحمد — دعنا نتعاون",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "downloadCv": "تحميل السيرة الذاتية",
-    "contactLinksLabel": "روابط التواصل والحسابات"
+    "contactLinksLabel": "روابط التواصل والحسابات",
+    "tabs": {
+      "email": {
+        "label": "أرسل رسالة",
+        "desc": "اكتب رسالة سريعة مباشرة من هنا"
+      },
+      "links": {
+        "label": "الروابط والسيرة",
+        "desc": "GitHub وLinkedIn وملف السيرة الذاتية PDF"
+      },
+      "availability": {
+        "label": "التفرغ",
+        "desc": "الموقع والدراسة واللغات"
+      }
+    },
+    "preview": {
+      "emailTitle": "معاينة الرسالة",
+      "linksTitle": "الروابط والسيرة",
+      "availabilityTitle": "ملخص سريع",
+      "to": "إلى",
+      "subject": "الموضوع",
+      "subjectPlaceholder": "فكرة مشروع أو فرصة عمل أو تحية سريعة",
+      "messagePlaceholder": "اكتب رسالتك باختصار — زر الإرسال يفتح بريدك جاهزًا.",
+      "replyNote": "عادةً ما أرد خلال 24 ساعة.",
+      "send": "إرسال الرسالة"
+    },
+    "availability": {
+      "locationLabel": "الموقع",
+      "educationLabel": "التعليم",
+      "educationValue": "علوم الحاسب، جامعة قناة السويس (2023–2027)",
+      "statusLabel": "الحالة",
+      "statusValue": "متاح للفرص والتعاون",
+      "languagesLabel": "اللغات"
+    }
   },
   "audio": {
     "title": "المشغل",

@@ -103,14 +103,17 @@
         "body": "Browser extensions (WXT), offline-first PWAs, and calm software craft."
       }
     },
-    "orbitHint": "Hover or tap an orbiting node",
+    "orbitHint": "Drag to orbit · Hover or tap an icon to inspect",
     "orbit": {
-      "location": { "label": "Location", "value": "Ismailia, Egypt" },
-      "education": { "label": "Education", "value": "B.Sc. CS, Suez Canal Univ. (2023–2027)" },
-      "languages": { "label": "Languages", "value": "Arabic (Native) · English (C1) · German (B1)" },
-      "stack": { "label": "Core Stack", "value": "TypeScript, React, Next.js, Node & MongoDB" },
+      "frontend": { "label": "Frontend", "value": "React, Next.js, TypeScript & Tailwind CSS" },
+      "backend": { "label": "Backend", "value": "Node.js, Express, MongoDB, .NET & SQL" },
+      "uiux": { "label": "UI / UX", "value": "Figma, Design Systems & Accessibility" },
+      "git": { "label": "Git & VCS", "value": "Clean History, Branching & Collaboration" },
+      "devops": { "label": "DevOps & Linux", "value": "Bash, CI/CD, Vercel & Edge Tooling" },
+      "tooling": { "label": "Extensions & PWA", "value": "WXT Browser Extensions & Offline-First Apps" },
       "award": { "label": "Hackathon", "value": "3rd Place & 15,000 EGP — Creativa Ismailia" },
-      "opensource": { "label": "Open Source", "value": "SubAny (WXT) & Classic Cipher Tool (PWA)" }
+      "experience": { "label": "Experience", "value": "2+ yrs · Mot7km & Modaresy (May 2024 – Present)" },
+      "languages": { "label": "Languages", "value": "Arabic (Native) · English (C1) · German (B1)" }
     }
   },
   "diary": {
@@ -193,14 +196,48 @@
     }
   },
   "footer": {
-    "heading": "Get in touch",
+    "heading": "Let's build something worth shipping",
     "blurb": "Open to frontend, full-stack, and product engineering roles or collaborations. Based in {location}.",
     "copied": "Copied",
     "copyEmail": "Copy email address {email}",
+    "defaultSubject": "Hello Ahmed — let's collaborate",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "downloadCv": "Download CV",
-    "contactLinksLabel": "Contact and external links"
+    "contactLinksLabel": "Contact and external links",
+    "tabs": {
+      "email": {
+        "label": "Send an email",
+        "desc": "Draft a quick message directly from here"
+      },
+      "links": {
+        "label": "Profiles & CV",
+        "desc": "GitHub, LinkedIn, and downloadable PDF resume"
+      },
+      "availability": {
+        "label": "Availability",
+        "desc": "Location, education, and languages"
+      }
+    },
+    "preview": {
+      "emailTitle": "Email Preview",
+      "linksTitle": "Profiles & Resume",
+      "availabilityTitle": "Snapshot",
+      "to": "To",
+      "subject": "Subject",
+      "subjectPlaceholder": "Project idea, role, or quick hello",
+      "messagePlaceholder": "Write a brief note — clicking send opens your mail client pre-filled.",
+      "replyNote": "Usually replies within 24 hours.",
+      "send": "Send email"
+    },
+    "availability": {
+      "locationLabel": "Location",
+      "educationLabel": "Education",
+      "educationValue": "B.Sc. CS, Suez Canal Univ. (2023–2027)",
+      "statusLabel": "Status",
+      "statusValue": "Open to opportunities",
+      "languagesLabel": "Languages"
+    }
   },
   "audio": {
     "title": "Turntable",
