@@ -5,21 +5,18 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { HeroSky } from "@/components/sky/HeroSky";
 import { AboutSection } from "@/components/home/AboutSection";
-import { PartnershipsSection } from "@/components/home/PartnershipsSection";
+import { WorkShowcaseSection } from "@/components/home/WorkShowcaseSection";
 import { StackSection } from "@/components/home/StackSection";
 import { Divider } from "@/components/ui/Divider";
-import { ProjectRow } from "@/features/projects/ProjectRow";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { useAtmosphere } from "@/hooks/useAtmosphere";
 import { getAtmospherePalette } from "@/lib/atmosphere-palette";
 import { profile } from "@/data/profile";
-import { getFeaturedProjects } from "@/data/projects";
 
 export function HomeView(): React.ReactElement {
   const { t } = useI18n();
   const { activeScene, activeWeather } = useAtmosphere();
   const palette = getAtmospherePalette(activeScene, activeWeather);
-  const featuredProjects = getFeaturedProjects();
 
   return (
     <>
@@ -131,43 +128,11 @@ export function HomeView(): React.ReactElement {
 
         <Divider className="my-12 sm:my-14" />
 
-        <PartnershipsSection />
+        <WorkShowcaseSection />
 
         <Divider className="my-12 sm:my-14" />
 
         <StackSection />
-
-        <Divider className="my-12 sm:my-14" />
-
-        <section aria-labelledby="projects-heading">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <div className="space-y-1">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                {t("home.workEyebrow")}
-              </p>
-              <h2
-                id="projects-heading"
-                className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
-              >
-                {t("home.selectedProjectsHeading")}
-              </h2>
-            </div>
-
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
-            >
-              <span>{t("home.allProjects")}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="border-t border-border">
-            {featuredProjects.map((project) => (
-              <ProjectRow key={project.slug} project={project} />
-            ))}
-          </div>
-        </section>
         </div>
       </div>
     </>

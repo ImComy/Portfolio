@@ -23,7 +23,7 @@ export function PartnershipDetailView({
   return (
     <article className="mx-auto max-w-editorial px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:px-10">
       <Link
-        href="/"
+        href="/partnerships"
         className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft
@@ -31,7 +31,7 @@ export function PartnershipDetailView({
           strokeWidth={1.75}
           aria-hidden="true"
         />
-        <span>{t("partnerships.backHome")}</span>
+        <span>{t("partnerships.allBack")}</span>
       </Link>
 
       <header className="mt-8 space-y-4">

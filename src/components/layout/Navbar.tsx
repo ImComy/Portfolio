@@ -10,11 +10,12 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
-const NAV_LINKS = [
+const NAV_LINKS: { href: string; labelKey: string; matchPrefix?: string }[] = [
   { href: "/#about-heading", labelKey: "nav.about" },
-  { href: "/#experience-heading", labelKey: "nav.experience" },
   { href: "/#stack-heading", labelKey: "nav.stack" },
-  { href: "/projects", labelKey: "nav.projects" },
+  { href: "/partnerships", labelKey: "nav.experience", matchPrefix: "/partnerships" },
+  { href: "/projects", labelKey: "nav.projects", matchPrefix: "/projects" },
+  { href: "/diary", labelKey: "nav.diary", matchPrefix: "/diary" },
 ];
 
 const NAV_BAND_HEIGHT = 64;
@@ -93,7 +94,7 @@ export function Navbar(): React.ReactElement {
           >
             {NAV_LINKS.map((link) => {
               const isActive =
-                link.href === "/projects" && pathname.startsWith("/projects");
+                Boolean(link.matchPrefix && pathname.startsWith(link.matchPrefix));
               return (
                 <Link
                   key={link.href}

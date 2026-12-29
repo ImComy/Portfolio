@@ -13,17 +13,25 @@ import { cn } from "@/lib/cn";
  * (`/partnerships/modaresy-preview.png` & `/partnerships/mot7km-preview.png`)
  * as header visuals, paired with concise role summaries and links to `/partnerships/[slug]`.
  */
-export function PartnershipsSection(): React.ReactElement {
+export interface PartnershipsSectionProps {
+  showHeading?: boolean;
+}
+
+export function PartnershipsSection({
+  showHeading = true,
+}: PartnershipsSectionProps): React.ReactElement {
   const { t } = useI18n();
 
   return (
-    <section aria-labelledby="experience-heading">
-      <h2
-        id="experience-heading"
-        className="mb-5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
-      >
-        {t("home.experienceHeading")}
-      </h2>
+    <section aria-labelledby={showHeading ? "experience-heading" : undefined}>
+      {showHeading && (
+        <h2
+          id="experience-heading"
+          className="mb-5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+        >
+          {t("home.experienceHeading")}
+        </h2>
+      )}
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {profile.experience.map((item, idx) => {

@@ -1,9 +1,10 @@
 {
   "nav": {
     "about": "نبذة",
-    "experience": "الخبرات",
+    "experience": "الشراكات",
     "stack": "الأدوات",
     "projects": "المشاريع",
+    "diary": "اليوميات",
     "resume": "السيرة",
     "openMenu": "فتح قائمة التنقل",
     "closeMenu": "إغلاق قائمة التنقل",
@@ -28,7 +29,13 @@
     "stackHeading": "التقنيات والأدوات",
     "workEyebrow": "الأعمال",
     "selectedProjectsHeading": "مشاريع مختارة",
-    "allProjects": "كل المشاريع"
+    "selectedPartnershipsHeading": "شراكات مختارة",
+    "allProjects": "كل المشاريع",
+    "allPartnerships": "كل الشراكات",
+    "tabs": {
+      "partnerships": "الشراكات",
+      "projects": "المشاريع الشخصية"
+    }
   },
   "about": {
     "eyebrow": "نبذة عني",
@@ -234,6 +241,9 @@
     }
   },
   "partnerships": {
+    "pageTitle": "الشراكات والخبرات",
+    "pageSubtitle": "هندسة واجهات إنتاجية وتصميم تجربة المستخدم بالتعاون مع شركات ناشئة وفرق منتجات.",
+    "allBack": "كل الشراكات",
     "backHome": "العودة للرئيسية",
     "eyebrow": "شراكة",
     "activeStatus": "نشط",

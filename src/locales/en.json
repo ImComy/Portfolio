@@ -1,9 +1,10 @@
 {
   "nav": {
     "about": "About",
-    "experience": "Experience",
+    "experience": "Partnerships",
     "stack": "Stack",
     "projects": "Projects",
+    "diary": "Diary",
     "resume": "Resume",
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu",
@@ -28,7 +29,13 @@
     "stackHeading": "Stack & Tools",
     "workEyebrow": "Work",
     "selectedProjectsHeading": "Selected Projects",
-    "allProjects": "All projects"
+    "selectedPartnershipsHeading": "Selected Partnerships",
+    "allProjects": "All projects",
+    "allPartnerships": "All partnerships",
+    "tabs": {
+      "partnerships": "Partnerships",
+      "projects": "Personal Projects"
+    }
   },
   "about": {
     "eyebrow": "About",
@@ -234,6 +241,9 @@
     }
   },
   "partnerships": {
+    "pageTitle": "Partnerships & Experience",
+    "pageSubtitle": "Production engineering, frontend architecture, and UI/UX design shipped with startups and product teams.",
+    "allBack": "All partnerships",
     "backHome": "Back home",
     "eyebrow": "Partnership",
     "activeStatus": "Active",
