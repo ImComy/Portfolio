@@ -4,6 +4,7 @@ export const projects: Project[] = [
   {
     slug: "studysync",
     title: "StudySync",
+    logo: "/projects/logos/studysync.png",
     tagline:
       "University management system with AI-assisted assignment and schedule workflows.",
     period: "Ongoing",
@@ -48,6 +49,7 @@ export const projects: Project[] = [
   {
     slug: "subany",
     title: "SubAny",
+    logo: "/projects/logos/subany.png",
     tagline:
       "Open-source browser extension dynamically locating, tracking, and parsing subtitles on any site.",
     period: "Sep – Oct 2026",
@@ -86,6 +88,7 @@ export const projects: Project[] = [
   {
     slug: "classic-cipher-tool",
     title: "Classic Cipher Tool",
+    logo: "/projects/logos/classic-cipher-tool.svg",
     tagline:
       "Offline-capable cryptography analysis PWA built for reliable client-side inspection.",
     period: "Jul – Aug 2026",
@@ -129,7 +132,7 @@ export const projects: Project[] = [
     period: "May 2024 – Present",
     role: "Lead Frontend Developer",
     kind: "case-study",
-    featured: true,
+    featured: false,
     categories: ["Full-Stack", "Frontend"],
     stack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "REST APIs"],
     status: "3rd Place · Creativa Ismailia Hackathon",
@@ -164,6 +167,7 @@ export const projects: Project[] = [
   {
     slug: "donation-management-system",
     title: "Donation Management System",
+    logo: "/projects/logos/donation-management-system.svg",
     tagline:
       ".NET & SQL Server relational backend and REST APIs built in a collaborative team repo.",
     period: "Dec 2025 – Feb 2026",
@@ -180,6 +184,7 @@ export const projects: Project[] = [
   {
     slug: "gymrat",
     title: "GymRat",
+    logo: "/projects/logos/gymrat.svg",
     tagline:
       "Responsive fitness tracking UI engineered with Next.js and TypeScript.",
     period: "Jan 2025",
@@ -196,6 +201,7 @@ export const projects: Project[] = [
   {
     slug: "special-tic-tac-toe",
     title: "Special Tic-Tac-Toe",
+    logo: "/projects/logos/special-tic-tac-toe.svg",
     tagline:
       "Real-time multiplayer React + Node.js/Express game with authentication and chat.",
     period: "Aug 2024",

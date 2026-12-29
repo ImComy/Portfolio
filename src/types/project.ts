@@ -24,6 +24,7 @@ export interface Project {
   categories: ProjectCategory[];
   stack: string[];
   status: string;
+  logo?: string;
   links: {
     github?: string;
     live?: string;
