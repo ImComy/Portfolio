@@ -1,9 +1,14 @@
 export interface ExperienceEntry {
+  slug: "modaresy" | "mot7km";
   company: string;
   role: string;
   period: string;
   summary: string;
   highlight?: string;
+  liveUrl?: string;
+  caseStudySlug?: string;
+  highlights: string[];
+  stack: string[];
 }
 
 export interface ProfileData {
@@ -44,19 +49,35 @@ export const profile: ProfileData = {
   },
   experience: [
     {
+      slug: "modaresy",
       company: "Modaresy",
       role: "Lead Frontend Developer",
       period: "May 2024 – Present",
       summary:
         "Tutoring platform startup. Built authentication flows, video tutor profiles, WhatsApp integration, and modular REST API integrations.",
       highlight: "3rd place & 15,000 EGP — Creativa Ismailia Hackathon",
+      caseStudySlug: "modaresy",
+      highlights: [
+        "Role-based auth & onboarding",
+        "Video tutor profiles",
+        "WhatsApp booking hand-off",
+      ],
+      stack: ["React", "TypeScript", "Tailwind CSS", "REST APIs", "Auth"],
     },
     {
+      slug: "mot7km",
       company: "Mot7km",
       role: "Frontend Developer & UI/UX Designer",
       period: "May 2024 – Present",
       summary:
         "Translating Figma design systems into responsive, accessible production interfaces.",
+      liveUrl: "https://mot7km.store/",
+      highlights: [
+        "Figma design systems",
+        "Responsive component architecture",
+        "Accessible production UI",
+      ],
+      stack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Figma"],
     },
   ],
   languages: [
@@ -65,4 +86,8 @@ export const profile: ProfileData = {
     { name: "German", level: "B1" },
   ],
 };
+
+export function getPartnershipBySlug(slug: string): ExperienceEntry | undefined {
+  return profile.experience.find((entry) => entry.slug === slug);
+}
 

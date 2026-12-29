@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { HeroSky } from "@/components/sky/HeroSky";
 import { AboutSection } from "@/components/home/AboutSection";
+import { PartnershipsSection } from "@/components/home/PartnershipsSection";
 import { Divider } from "@/components/ui/Divider";
 import { ProjectRow } from "@/features/projects/ProjectRow";
 import { useI18n } from "@/components/layout/LocaleProvider";
@@ -130,66 +131,33 @@ export function HomeView(): React.ReactElement {
 
         <Divider className="my-12 sm:my-14" />
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <section aria-labelledby="experience-heading" className="lg:col-span-7">
-            <h2
-              id="experience-heading"
-              className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              {t("home.experienceHeading")}
-            </h2>
-            <div className="divide-y divide-border border-y border-border">
-              {profile.experience.map((item) => (
-                <div
-                  key={item.company}
-                  className="flex flex-col justify-between gap-2 py-5 sm:flex-row sm:items-baseline sm:gap-6"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <h3 className="text-base font-semibold tracking-tight text-foreground">
-                        {item.company}
-                      </h3>
-                      <span className="text-sm text-muted-foreground">{item.role}</span>
-                    </div>
-                    <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-                      {item.summary}
-                    </p>
-                    {item.highlight && (
-                      <p className="font-mono text-[11px] text-accent">{item.highlight}</p>
-                    )}
-                  </div>
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                    {item.period}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
+        <PartnershipsSection />
 
-          <section aria-labelledby="stack-heading" className="lg:col-span-5">
-            <h2
-              id="stack-heading"
-              className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
-            >
-              {t("home.stackHeading")}
-            </h2>
-            <dl className="divide-y divide-border border-y border-border">
-              {stackGroups.map((group) => (
-                <div
-                  key={group.label}
-                  className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4"
-                >
-                  <dt className="font-mono text-[11px] text-muted-foreground sm:pt-0.5">
-                    {group.label}
-                  </dt>
-                  <dd className="text-sm leading-relaxed text-foreground/90 sm:col-span-2">
-                    {group.items.join(" · ")}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </div>
+        <Divider className="my-12 sm:my-14" />
+
+        <section aria-labelledby="stack-heading">
+          <h2
+            id="stack-heading"
+            className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+          >
+            {t("home.stackHeading")}
+          </h2>
+          <dl className="grid grid-cols-1 divide-y divide-border border-y border-border md:grid-cols-2 md:gap-x-12 md:divide-y-0">
+            {stackGroups.map((group) => (
+              <div
+                key={group.label}
+                className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4 md:border-b md:border-border"
+              >
+                <dt className="font-mono text-[11px] text-muted-foreground sm:pt-0.5">
+                  {group.label}
+                </dt>
+                <dd className="text-sm leading-relaxed text-foreground/90 sm:col-span-2">
+                  {group.items.join(" · ")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <Divider className="my-12 sm:my-14" />
 

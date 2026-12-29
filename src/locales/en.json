@@ -24,7 +24,7 @@
     "aboutHeading": "About",
     "bio": "I design and build clean, reliable web applications, browser extensions, and offline-first tools. Currently studying Computer Science at Suez Canal University and shipping frontend systems at Mot7km and Modaresy.",
     "education": "B.Sc. Computer Science, Suez Canal University (2023–2027)",
-    "experienceHeading": "Experience",
+    "experienceHeading": "Partnerships",
     "stackHeading": "Stack & Tools",
     "workEyebrow": "Work",
     "selectedProjectsHeading": "Selected Projects",
@@ -168,6 +168,48 @@
         "date": "Ongoing",
         "title": "Building StudySync (Graduation Project)",
         "body": "Architecting my senior capstone: a university management system bringing schedules, assignments, and AI-assisted academic workflows into one calm workspace."
+      }
+    }
+  },
+  "partnerships": {
+    "backHome": "Back home",
+    "eyebrow": "Partnership",
+    "activeStatus": "Active",
+    "viewDetails": "Details",
+    "liveStore": "Visit site",
+    "caseStudyLink": "Read technical case study",
+    "contributionsHeading": "Key Contributions",
+    "stackHeading": "Stack & Craft",
+    "impactHeading": "Recognition & Outcome",
+    "items": {
+      "modaresy": {
+        "company": "Modaresy",
+        "role": "Lead Frontend Developer",
+        "period": "May 2024 – Present",
+        "summary": "Led frontend architecture for a student tutoring startup — shipping role-based auth, video tutor profiles, WhatsApp booking, and modular REST integrations.",
+        "highlight": "3rd place & 15,000 EGP — Creativa Ismailia Hackathon",
+        "chip1": "Role-based auth & onboarding",
+        "chip2": "Video tutor profiles",
+        "chip3": "Modular REST APIs",
+        "b1": "Architected and built the frontend application for connecting tutors and students across subjects and grade levels.",
+        "b2": "Implemented role-based authentication flows, onboarding states, and protected dashboard routes.",
+        "b3": "Built video-enabled tutor profile views and direct WhatsApp booking hand-offs to keep student-tutor conversion frictionless.",
+        "b4": "Structured modular REST API client layers so new backend endpoints integrate cleanly without duplicating UI state.",
+        "outcome": "Awarded 3rd Place and 15,000 EGP at the Creativa Ismailia Hackathon for societal impact and technical execution."
+      },
+      "mot7km": {
+        "company": "Mot7km",
+        "role": "Frontend Developer & UI/UX Designer",
+        "period": "May 2024 – Present",
+        "summary": "Partnered with a cross-functional product team to wireframe Figma design systems and ship responsive, accessible production interfaces.",
+        "highlight": "Live production storefront · mot7km.store",
+        "chip1": "Figma design systems",
+        "chip2": "Responsive UI architecture",
+        "chip3": "Production storefront",
+        "b1": "Wireframed and prototyped responsive UI flows and reusable design systems in Figma before implementation.",
+        "b2": "Translated design tokens and component specs into clean, accessible production React/Next.js interfaces.",
+        "b3": "Collaborated with backend and product teammates to keep component architecture consistent and performant as features shipped.",
+        "outcome": "Delivered production-ready interfaces and design system foundations supporting the live mot7km.store platform."
       }
     }
   },

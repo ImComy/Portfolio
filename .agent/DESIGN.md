@@ -12,6 +12,7 @@ Strictly **avoid**:
 - Glassmorphic floating cards (`backdrop-blur` slabs everywhere) or SaaS bento-grid clutter.
 - Centered *"Hi, I'm a passionate developer"* hero + 2 pill buttons + 3-column Services icon row.
 - Heavy 3D WebGL shaders, scroll-jacking, or long staggered entrance choreography.
+- **SaaS/dashboard card clichés:** Never add `01` / `002` index prefixes, `Active` status pills, or pulsing/colored status dots to editorial cards.
 - **Full pixel-art UI cosplay:** Never use pixel fonts for body text, never pixelate buttons/navbars/inputs/modals, never wrap modern UI inside chunky retro RPG borders.
 
 Embrace **instead**:

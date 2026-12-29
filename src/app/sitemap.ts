@@ -35,6 +35,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...projectRoutes];
+  const partnershipRoutes: MetadataRoute.Sitemap = profile.experience.map((p) => ({
+    url: `${profile.siteUrl}/partnerships/${p.slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...projectRoutes, ...partnershipRoutes];
 }
 
