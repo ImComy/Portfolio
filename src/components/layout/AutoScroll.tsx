@@ -58,8 +58,12 @@ export function AutoScroll(): React.ReactElement | null {
         document.documentElement.dataset.autoscroll = dir;
       }
 
+      const canScrollX =
+        document.documentElement.scrollWidth > document.documentElement.clientWidth;
       const speedX =
-        Math.abs(dx) > DEADZONE ? Math.sign(dx) * Math.pow((Math.abs(dx) - DEADZONE) * 0.14, 1.35) : 0;
+        canScrollX && Math.abs(dx) > DEADZONE
+          ? Math.sign(dx) * Math.pow((Math.abs(dx) - DEADZONE) * 0.14, 1.35)
+          : 0;
       const speedY =
         Math.abs(dy) > DEADZONE ? Math.sign(dy) * Math.pow((Math.abs(dy) - DEADZONE) * 0.14, 1.35) : 0;
 

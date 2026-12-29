@@ -67,6 +67,7 @@ html[lang="ar"] body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     scroll-behavior: smooth;
+    overflow-x: clip;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -76,7 +77,7 @@ html[lang="ar"] body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {
