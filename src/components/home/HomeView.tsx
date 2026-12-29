@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { HeroSky } from "@/components/sky/HeroSky";
 import { AboutSection } from "@/components/home/AboutSection";
 import { PartnershipsSection } from "@/components/home/PartnershipsSection";
+import { StackSection } from "@/components/home/StackSection";
 import { Divider } from "@/components/ui/Divider";
 import { ProjectRow } from "@/features/projects/ProjectRow";
 import { useI18n } from "@/components/layout/LocaleProvider";
@@ -13,7 +14,6 @@ import { useAtmosphere } from "@/hooks/useAtmosphere";
 import { getAtmospherePalette } from "@/lib/atmosphere-palette";
 import { profile } from "@/data/profile";
 import { getFeaturedProjects } from "@/data/projects";
-import { stackGroups } from "@/data/stack";
 
 export function HomeView(): React.ReactElement {
   const { t } = useI18n();
@@ -135,29 +135,7 @@ export function HomeView(): React.ReactElement {
 
         <Divider className="my-12 sm:my-14" />
 
-        <section aria-labelledby="stack-heading">
-          <h2
-            id="stack-heading"
-            className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
-          >
-            {t("home.stackHeading")}
-          </h2>
-          <dl className="grid grid-cols-1 divide-y divide-border border-y border-border md:grid-cols-2 md:gap-x-12 md:divide-y-0">
-            {stackGroups.map((group) => (
-              <div
-                key={group.label}
-                className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-3 sm:gap-4 md:border-b md:border-border"
-              >
-                <dt className="font-mono text-[11px] text-muted-foreground sm:pt-0.5">
-                  {group.label}
-                </dt>
-                <dd className="text-sm leading-relaxed text-foreground/90 sm:col-span-2">
-                  {group.items.join(" · ")}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <StackSection />
 
         <Divider className="my-12 sm:my-14" />
 

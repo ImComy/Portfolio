@@ -171,6 +171,68 @@
       }
     }
   },
+  "stackSection": {
+    "hint": "مرّر للمعاينة · اضغط على أي مجلد لفتحه",
+    "closeSpread": "إغلاق",
+    "defaultTitle": "اختر مجلدًا من الرف",
+    "defaultBody": "خمسة مسارات من هندسة الواجهات والتصميم حتى الأنظمة وأساسيات علوم الحاسب. اضغط على أي مجلد لسحبه ورؤية أين استُخدمت كل أداة.",
+    "shelves": {
+      "frontend": {
+        "spine": "FRONTEND",
+        "title": "الواجهات الأمامية",
+        "subtitle": "أنظمة المكونات، وإدارة الحالة، وتجربة مستخدم سلسة.",
+        "tools": {
+          "react": { "name": "React", "note": "Modaresy وMot7km وأداة التشفير الكلاسيكي وStudySync" },
+          "nextjs": { "name": "Next.js", "note": "imcomy.dev وStudySync وGymRat (App Router وRSC)" },
+          "typescript": { "name": "TypeScript", "note": "تطبيقات صارمة بالأنواع وإضافات WXT وربط الـ API" },
+          "tailwind": { "name": "Tailwind CSS", "note": "أنظمة تصميم متماسكة في Mot7km وimcomy.dev" }
+        }
+      },
+      "backend": {
+        "spine": "BACKEND & DATA",
+        "title": "الأنظمة الخلفية والبيانات",
+        "subtitle": "واجهات REST والمصادقة وتخزين البيانات.",
+        "tools": {
+          "node": { "name": "Node.js", "note": "خوادم Modaresy ولعبة Special Tic-Tac-Toe" },
+          "express": { "name": "Express", "note": "نقاط نهاية REST والمصادقة ومزامنة اللعب الجماعي" },
+          "mongodb": { "name": "MongoDB", "note": "تخزين الوثائق في StudySync وModaresy" },
+          "sql": { "name": "SQL Server", "note": "قواعد البيانات العلائقية في نظام إدارة التبرعات بـ .NET" }
+        }
+      },
+      "design": {
+        "spine": "DESIGN & UI",
+        "title": "التصميم وتجربة المستخدم",
+        "subtitle": "من نماذج Figma إلى الحركة التفاعلية.",
+        "tools": {
+          "figma": { "name": "Figma", "note": "أنظمة التصميم والنماذج الأولية المتجاوبة في Mot7km" },
+          "illustrator": { "name": "Illustrator", "note": "رسوم المتجهات والأيقونات والهوية البصرية" },
+          "motion": { "name": "Framer Motion", "note": "التفاعلات الدقيقة والانتقالات السلسة في الواجهات" }
+        }
+      },
+      "infra": {
+        "spine": "INFRA & TOOLS",
+        "title": "البنية والأدوات",
+        "subtitle": "إضافات المتصفح وتطبيقات PWA وسير العمل.",
+        "tools": {
+          "docker": { "name": "Docker", "note": "بيئات تشغيل معزولة وبناء قابل للتكرار" },
+          "git": { "name": "Git", "note": "إدارة الفروع ومراجعة الكود والعمل الجماعي" },
+          "linux": { "name": "Linux & Bash", "note": "بيئة التطوير اليومية والسكربتات وVIM" },
+          "cicd": { "name": "WXT & PWA", "note": "إضافة SubAny وتطبيق Classic Cipher دون إنترنت" }
+        }
+      },
+      "cs": {
+        "spine": "CS & ALGOS",
+        "title": "علوم الحاسب والخوارزميات",
+        "subtitle": "بكالوريوس علوم الحاسب — جامعة قناة السويس (2023–2027).",
+        "tools": {
+          "cpp": { "name": "C / C++", "note": "هياكل البيانات والخوارزميات ومقررات الأنظمة" },
+          "python": { "name": "Python", "note": "السكربتات وحل المشكلات والنماذج الأولية" },
+          "dsa": { "name": "Algorithms", "note": "تحليل التعقيد والرسوم البيانية والتشفير الكلاسيكي" },
+          "systems": { "name": "Architecture", "note": "التخزين المحلي بـ IndexedDB وهندسة الحالة" }
+        }
+      }
+    }
+  },
   "partnerships": {
     "backHome": "العودة للرئيسية",
     "eyebrow": "شراكة",

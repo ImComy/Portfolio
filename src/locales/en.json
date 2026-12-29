@@ -171,6 +171,68 @@
       }
     }
   },
+  "stackSection": {
+    "hint": "Hover to peek · Click a spine to open",
+    "closeSpread": "Close",
+    "defaultTitle": "Pick a spine off the shelf",
+    "defaultBody": "Five domains from interface craft to systems & CS fundamentals. Click any spine to pull it out and see where each tool was used.",
+    "shelves": {
+      "frontend": {
+        "spine": "FRONTEND",
+        "title": "Frontend Architecture",
+        "subtitle": "Component systems, type-safe state, and accessible UIs.",
+        "tools": {
+          "react": { "name": "React", "note": "Modaresy, Mot7km, Classic Cipher Tool & StudySync" },
+          "nextjs": { "name": "Next.js", "note": "imcomy.dev, StudySync & GymRat (App Router & RSC)" },
+          "typescript": { "name": "TypeScript", "note": "Strict-mode apps, WXT extensions & shared API types" },
+          "tailwind": { "name": "Tailwind CSS", "note": "Token-driven design systems across Mot7km & imcomy.dev" }
+        }
+      },
+      "backend": {
+        "spine": "BACKEND & DATA",
+        "title": "Backend & Data",
+        "subtitle": "REST services, auth flows, and persistent storage.",
+        "tools": {
+          "node": { "name": "Node.js", "note": "Modaresy API integrations & Special Tic-Tac-Toe server" },
+          "express": { "name": "Express", "note": "REST endpoints, auth middleware & multiplayer state" },
+          "mongodb": { "name": "MongoDB", "note": "MERN document schemas for StudySync & Modaresy" },
+          "sql": { "name": "SQL Server", "note": "Relational schemas & .NET Donation Management System" }
+        }
+      },
+      "design": {
+        "spine": "DESIGN & UI",
+        "title": "Design & UI",
+        "subtitle": "From Figma wireframes to tactile motion.",
+        "tools": {
+          "figma": { "name": "Figma", "note": "Responsive design systems & prototypes at Mot7km" },
+          "illustrator": { "name": "Illustrator", "note": "Custom vector assets, icons & editorial graphics" },
+          "motion": { "name": "Framer Motion", "note": "Micro-interactions & accessible UI transitions" }
+        }
+      },
+      "infra": {
+        "spine": "INFRA & TOOLS",
+        "title": "Infra & Tooling",
+        "subtitle": "Extensions, offline PWAs, and reproducible workflows.",
+        "tools": {
+          "docker": { "name": "Docker", "note": "Containerized local environments & reproducible builds" },
+          "git": { "name": "Git", "note": "Clean branching, PR reviews & team collaboration" },
+          "linux": { "name": "Linux & Bash", "note": "Daily dev environment, shell scripting & VIM" },
+          "cicd": { "name": "WXT & PWA", "note": "SubAny browser extension & Classic Cipher offline PWA" }
+        }
+      },
+      "cs": {
+        "spine": "CS & ALGOS",
+        "title": "CS & Algorithms",
+        "subtitle": "Suez Canal University B.Sc. Computer Science (2023–2027).",
+        "tools": {
+          "cpp": { "name": "C / C++", "note": "Data structures, algorithms & systems coursework" },
+          "python": { "name": "Python", "note": "Scripting, problem solving & AI-assisted prototypes" },
+          "dsa": { "name": "Algorithms", "note": "Complexity analysis, graphs & classical cryptography" },
+          "systems": { "name": "Architecture", "note": "Offline-first IndexedDB storage & state machines" }
+        }
+      }
+    }
+  },
   "partnerships": {
     "backHome": "Back home",
     "eyebrow": "Partnership",
