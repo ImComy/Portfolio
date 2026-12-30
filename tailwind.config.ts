@@ -33,7 +33,7 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       maxWidth: {
-        editorial: "72rem",
+        editorial: "clamp(72rem, 84vw, 84rem)",
         prose: "62ch",
       },
       borderRadius: {

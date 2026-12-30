@@ -448,7 +448,7 @@ export function FlowerOrbitStage(): React.ReactElement {
 
       const cx = width * 0.5;
       const cy = height * 0.44;
-      const zoom = Math.min(width / 440, height / 440, 1.02);
+      const zoom = Math.min(width / 430, height / 430, 1.12);
       const fov = 520;
 
       const camRx = -0.34 + Math.sin(simTime * 0.35) * 0.04 + cam.pitch;
@@ -911,7 +911,7 @@ export function FlowerOrbitStage(): React.ReactElement {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       className={cn(
-        "relative flex h-[430px] w-full select-none flex-col justify-between overflow-hidden rounded-xl border border-border bg-surface/75 sm:h-[470px]",
+        "relative flex h-[360px] w-full select-none flex-col justify-between overflow-hidden rounded-xl border border-border bg-surface/75 sm:h-[440px] lg:h-[470px] 2xl:h-[510px]",
         !prefersReducedMotion && (isDragging ? "cursor-grabbing" : "cursor-grab")
       )}
       style={{ touchAction: "none" }}

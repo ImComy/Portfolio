@@ -32,26 +32,33 @@ export function AboutSection(): React.ReactElement {
 
     const update = (): void => {
       const h = Math.round(el.getBoundingClientRect().height);
-      if (h > 0) setAvatarSize(h);
+      if (h > 0) {
+        const capped = window.innerWidth < 640 ? Math.min(h, 84) : h;
+        setAvatarSize(capped);
+      }
     };
 
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   return (
     <section
       id="about-heading"
       aria-labelledby="about-title"
-      className="grid grid-cols-1 items-center gap-12 md:grid-cols-12 md:gap-10 lg:gap-14"
+      className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-10 lg:gap-14 2xl:gap-16"
     >
-      {/* Left: Open, calm editorial copy + quick facts + actions + socials */}
-      <div className="order-2 space-y-6 md:order-1 md:col-span-6 lg:col-span-6">
-        <div className="flex items-center gap-5">
+      {/* Left / First: Open, calm editorial copy + quick facts + actions + socials */}
+      <div className="space-y-6 md:col-span-6">
+        <div className="flex items-center gap-3.5 sm:gap-5">
           <div
-            className="relative h-28 w-28 shrink-0 rounded-2xl p-1 ring-1 ring-border"
+            className="relative h-20 w-20 shrink-0 rounded-2xl p-1 ring-1 ring-border sm:h-28 sm:w-28"
             style={
               avatarSize
                 ? { width: `${avatarSize}px`, height: `${avatarSize}px` }
@@ -165,8 +172,8 @@ export function AboutSection(): React.ReactElement {
         </div>
       </div>
 
-      {/* Right: 3D Flower & Solar-System Orbit Stage */}
-      <div className="order-1 md:order-2 md:col-span-6 lg:col-span-6">
+      {/* Right / Second: 3D Flower & Solar-System Orbit Stage */}
+      <div className="md:col-span-6">
         <FlowerOrbitStage />
       </div>
     </section>

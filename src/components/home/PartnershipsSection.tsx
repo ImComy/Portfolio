@@ -53,7 +53,7 @@ export function PartnershipsSection({
             >
               <div>
                 {/* Real product mockup header */}
-                <div className="relative h-48 w-full overflow-hidden rounded-lg border border-border/70 bg-surface sm:h-52">
+                <div className="relative h-44 w-full overflow-hidden rounded-lg border border-border/70 bg-surface sm:h-52 2xl:h-60">
                   {/* Soft atmospheric spotlight behind the mockup */}
                   <div
                     aria-hidden="true"

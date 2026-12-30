@@ -85,11 +85,11 @@ export function Navbar(): React.ReactElement {
           {profile.domain}
         </Link>
 
-        <div className="flex items-center gap-2 md:gap-5">
+        <div className="flex items-center gap-2 lg:gap-5">
           <nav
             aria-label={t("nav.primaryLabel")}
             className={cn(
-              "hidden h-9 items-center gap-0.5 rounded-ui border p-1 transition-all duration-300 md:flex",
+              "hidden h-9 items-center gap-0.5 rounded-ui border p-1 transition-all duration-300 lg:flex",
               pillSurface
             )}
           >
@@ -161,16 +161,16 @@ export function Navbar(): React.ReactElement {
             </a>
 
             <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
-            className={cn(
-              "inline-flex h-9 w-9 items-center justify-center rounded-ui border transition-all duration-300 md:hidden",
-              pillSurface,
-              overPixel ? "hover:bg-nav-glass/40" : "hover:bg-foreground/5"
-            )}
-          >
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
+              className={cn(
+                "inline-flex h-9 w-9 items-center justify-center rounded-ui border transition-all duration-300 lg:hidden",
+                pillSurface,
+                overPixel ? "hover:bg-nav-glass/40" : "hover:bg-foreground/5"
+              )}
+            >
             {mobileOpen ? (
               <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             ) : (
@@ -185,7 +185,7 @@ export function Navbar(): React.ReactElement {
         <nav
           aria-label={t("nav.mobileLabel")}
           className={cn(
-            "mx-3.5 mt-2 rounded-ui border p-1.5 shadow-lg backdrop-blur-md sm:mx-5 md:hidden",
+            "mx-3.5 mt-2 rounded-ui border p-1.5 shadow-lg backdrop-blur-md sm:mx-5 lg:hidden",
             overPixel
               ? "border-nav-glass-border/20 bg-scrim/60 text-scrim-foreground"
               : "border-border bg-nav/95 text-foreground"

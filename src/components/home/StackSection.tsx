@@ -51,7 +51,7 @@ const SHELF_SPINES: ShelfSpine[] = [
     id: "frontend",
     tone: "accent",
     Icon: Layers,
-    heightClass: "h-[250px] sm:h-[280px]",
+    heightClass: "h-[210px] sm:h-[280px]",
     tools: [
       { key: "react", Icon: Atom },
       { key: "nextjs", Icon: Layers },
@@ -63,7 +63,7 @@ const SHELF_SPINES: ShelfSpine[] = [
     id: "backend",
     tone: "warm",
     Icon: Server,
-    heightClass: "h-[236px] sm:h-[264px]",
+    heightClass: "h-[198px] sm:h-[264px]",
     tools: [
       { key: "node", Icon: Server },
       { key: "express", Icon: Route },
@@ -75,7 +75,7 @@ const SHELF_SPINES: ShelfSpine[] = [
     id: "design",
     tone: "warm",
     Icon: Palette,
-    heightClass: "h-[244px] sm:h-[272px]",
+    heightClass: "h-[204px] sm:h-[272px]",
     tools: [
       { key: "figma", Icon: Figma },
       { key: "illustrator", Icon: PenTool },
@@ -86,7 +86,7 @@ const SHELF_SPINES: ShelfSpine[] = [
     id: "infra",
     tone: "accent",
     Icon: Terminal,
-    heightClass: "h-[230px] sm:h-[258px]",
+    heightClass: "h-[192px] sm:h-[258px]",
     tools: [
       { key: "docker", Icon: Box },
       { key: "git", Icon: GitBranch },
@@ -98,7 +98,7 @@ const SHELF_SPINES: ShelfSpine[] = [
     id: "cs",
     tone: "accent",
     Icon: Cpu,
-    heightClass: "h-[246px] sm:h-[276px]",
+    heightClass: "h-[206px] sm:h-[276px]",
     tools: [
       { key: "cpp", Icon: Braces },
       { key: "python", Icon: FileCode2 },
@@ -150,7 +150,7 @@ export function StackSection(): React.ReactElement {
           />
 
           {/* Standing vertical spines */}
-          <div className="relative z-10 flex items-end justify-center gap-2 sm:gap-2.5">
+          <div className="relative z-10 flex w-full items-end justify-center gap-1.5 sm:gap-2.5">
             {SHELF_SPINES.map((spine) => {
               const isSelected = selectedId === spine.id;
               const isWarm = spine.tone === "warm";
@@ -166,7 +166,7 @@ export function StackSection(): React.ReactElement {
                   aria-label={t(`stackSection.shelves.${spine.id}.title`)}
                   aria-pressed={isSelected}
                   className={cn(
-                    "group relative flex w-12 flex-col items-center justify-between rounded-t-lg rounded-b-sm border px-1.5 py-3.5 transition-all sm:w-14",
+                    "group relative flex max-w-[54px] flex-1 flex-col items-center justify-between rounded-t-lg rounded-b-sm border px-1 py-3 transition-all sm:w-14 sm:max-w-none sm:flex-none sm:px-1.5 sm:py-3.5",
                     prefersReducedMotion ? "duration-75" : "duration-200 ease-out",
                     spine.heightClass,
                     isSelected

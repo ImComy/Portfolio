@@ -156,7 +156,7 @@ export function HeroSky({
       aria-label="Hero"
       data-pixel-surface="true"
       className={cn(
-        "relative flex min-h-[82svh] w-full flex-col justify-start overflow-hidden sm:min-h-[76vh] md:min-h-[80vh] md:max-h-[820px]",
+        "relative flex min-h-[76svh] w-full flex-col justify-start overflow-hidden sm:min-h-[76vh] md:min-h-[80vh] md:max-h-[820px] 2xl:max-h-[880px]",
         className
       )}
       style={

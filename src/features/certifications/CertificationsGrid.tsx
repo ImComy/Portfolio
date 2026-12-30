@@ -101,7 +101,7 @@ export function CertificationsGrid({
             className="group flex flex-col justify-between gap-5 rounded-xl border border-border bg-surface/45 p-5 transition-all duration-200 hover:border-foreground/25 hover:bg-surface-elevated/85 hover:shadow-sm lg:col-span-7"
           >
             <div>
-              <div className="relative h-48 w-full overflow-hidden rounded-lg border border-border/70 bg-surface sm:h-56">
+              <div className="relative h-44 w-full overflow-hidden rounded-lg border border-border/70 bg-surface sm:h-56 2xl:h-60">
                 {flagship.previewImage ? (
                   <img
                     src={flagship.previewImage}

@@ -69,7 +69,7 @@ export function WorkShowcaseSection(): React.ReactElement {
   return (
     <section id="work-heading" aria-labelledby="work-section-title">
       {/* Section Header */}
-      <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             {t("home.workEyebrow")}
@@ -99,7 +99,7 @@ export function WorkShowcaseSection(): React.ReactElement {
       <div
         role="tablist"
         aria-label={t("home.workEyebrow")}
-        className="mb-6 grid grid-cols-1 gap-1.5 rounded-xl border border-border bg-surface/65 p-1.5 sm:grid-cols-3"
+        className="mb-6 grid grid-cols-1 gap-1.5 rounded-xl border border-border bg-surface/65 p-1.5 md:grid-cols-3"
       >
         {TRACKS.map((track) => {
           const isSelected = activeTab === track.id;
@@ -199,7 +199,7 @@ export function WorkShowcaseSection(): React.ReactElement {
                 className="group relative flex flex-col justify-between gap-5 rounded-xl border border-border bg-surface/45 p-5 transition-all duration-200 hover:border-foreground/25 hover:bg-surface-elevated/85 hover:shadow-sm lg:col-span-7"
               >
                 <div>
-                  <div className="relative h-48 w-full overflow-hidden rounded-lg border border-border/70 bg-surface sm:h-52">
+                  <div className="relative h-44 w-full overflow-hidden rounded-lg border border-border/70 bg-surface sm:h-52 2xl:h-60">
                     <img
                       src="/projects/studysync-preview.jpg"
                       alt={featuredProjects[0].title}
