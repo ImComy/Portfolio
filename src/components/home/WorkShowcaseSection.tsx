@@ -25,20 +25,20 @@ interface TrackSpec {
 
 const TRACKS: TrackSpec[] = [
   {
-    id: "projects",
-    tone: "accent",
-    href: "/projects",
-    allKey: "home.allProjects",
-    headingKey: "home.selectedProjectsHeading",
-    logos: ["/projects/logos/studysync.png", "/projects/logos/subany.png"],
-  },
-  {
     id: "partnerships",
     tone: "warm",
     href: "/partnerships",
     allKey: "home.allPartnerships",
     headingKey: "home.selectedPartnershipsHeading",
     logos: ["/partnerships/modaresy-logo.svg", "/partnerships/mot7km-logo.png"],
+  },
+  {
+    id: "projects",
+    tone: "accent",
+    href: "/projects",
+    allKey: "home.allProjects",
+    headingKey: "home.selectedProjectsHeading",
+    logos: ["/projects/logos/studysync.png", "/projects/logos/subany.png"],
   },
   {
     id: "certifications",
@@ -64,28 +64,42 @@ export function WorkShowcaseSection(): React.ReactElement {
 
   const featuredProjects = getFeaturedProjects();
   const featuredCertifications = getFeaturedCertifications();
-  const activeTrack = TRACKS.find((tr) => tr.id === activeTab) ?? TRACKS[0];
+  const activeTrack = TRACKS.find((tr) => tr.id === activeTab) ?? TRACKS[1];
 
   return (
     <section id="work-heading" aria-labelledby="work-section-title">
       {/* Section Header */}
-      <div className="mb-5 space-y-1">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-          {t("home.workEyebrow")}
-        </p>
-        <h2
-          id="work-section-title"
-          className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            {t("home.workEyebrow")}
+          </p>
+          <h2
+            id="work-section-title"
+            className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+          >
+            {t(activeTrack.headingKey)}
+          </h2>
+        </div>
+
+        <Link
+          href={activeTrack.href}
+          className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-surface-elevated/90 px-4 py-1.5 font-mono text-xs font-medium text-foreground shadow-sm transition-all duration-200 hover:border-accent/50 hover:text-accent"
         >
-          {t(activeTrack.headingKey)}
-        </h2>
+          <span>{t(activeTrack.allKey)}</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+            strokeWidth={1.85}
+            aria-hidden="true"
+          />
+        </Link>
       </div>
 
-      {/* Prominent 3-Column Logo-Backed Tab Bar */}
+      {/* Unified Segmented Logo-Backed Tab Bar */}
       <div
         role="tablist"
         aria-label={t("home.workEyebrow")}
-        className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3"
+        className="mb-6 grid grid-cols-1 gap-1.5 rounded-xl border border-border bg-surface/65 p-1.5 sm:grid-cols-3"
       >
         {TRACKS.map((track) => {
           const isSelected = activeTab === track.id;
@@ -99,53 +113,65 @@ export function WorkShowcaseSection(): React.ReactElement {
               aria-selected={isSelected}
               onClick={() => setActiveTab(track.id)}
               className={cn(
-                "group relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3.5 text-left transition-all duration-200 rtl:text-right",
+                "group relative flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-left transition-all duration-200 rtl:text-right",
                 isSelected
-                  ? isWarm
-                    ? "border-warm/65 bg-surface-elevated shadow-sm ring-1 ring-warm/25"
-                    : "border-accent/65 bg-surface-elevated shadow-sm ring-1 ring-accent/25"
-                  : "border-border bg-surface/50 hover:border-foreground/25 hover:bg-surface-elevated/85"
+                  ? "bg-surface-elevated shadow-sm ring-1 ring-border"
+                  : "hover:bg-surface-elevated/45"
               )}
             >
-              {/* Active top accent bar */}
+              {/* Active bottom indicator */}
               <div
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left transition-transform duration-300 rtl:origin-right",
-                  isWarm ? "bg-warm/85" : "bg-accent/85",
-                  isSelected
-                    ? "scale-x-100"
-                    : "scale-x-0 group-hover:scale-x-100"
+                  "pointer-events-none absolute inset-x-4 bottom-0 h-[2px] origin-center rounded-full transition-transform duration-200",
+                  isWarm ? "bg-warm" : "bg-accent",
+                  isSelected ? "scale-x-100" : "scale-x-0"
                 )}
               />
 
               <div className="min-w-0 space-y-0.5">
                 <p
                   className={cn(
-                    "font-mono text-[11px]",
-                    isWarm ? "text-warm" : "text-accent"
+                    "font-mono text-[10px] uppercase tracking-wider transition-colors",
+                    isSelected
+                      ? isWarm
+                        ? "text-warm"
+                        : "text-accent"
+                      : "text-muted-foreground"
                   )}
                 >
                   {t(`home.workDirectory.cards.${track.id}.meta`)}
                 </p>
-                <p className="truncate font-serif text-lg font-medium tracking-tight text-foreground">
+                <p
+                  className={cn(
+                    "truncate font-serif text-base font-medium tracking-tight transition-colors sm:text-lg",
+                    isSelected
+                      ? "text-foreground"
+                      : "text-muted-foreground group-hover:text-foreground"
+                  )}
+                >
                   {t(`home.tabs.${track.id}`)}
                 </p>
               </div>
 
               {/* Mini overlapping logos inside each tab */}
-              <div className="flex shrink-0 -space-x-2 rtl:space-x-reverse">
+              <div
+                className={cn(
+                  "flex shrink-0 -space-x-2 transition-opacity rtl:space-x-reverse",
+                  isSelected ? "opacity-100" : "opacity-70 group-hover:opacity-100"
+                )}
+              >
                 {track.logos.map((src) => (
                   <span
                     key={src}
-                    className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-elevated p-1 shadow-sm ring-1 ring-background/60"
+                    className="inline-flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-border bg-surface-elevated p-1 shadow-sm"
                   >
                     <img
                       src={src}
                       alt=""
                       aria-hidden="true"
-                      width={24}
-                      height={24}
+                      width={20}
+                      height={20}
                       className="h-full w-full object-contain"
                     />
                   </span>
@@ -310,29 +336,6 @@ export function WorkShowcaseSection(): React.ReactElement {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Bottom Full-Width Action Bar */}
-      <div className="mt-6">
-        <Link
-          href={activeTrack.href}
-          className="group flex items-center justify-between rounded-xl border border-border bg-surface/50 px-5 py-3.5 transition-all duration-200 hover:border-foreground/25 hover:bg-surface-elevated/85"
-        >
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <span className="text-sm font-medium text-foreground transition-colors group-hover:text-accent">
-              {t(activeTrack.allKey)}
-            </span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {t(`home.workDirectory.cards.${activeTrack.id}.summary`)}
-            </span>
-          </div>
-
-          <ArrowRight
-            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
     </section>
   );
 }
