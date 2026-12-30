@@ -4,6 +4,7 @@
     "experience": "Partnerships",
     "stack": "Stack",
     "projects": "Projects",
+    "certifications": "Certifications",
     "diary": "Diary",
     "resume": "Resume",
     "openMenu": "Open navigation menu",
@@ -30,11 +31,14 @@
     "workEyebrow": "Work",
     "selectedProjectsHeading": "Selected Projects",
     "selectedPartnershipsHeading": "Selected Partnerships",
+    "selectedCertificationsHeading": "Selected Certifications",
     "allProjects": "All projects",
     "allPartnerships": "All partnerships",
+    "allCertifications": "All certifications",
     "tabs": {
       "partnerships": "Partnerships",
-      "projects": "Personal Projects"
+      "projects": "Personal Projects",
+      "certifications": "Certifications"
     }
   },
   "about": {
@@ -239,6 +243,18 @@
         }
       }
     }
+  },
+  "certifications": {
+    "pageTitle": "Certifications & Courses",
+    "pageSubtitle": "Verified Mahara Tech (ITI) credentials and intensive 165-hour frontend and UI/UX engineering tracks.",
+    "allBack": "All certifications",
+    "viewPdf": "View certificate",
+    "openPdf": "Open PDF Certificate",
+    "viewDetails": "Details",
+    "credentialId": "ID",
+    "courseworkLabel": "Verified Track",
+    "storyHeading": "Story & Context",
+    "learnedHeading": "What I Learned"
   },
   "partnerships": {
     "pageTitle": "Partnerships & Experience",

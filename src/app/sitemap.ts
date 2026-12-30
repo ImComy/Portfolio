@@ -1,6 +1,7 @@
 import { type MetadataRoute } from "next";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { certifications } from "@/data/certifications";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
@@ -23,6 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
+    },
+    {
+      url: `${profile.siteUrl}/certifications`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
     },
     {
       url: `${profile.siteUrl}/diary`,
@@ -48,6 +55,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...projectRoutes, ...partnershipRoutes];
+  const certificationRoutes: MetadataRoute.Sitemap = certifications.map((c) => ({
+    url: `${profile.siteUrl}/certifications/${c.id}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [
+    ...staticRoutes,
+    ...projectRoutes,
+    ...partnershipRoutes,
+    ...certificationRoutes,
+  ];
 }
 

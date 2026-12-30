@@ -4,6 +4,7 @@
     "experience": "الشراكات",
     "stack": "الأدوات",
     "projects": "المشاريع",
+    "certifications": "الشهادات",
     "diary": "اليوميات",
     "resume": "السيرة",
     "openMenu": "فتح قائمة التنقل",
@@ -30,11 +31,14 @@
     "workEyebrow": "الأعمال",
     "selectedProjectsHeading": "مشاريع مختارة",
     "selectedPartnershipsHeading": "شراكات مختارة",
+    "selectedCertificationsHeading": "شهادات مختارة",
     "allProjects": "كل المشاريع",
     "allPartnerships": "كل الشراكات",
+    "allCertifications": "كل الشهادات",
     "tabs": {
       "partnerships": "الشراكات",
-      "projects": "المشاريع الشخصية"
+      "projects": "المشاريع الشخصية",
+      "certifications": "الشهادات"
     }
   },
   "about": {
@@ -239,6 +243,18 @@
         }
       }
     }
+  },
+  "certifications": {
+    "pageTitle": "الشهادات والدورات",
+    "pageSubtitle": "شهادات معتمدة من منصة مهارة تك (ITI) وبرامج تدريبية مكثفة في هندسة الواجهات وتصميم UI/UX.",
+    "allBack": "كل الشهادات",
+    "viewPdf": "عرض الشهادة",
+    "openPdf": "فتح الشهادة (PDF)",
+    "viewDetails": "التفاصيل",
+    "credentialId": "رقم الشهادة",
+    "courseworkLabel": "مسار تدريبي",
+    "storyHeading": "القصة والسياق",
+    "learnedHeading": "ماذا تعلمت"
   },
   "partnerships": {
     "pageTitle": "الشراكات والخبرات",

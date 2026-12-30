@@ -15,6 +15,7 @@ const NAV_LINKS: { href: string; labelKey: string; matchPrefix?: string }[] = [
   { href: "/#stack-heading", labelKey: "nav.stack" },
   { href: "/partnerships", labelKey: "nav.experience", matchPrefix: "/partnerships" },
   { href: "/projects", labelKey: "nav.projects", matchPrefix: "/projects" },
+  { href: "/certifications", labelKey: "nav.certifications", matchPrefix: "/certifications" },
   { href: "/diary", labelKey: "nav.diary", matchPrefix: "/diary" },
 ];
 

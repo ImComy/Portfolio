@@ -5,12 +5,14 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PartnershipsSection } from "@/components/home/PartnershipsSection";
+import { CertificationsGrid } from "@/features/certifications/CertificationsGrid";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { getFeaturedProjects } from "@/data/projects";
+import { getFeaturedCertifications } from "@/data/certifications";
 import { cn } from "@/lib/cn";
 
-type ShowcaseTab = "partnerships" | "projects";
+type ShowcaseTab = "partnerships" | "projects" | "certifications";
 
 /**
  * Unified Home Work Showcase:
@@ -22,8 +24,28 @@ export function WorkShowcaseSection(): React.ReactElement {
   const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<ShowcaseTab>("partnerships");
   const featuredProjects = getFeaturedProjects();
+  const featuredCertifications = getFeaturedCertifications();
 
   const isPartnerships = activeTab === "partnerships";
+  const isProjects = activeTab === "projects";
+
+  const headingKey = isPartnerships
+    ? "home.selectedPartnershipsHeading"
+    : isProjects
+      ? "home.selectedProjectsHeading"
+      : "home.selectedCertificationsHeading";
+
+  const viewAllHref = isPartnerships
+    ? "/partnerships"
+    : isProjects
+      ? "/projects"
+      : "/certifications";
+
+  const viewAllKey = isPartnerships
+    ? "home.allPartnerships"
+    : isProjects
+      ? "home.allProjects"
+      : "home.allCertifications";
 
   return (
     <section id="work-heading" aria-labelledby="work-section-title">
@@ -36,9 +58,7 @@ export function WorkShowcaseSection(): React.ReactElement {
             id="work-section-title"
             className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
           >
-            {isPartnerships
-              ? t("home.selectedPartnershipsHeading")
-              : t("home.selectedProjectsHeading")}
+            {t(headingKey)}
           </h2>
         </div>
 
@@ -49,7 +69,7 @@ export function WorkShowcaseSection(): React.ReactElement {
             aria-label={t("home.workEyebrow")}
             className="inline-flex items-center rounded-lg border border-border bg-surface/70 p-1"
           >
-            {(["partnerships", "projects"] as const).map((tab) => {
+            {(["partnerships", "projects", "certifications"] as const).map((tab) => {
               const selected = activeTab === tab;
               return (
                 <button
@@ -80,14 +100,10 @@ export function WorkShowcaseSection(): React.ReactElement {
           </div>
 
           <Link
-            href={isPartnerships ? "/partnerships" : "/projects"}
+            href={viewAllHref}
             className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
           >
-            <span>
-              {isPartnerships
-                ? t("home.allPartnerships")
-                : t("home.allProjects")}
-            </span>
+            <span>{t(viewAllKey)}</span>
             <ArrowRight
               className="h-3.5 w-3.5 rtl:-scale-x-100"
               strokeWidth={1.75}
@@ -108,7 +124,7 @@ export function WorkShowcaseSection(): React.ReactElement {
           >
             <PartnershipsSection showHeading={false} />
           </motion.div>
-        ) : (
+        ) : isProjects ? (
           <motion.div
             key="projects"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
@@ -237,6 +253,16 @@ export function WorkShowcaseSection(): React.ReactElement {
                 </Link>
               ))}
             </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="certifications"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+          >
+            <CertificationsGrid items={featuredCertifications} />
           </motion.div>
         )}
       </AnimatePresence>

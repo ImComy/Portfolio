@@ -60,7 +60,7 @@ export const projects: Project[] = [
     stack: ["WXT", "TypeScript", "Web Extensions API", "Subtitle Parsing"],
     status: "Open Source",
     links: {
-      github: "https://github.com/ImComy",
+      github: "https://github.com/ImComy/SubAny",
     },
     caseStudy: {
       context:
@@ -99,7 +99,8 @@ export const projects: Project[] = [
     stack: ["React", "TypeScript", "Vite", "vite-plugin-pwa", "IndexedDB", "Tailwind CSS"],
     status: "Shipped PWA",
     links: {
-      github: "https://github.com/ImComy",
+      github: "https://github.com/ImComy/Classic-Cipher-Tool",
+      live: "https://classic-cipher-tool.vercel.app",
     },
     caseStudy: {
       context:
@@ -138,7 +139,7 @@ export const projects: Project[] = [
     status: "3rd Place · Creativa Ismailia Hackathon",
     links: {
       github: "https://github.com/ImComy/Modaresy",
-      live: "https://modaresy.vercel.app",
+      live: "https://modaresy-demo.com",
     },
     caseStudy: {
       context:
@@ -178,7 +179,7 @@ export const projects: Project[] = [
     stack: [".NET", "C#", "SQL Server", "REST APIs"],
     status: "Completed",
     links: {
-      github: "https://github.com/ImComy",
+      github: "https://github.com/3AMI-Team/Donatation-Management-DotNet",
     },
   },
   {
@@ -195,7 +196,8 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS"],
     status: "Completed",
     links: {
-      github: "https://github.com/ImComy",
+      github: "https://github.com/ImComy/GymRat",
+      live: "https://gym-rat-nine.vercel.app/",
     },
   },
   {
