@@ -74,18 +74,18 @@ export function Navbar(): React.ReactElement {
             : "border-border bg-nav/95 py-2.5 text-foreground backdrop-blur-md"
       )}
     >
-      <div className="mx-auto flex max-w-editorial items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto flex max-w-editorial items-center justify-between gap-3 px-3.5 sm:px-5 lg:px-6">
         <Link
           href="/"
           className={cn(
-            "inline-flex h-9 shrink-0 items-center rounded-ui px-2.5 font-sans text-sm font-semibold tracking-tight transition-all duration-300 hover:opacity-80",
+            "inline-flex h-9 shrink-0 items-center rounded-ui px-2 font-sans text-sm font-semibold tracking-tight transition-all duration-300 hover:opacity-80",
             overPixel ? "text-scrim-foreground" : "text-foreground"
           )}
         >
           {profile.domain}
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 md:gap-5">
           <nav
             aria-label={t("nav.primaryLabel")}
             className={cn(
@@ -117,37 +117,50 @@ export function Navbar(): React.ReactElement {
             })}
           </nav>
 
-          <LanguageToggle
-            className={cn(
-              pillSurface,
-              overPixel ? "hover:bg-nav-glass/40" : "hover:bg-foreground/5"
-            )}
-          />
+          <div className="flex items-center gap-2">
+            <div
+              className={cn(
+                "inline-flex h-9 items-center gap-0.5 rounded-ui border p-1 transition-all duration-300",
+                pillSurface
+              )}
+            >
+              <LanguageToggle
+                className={cn(
+                  "h-7 rounded-[4px] border-transparent px-2",
+                  overPixel ? "hover:bg-scrim-foreground/20" : "hover:bg-foreground/5"
+                )}
+              />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-4 w-px",
+                  overPixel ? "bg-scrim-foreground/20" : "bg-border"
+                )}
+              />
+              <ThemeToggle
+                className={cn(
+                  "h-7 w-7 rounded-[4px] border-transparent",
+                  overPixel ? "hover:bg-scrim-foreground/20" : "hover:bg-foreground/5"
+                )}
+              />
+            </div>
 
-          <ThemeToggle
-            className={cn(
-              "h-9 w-9 rounded-ui border transition-all duration-300",
-              pillSurface,
-              overPixel ? "hover:bg-nav-glass/40" : "hover:bg-foreground/5"
-            )}
-          />
+            <a
+              href={profile.cvPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "inline-flex h-9 items-center gap-1 rounded-ui border px-3.5 text-[13px] font-medium transition-all duration-300",
+                overPixel
+                  ? "border-scrim-foreground bg-scrim-foreground text-scrim shadow-sm hover:opacity-90"
+                  : "border-foreground bg-foreground text-background shadow-sm hover:opacity-90"
+              )}
+            >
+              <span>{t("nav.resume")}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-75 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
+            </a>
 
-          <a
-            href={profile.cvPath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              "inline-flex h-9 items-center gap-1 rounded-ui border px-3.5 text-[13px] font-medium transition-all duration-300",
-              overPixel
-                ? "border-scrim-foreground bg-scrim-foreground text-scrim shadow-sm hover:opacity-90"
-                : "border-foreground bg-foreground text-background shadow-sm hover:opacity-90"
-            )}
-          >
-            <span>{t("nav.resume")}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-75 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
-          </a>
-
-          <button
+            <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
@@ -164,6 +177,7 @@ export function Navbar(): React.ReactElement {
               <Menu className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             )}
           </button>
+          </div>
         </div>
       </div>
 
@@ -171,7 +185,7 @@ export function Navbar(): React.ReactElement {
         <nav
           aria-label={t("nav.mobileLabel")}
           className={cn(
-            "mx-5 mt-2 rounded-ui border p-1.5 shadow-lg backdrop-blur-md md:hidden",
+            "mx-3.5 mt-2 rounded-ui border p-1.5 shadow-lg backdrop-blur-md sm:mx-5 md:hidden",
             overPixel
               ? "border-nav-glass-border/20 bg-scrim/60 text-scrim-foreground"
               : "border-border bg-nav/95 text-foreground"
