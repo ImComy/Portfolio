@@ -39,6 +39,26 @@
       "partnerships": "Partnerships",
       "projects": "Personal Projects",
       "certifications": "Certifications"
+    },
+    "workDirectory": {
+      "title": "Select a track to inspect",
+      "prompt": "Choose a category below to open featured case studies, production partnerships, or verified credentials.",
+      "collapse": "All tracks",
+      "inspect": "Inspect",
+      "cards": {
+        "partnerships": {
+          "meta": "2 Production Teams",
+          "summary": "Modaresy & Mot7km · Creativa 3rd Place"
+        },
+        "projects": {
+          "meta": "6 Shipped Builds",
+          "summary": "StudySync, SubAny & Classic Cipher Tool"
+        },
+        "certifications": {
+          "meta": "10 Credentials",
+          "summary": "ITI Mahara-Tech & 165h Intensive Tracks"
+        }
+      }
     }
   },
   "about": {

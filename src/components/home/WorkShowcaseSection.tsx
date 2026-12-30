@@ -12,119 +12,153 @@ import { getFeaturedProjects } from "@/data/projects";
 import { getFeaturedCertifications } from "@/data/certifications";
 import { cn } from "@/lib/cn";
 
-type ShowcaseTab = "partnerships" | "projects" | "certifications";
+type ShowcaseTab = "projects" | "partnerships" | "certifications";
+
+interface TrackSpec {
+  id: ShowcaseTab;
+  tone: "warm" | "accent";
+  href: string;
+  allKey: string;
+  headingKey: string;
+  logos: string[];
+}
+
+const TRACKS: TrackSpec[] = [
+  {
+    id: "projects",
+    tone: "accent",
+    href: "/projects",
+    allKey: "home.allProjects",
+    headingKey: "home.selectedProjectsHeading",
+    logos: ["/projects/logos/studysync.png", "/projects/logos/subany.png"],
+  },
+  {
+    id: "partnerships",
+    tone: "warm",
+    href: "/partnerships",
+    allKey: "home.allPartnerships",
+    headingKey: "home.selectedPartnershipsHeading",
+    logos: ["/partnerships/modaresy-logo.svg", "/partnerships/mot7km-logo.png"],
+  },
+  {
+    id: "certifications",
+    tone: "warm",
+    href: "/certifications",
+    allKey: "home.allCertifications",
+    headingKey: "home.selectedCertificationsHeading",
+    logos: ["/certificates/logos/mahara-tech.svg"],
+  },
+];
 
 /**
  * Unified Home Work Showcase:
- * Combines Selected Partnerships and Selected Personal Projects into one
- * section with a clean editorial tab switcher and direct links to each index page.
+ * - Defaults to Personal Projects open so real work is immediately visible.
+ * - Prominent 3-column logo-backed tab bar above the showcase so all 3 tracks
+ *   (Personal Projects, Partnerships, Certifications) are impossible to miss.
+ * - Clean full-width bottom action bar linking to the active track's full index page.
  */
 export function WorkShowcaseSection(): React.ReactElement {
   const { t } = useI18n();
   const prefersReducedMotion = useReducedMotion();
-  const [activeTab, setActiveTab] = useState<ShowcaseTab>("partnerships");
+  const [activeTab, setActiveTab] = useState<ShowcaseTab>("projects");
+
   const featuredProjects = getFeaturedProjects();
   const featuredCertifications = getFeaturedCertifications();
-
-  const isPartnerships = activeTab === "partnerships";
-  const isProjects = activeTab === "projects";
-
-  const headingKey = isPartnerships
-    ? "home.selectedPartnershipsHeading"
-    : isProjects
-      ? "home.selectedProjectsHeading"
-      : "home.selectedCertificationsHeading";
-
-  const viewAllHref = isPartnerships
-    ? "/partnerships"
-    : isProjects
-      ? "/projects"
-      : "/certifications";
-
-  const viewAllKey = isPartnerships
-    ? "home.allPartnerships"
-    : isProjects
-      ? "home.allProjects"
-      : "home.allCertifications";
+  const activeTrack = TRACKS.find((tr) => tr.id === activeTab) ?? TRACKS[0];
 
   return (
     <section id="work-heading" aria-labelledby="work-section-title">
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="space-y-1">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            {t("home.workEyebrow")}
-          </p>
-          <h2
-            id="work-section-title"
-            className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
-          >
-            {t(headingKey)}
-          </h2>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4">
-          {/* Editorial Tab Switcher */}
-          <div
-            role="tablist"
-            aria-label={t("home.workEyebrow")}
-            className="inline-flex items-center rounded-lg border border-border bg-surface/70 p-1"
-          >
-            {(["partnerships", "projects", "certifications"] as const).map((tab) => {
-              const selected = activeTab === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveTab(tab)}
-                  className={cn(
-                    "relative rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors",
-                    selected
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {selected && (
-                    <motion.span
-                      layoutId={prefersReducedMotion ? undefined : "work-tab-pill"}
-                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-md border border-border/80 bg-surface-elevated shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10">{t(`home.tabs.${tab}`)}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <Link
-            href={viewAllHref}
-            className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
-          >
-            <span>{t(viewAllKey)}</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 rtl:-scale-x-100"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
+      {/* Section Header */}
+      <div className="mb-5 space-y-1">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          {t("home.workEyebrow")}
+        </p>
+        <h2
+          id="work-section-title"
+          className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+        >
+          {t(activeTrack.headingKey)}
+        </h2>
       </div>
 
+      {/* Prominent 3-Column Logo-Backed Tab Bar */}
+      <div
+        role="tablist"
+        aria-label={t("home.workEyebrow")}
+        className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3"
+      >
+        {TRACKS.map((track) => {
+          const isSelected = activeTab === track.id;
+          const isWarm = track.tone === "warm";
+
+          return (
+            <button
+              key={track.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setActiveTab(track.id)}
+              className={cn(
+                "group relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3.5 text-left transition-all duration-200 rtl:text-right",
+                isSelected
+                  ? isWarm
+                    ? "border-warm/65 bg-surface-elevated shadow-sm ring-1 ring-warm/25"
+                    : "border-accent/65 bg-surface-elevated shadow-sm ring-1 ring-accent/25"
+                  : "border-border bg-surface/50 hover:border-foreground/25 hover:bg-surface-elevated/85"
+              )}
+            >
+              {/* Active top accent bar */}
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left transition-transform duration-300 rtl:origin-right",
+                  isWarm ? "bg-warm/85" : "bg-accent/85",
+                  isSelected
+                    ? "scale-x-100"
+                    : "scale-x-0 group-hover:scale-x-100"
+                )}
+              />
+
+              <div className="min-w-0 space-y-0.5">
+                <p
+                  className={cn(
+                    "font-mono text-[11px]",
+                    isWarm ? "text-warm" : "text-accent"
+                  )}
+                >
+                  {t(`home.workDirectory.cards.${track.id}.meta`)}
+                </p>
+                <p className="truncate font-serif text-lg font-medium tracking-tight text-foreground">
+                  {t(`home.tabs.${track.id}`)}
+                </p>
+              </div>
+
+              {/* Mini overlapping logos inside each tab */}
+              <div className="flex shrink-0 -space-x-2 rtl:space-x-reverse">
+                {track.logos.map((src) => (
+                  <span
+                    key={src}
+                    className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-elevated p-1 shadow-sm ring-1 ring-background/60"
+                  >
+                    <img
+                      src={src}
+                      alt=""
+                      aria-hidden="true"
+                      width={24}
+                      height={24}
+                      className="h-full w-full object-contain"
+                    />
+                  </span>
+                ))}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Tab Content */}
       <AnimatePresence mode="wait" initial={false}>
-        {isPartnerships ? (
-          <motion.div
-            key="partnerships"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-          >
-            <PartnershipsSection showHeading={false} />
-          </motion.div>
-        ) : isProjects ? (
+        {activeTab === "projects" && (
           <motion.div
             key="projects"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
@@ -133,14 +167,12 @@ export function WorkShowcaseSection(): React.ReactElement {
             transition={{ duration: 0.16, ease: "easeOut" }}
             className="grid grid-cols-1 gap-5 lg:grid-cols-12"
           >
-            {/* Flagship project (StudySync) */}
             {featuredProjects[0] && (
               <Link
                 href={`/projects/${featuredProjects[0].slug}`}
                 className="group relative flex flex-col justify-between gap-5 rounded-xl border border-border bg-surface/45 p-5 transition-all duration-200 hover:border-foreground/25 hover:bg-surface-elevated/85 hover:shadow-sm lg:col-span-7"
               >
                 <div>
-                  {/* StudySync preview banner */}
                   <div className="relative h-48 w-full overflow-hidden rounded-lg border border-border/70 bg-surface sm:h-52">
                     <img
                       src="/projects/studysync-preview.jpg"
@@ -152,7 +184,6 @@ export function WorkShowcaseSection(): React.ReactElement {
                     />
                   </div>
 
-                  {/* Overlapping StudySync logo badge */}
                   <div className="relative z-10 -mt-7 mb-2.5 ms-3 inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface-elevated p-1.5 shadow-md ring-2 ring-background/70">
                     {featuredProjects[0].logo && (
                       <img
@@ -199,7 +230,6 @@ export function WorkShowcaseSection(): React.ReactElement {
               </Link>
             )}
 
-            {/* Secondary featured projects stacked on the right */}
             <div className="flex flex-col justify-between gap-5 lg:col-span-5">
               {featuredProjects.slice(1).map((project) => (
                 <Link
@@ -254,7 +284,21 @@ export function WorkShowcaseSection(): React.ReactElement {
               ))}
             </div>
           </motion.div>
-        ) : (
+        )}
+
+        {activeTab === "partnerships" && (
+          <motion.div
+            key="partnerships"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+          >
+            <PartnershipsSection showHeading={false} />
+          </motion.div>
+        )}
+
+        {activeTab === "certifications" && (
           <motion.div
             key="certifications"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
@@ -266,6 +310,29 @@ export function WorkShowcaseSection(): React.ReactElement {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Bottom Full-Width Action Bar */}
+      <div className="mt-6">
+        <Link
+          href={activeTrack.href}
+          className="group flex items-center justify-between rounded-xl border border-border bg-surface/50 px-5 py-3.5 transition-all duration-200 hover:border-foreground/25 hover:bg-surface-elevated/85"
+        >
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span className="text-sm font-medium text-foreground transition-colors group-hover:text-accent">
+              {t(activeTrack.allKey)}
+            </span>
+            <span className="font-mono text-xs text-muted-foreground">
+              {t(`home.workDirectory.cards.${activeTrack.id}.summary`)}
+            </span>
+          </div>
+
+          <ArrowRight
+            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </Link>
+      </div>
     </section>
   );
 }

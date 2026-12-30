@@ -39,6 +39,26 @@
       "partnerships": "الشراكات",
       "projects": "المشاريع الشخصية",
       "certifications": "الشهادات"
+    },
+    "workDirectory": {
+      "title": "اختر مسارًا للاستعراض",
+      "prompt": "اختر أحد المسارات أدناه لاستعراض الشراكات الإنتاجية، أو المشاريع الشخصية، أو الشهادات المعتمدة.",
+      "collapse": "كل المسارات",
+      "inspect": "استعراض",
+      "cards": {
+        "partnerships": {
+          "meta": "شراكتان إنتاجيتان",
+          "summary": "Modaresy وMot7km · المركز الثالث كريتيفا"
+        },
+        "projects": {
+          "meta": "6 مشاريع مكتملة",
+          "summary": "StudySync وSubAny وClassic Cipher Tool"
+        },
+        "certifications": {
+          "meta": "10 شهادات ودورات",
+          "summary": "مهارة تك (ITI) ومسارات 165 ساعة"
+        }
+      }
     }
   },
   "about": {
