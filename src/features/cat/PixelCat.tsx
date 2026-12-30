@@ -515,6 +515,7 @@ export function PixelCat(): React.ReactElement {
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     window.addEventListener("dblclick", onDoubleClick);
     return () => {
       if (holdTimerRef.current !== null) {
@@ -523,6 +524,7 @@ export function PixelCat(): React.ReactElement {
       }
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       window.removeEventListener("dblclick", onDoubleClick);
     };
   }, [settings.mode, prefersReducedMotion, chatOpen, isParked, setCompanionState, setAnimSafe, showBubble, spawnBall, triggerPet, triggerBelly]);
@@ -1068,7 +1070,7 @@ export function PixelCat(): React.ReactElement {
                 onClick={(e) => handleStationClick(stationId, e)}
                 aria-label={t(`cat.stations.${stationId}`)}
                 title={t(`cat.stations.${stationId}`)}
-                className="pixel-art pointer-events-auto absolute hidden cursor-pointer border-0 bg-transparent p-0 transition-transform hover:scale-105 focus-visible:outline-accent sm:block"
+                className="pixel-art pointer-events-auto absolute cursor-pointer border-0 bg-transparent p-0 transition-transform hover:scale-105 focus-visible:outline-accent"
                 style={{
                   left: `${left}px`,
                   bottom: `${st.bottom}px`,
@@ -1090,7 +1092,7 @@ export function PixelCat(): React.ReactElement {
 
           {/* Dynamic ground shadow beneath the cat (shrinks as you lift her higher!) */}
           <div
-            className="absolute hidden rounded-full bg-scrim sm:block"
+            className="absolute rounded-full bg-scrim"
             style={{
               left: `${Math.round(catX - 20)}px`,
               bottom: "10px",
@@ -1125,7 +1127,7 @@ export function PixelCat(): React.ReactElement {
           {bubble && (
             <div
               className={cn(
-                "absolute hidden -translate-x-1/2 rounded-full border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] font-medium shadow-sm sm:block",
+                "absolute -translate-x-1/2 rounded-full border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] font-medium shadow-sm",
                 bubble.tone === "accent"
                   ? "text-accent"
                   : bubble.tone === "warm"
@@ -1146,6 +1148,7 @@ export function PixelCat(): React.ReactElement {
             type="button"
             onClick={handleCatClick}
             onPointerDown={handleCatPointerDown}
+            onContextMenu={(e) => e.preventDefault()}
             onPointerMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               setCatHoverZone(
@@ -1156,7 +1159,7 @@ export function PixelCat(): React.ReactElement {
             aria-label={t("cat.spriteLabel")}
             title={t("cat.liftHint")}
             className={cn(
-              "pixel-art pointer-events-auto absolute hidden border-0 bg-transparent p-0 focus-visible:outline-accent sm:block",
+              "pixel-art pointer-events-auto absolute select-none border-0 bg-transparent p-0 focus-visible:outline-accent",
               stateRef.current === "LIFTED"
                 ? "cursor-cat-lift"
                 : catHoverZone === "belly"
@@ -1168,6 +1171,8 @@ export function PixelCat(): React.ReactElement {
               bottom: `${Math.round(catY)}px`,
               width: `${CAT_CELL_DRAW}px`,
               height: `${CAT_CELL_DRAW}px`,
+              touchAction: "none",
+              WebkitTouchCallout: "none",
               backgroundImage: "url(/cat/sprite.png)",
               backgroundSize: `${CAT_SHEET_DRAW_W}px ${CAT_SHEET_DRAW_H}px`,
               backgroundPosition: `${bgPosX}px ${bgPosY}px`,
