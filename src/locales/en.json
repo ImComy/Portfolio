@@ -203,7 +203,11 @@
     }
   },
   "stackSection": {
-    "hint": "Hover to peek · Click a spine to open",
+    "hint": "Select a folio · Drag 3D stage & zoom to inspect",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetView": "Reset view",
+    "nodeHint": "Hover or tap a node to see where it was used",
     "closeSpread": "Close",
     "defaultTitle": "Pick a spine off the shelf",
     "defaultBody": "Five domains from interface craft to systems & CS fundamentals. Click any spine to pull it out and see where each tool was used.",
