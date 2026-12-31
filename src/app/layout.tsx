@@ -10,6 +10,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { LocaleProvider } from "@/components/layout/LocaleProvider";
 import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
+import { PixelCatFavicon } from "@/components/layout/PixelCatFavicon";
 import { SiteLoader } from "@/components/layout/SiteLoader";
 import { AutoScroll } from "@/components/layout/AutoScroll";
 import { ReduxProvider } from "@/store/ReduxProvider";
@@ -130,6 +131,7 @@ export default function RootLayout({
           </a>
 
           <PageAtmosphere />
+          <PixelCatFavicon />
 
           <Navbar />
 
