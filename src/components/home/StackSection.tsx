@@ -75,7 +75,7 @@ interface ProjectNode {
 const STACK_DOMAINS: DomainSpec[] = [
   {
     id: "frontend",
-    accentLight: [211, 68, 44],
+    accentLight: [211, 72, 42],
     accentDark: [214, 82, 68],
     Icon: Layers,
     tools: [
@@ -94,7 +94,7 @@ const STACK_DOMAINS: DomainSpec[] = [
   },
   {
     id: "backend",
-    accentLight: [176, 48, 38],
+    accentLight: [176, 56, 34],
     accentDark: [176, 56, 56],
     Icon: Server,
     tools: [
@@ -109,7 +109,7 @@ const STACK_DOMAINS: DomainSpec[] = [
   },
   {
     id: "design",
-    accentLight: [30, 68, 48],
+    accentLight: [28, 72, 44],
     accentDark: [36, 78, 66],
     Icon: Palette,
     tools: [
@@ -121,7 +121,7 @@ const STACK_DOMAINS: DomainSpec[] = [
   },
   {
     id: "infra",
-    accentLight: [224, 52, 48],
+    accentLight: [224, 58, 46],
     accentDark: [224, 72, 70],
     Icon: Terminal,
     tools: [
@@ -136,7 +136,7 @@ const STACK_DOMAINS: DomainSpec[] = [
   },
   {
     id: "cs",
-    accentLight: [28, 74, 48],
+    accentLight: [28, 76, 44],
     accentDark: [38, 82, 64],
     Icon: Cpu,
     tools: [
@@ -165,18 +165,17 @@ const PROJECTS: ProjectNode[] = [
 interface EdgeCoord {
   key: string;
   kind: "domain-tool" | "tool-project";
-  domainId?: ShelfId;
   toolId: string;
   projectId?: ProjectKey;
   d: string;
 }
 
 /**
- * 3-Column Connected Dependency Graph:
- * Column 1: Stack Categories (Frontend, Backend & Data, Design & UI, Infra & Tools, Languages & CS)
- * Column 2: Technologies inside the active Stack Category
- * Column 3: Shipped Projects from the CV
- * Live SVG cubic Bezier traces flow from Column 1 -> Column 2 -> Column 3.
+ * Adaptive 3-Column Connected Dependency Graph:
+ * - Desktop (`md+`): 3-column SVG Bezier graph (Stack Categories -> Technologies -> Shipped Proof)
+ *   with crisp Light & Dark mode contrast.
+ * - Mobile (`< md`): Compact scrollable category pills + 2-col tool chips + immediate
+ *   filtered/connected project chips right below so there is zero long vertical scroll wall.
  */
 export function StackSection(): React.ReactElement {
   const { t, locale } = useI18n();
@@ -200,6 +199,7 @@ export function StackSection(): React.ReactElement {
     ? activeDomain.accentLight
     : activeDomain.accentDark;
   const accentCss = `hsl(${activeAccent[0]}, ${activeAccent[1]}%, ${activeAccent[2]}%)`;
+  const accentTintCss = `hsla(${activeAccent[0]}, ${activeAccent[1]}%, ${activeAccent[2]}%, ${isDay ? 0.1 : 0.14})`;
 
   const activeToolId = hoveredTool ?? (hoveredProject ? null : selectedTool);
   const activeProjectId = hoveredProject;
@@ -226,7 +226,6 @@ export function StackSection(): React.ReactElement {
       if (!tEl) continue;
       const tRect = tEl.getBoundingClientRect();
 
-      // Column 1 (Active Stack Category) -> Column 2 (Technology)
       if (dRect) {
         const dx1 = isRtl
           ? dRect.left - frameRect.left
@@ -241,13 +240,11 @@ export function StackSection(): React.ReactElement {
         nextEdges.push({
           key: `dom-${activeDomain.id}-${tool.id}`,
           kind: "domain-tool",
-          domainId: activeDomain.id,
           toolId: tool.id,
           d: `M ${dx1.toFixed(1)} ${dy1.toFixed(1)} C ${dmx.toFixed(1)} ${dy1.toFixed(1)}, ${dmx.toFixed(1)} ${ty2.toFixed(1)}, ${tx2.toFixed(1)} ${ty2.toFixed(1)}`,
         });
       }
 
-      // Column 2 (Technology) -> Column 3 (Shipped Project)
       const tx1 = isRtl
         ? tRect.left - frameRect.left
         : tRect.right - frameRect.left;
@@ -310,6 +307,14 @@ export function StackSection(): React.ReactElement {
     return false;
   };
 
+  // On mobile (< md), filter projects to the tapped tool (or show domain's connected projects)
+  const mobileActiveTool =
+    activeDomain.tools.find((item) => item.id === selectedTool) ??
+    activeDomain.tools[0];
+  const mobileProjects = PROJECTS.filter((p) =>
+    mobileActiveTool ? mobileActiveTool.projects.includes(p.id) : true
+  );
+
   return (
     <section aria-labelledby="stack-heading">
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
@@ -324,14 +329,134 @@ export function StackSection(): React.ReactElement {
         </p>
       </div>
 
-      {/* Wide 3-Column Connected Graph on Dot-Grid Canvas */}
+      {/* MOBILE (< md): Compact Category Strip + 2-Col Tools + Connected Proof Chips */}
+      <div className="space-y-4 rounded-xl border border-border bg-surface-elevated/60 p-4 shadow-sm dark:bg-surface/50 md:hidden">
+        <div
+          role="tablist"
+          aria-label={t("home.stackHeading")}
+          className="flex gap-1.5 overflow-x-auto pb-1"
+        >
+          {STACK_DOMAINS.map((domain, idx) => {
+            const isSelected = idx === selectedIdx;
+            const DomainIcon = domain.Icon;
+            const hsl = isDay ? domain.accentLight : domain.accentDark;
+            const colorCss = `hsl(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%)`;
+            const tintCss = `hsla(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%, ${isDay ? 0.12 : 0.16})`;
+
+            return (
+              <button
+                key={domain.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => selectDomain(idx)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition-colors",
+                  isSelected
+                    ? "font-semibold text-foreground shadow-sm"
+                    : "border-border bg-surface/70 text-muted-foreground"
+                )}
+                style={
+                  isSelected
+                    ? { borderColor: colorCss, backgroundColor: tintCss }
+                    : undefined
+                }
+              >
+                <DomainIcon
+                  className="h-3 w-3 shrink-0"
+                  style={isSelected ? { color: colorCss } : undefined}
+                  strokeWidth={1.85}
+                  aria-hidden="true"
+                />
+                <span>{t(`stackSection.shelves.${domain.id}.title`)}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 2-col Tools */}
+        <div className="grid grid-cols-2 gap-1.5">
+          {activeDomain.tools.map((tool) => {
+            const Icon = tool.Icon;
+            const active = mobileActiveTool?.id === tool.id;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => setSelectedTool(tool.id)}
+                aria-pressed={active}
+                className={cn(
+                  "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors rtl:text-right",
+                  active
+                    ? "bg-surface-elevated font-semibold shadow-sm"
+                    : "border-border/80 bg-surface-elevated/70 text-foreground/85"
+                )}
+                style={
+                  active
+                    ? { borderColor: accentCss, backgroundColor: accentTintCss }
+                    : undefined
+                }
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Icon
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={active ? { color: accentCss } : undefined}
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate font-mono text-[11px]">
+                    {tool.label}
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  {tool.projects.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Connected Shipped Proof for the active tool */}
+        <div className="space-y-2 border-t border-border/70 pt-3">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            {mobileActiveTool?.label} ·{" "}
+            {t("stackSection.connectedCount", { count: mobileProjects.length })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {mobileProjects.map((project) => (
+              <Link
+                key={project.id}
+                href={project.href}
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface-elevated px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm"
+              >
+                <img
+                  src={project.logo}
+                  alt=""
+                  aria-hidden="true"
+                  width={16}
+                  height={16}
+                  className="h-4 w-4 rounded-sm object-contain"
+                />
+                <span>{project.title}</span>
+                <ArrowUpRight
+                  className="h-3 w-3 text-muted-foreground rtl:-scale-x-100"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* DESKTOP (md+): Wide 3-Column Connected Graph on Dot-Grid Canvas */}
       <div
         ref={frameRef}
-        className="relative overflow-hidden rounded-xl border border-border bg-surface/50 p-4 sm:p-6 lg:p-7"
+        className="relative hidden overflow-hidden rounded-xl border border-border bg-surface-elevated/65 p-6 shadow-sm dark:bg-surface/50 md:block lg:p-7"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-45"
+          className="pointer-events-none absolute inset-0 opacity-60 dark:opacity-45"
           style={{
             backgroundImage:
               "radial-gradient(hsl(var(--border)) 1px, transparent 1px)",
@@ -339,13 +464,15 @@ export function StackSection(): React.ReactElement {
           }}
         />
 
-        {/* Live SVG Cubic Bezier Trace Overlay (Stack -> Technologies -> Projects) */}
+        {/* Live SVG Cubic Bezier Trace Overlay */}
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full md:block"
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
         >
           {edges.map((edge) => {
-            const toolMatch = activeDomain.tools.find((item) => item.id === edge.toolId);
+            const toolMatch = activeDomain.tools.find(
+              (item) => item.id === edge.toolId
+            );
             const active =
               edge.kind === "domain-tool"
                 ? activeToolId !== null
@@ -363,9 +490,17 @@ export function StackSection(): React.ReactElement {
                 key={edge.key}
                 d={edge.d}
                 fill="none"
-                stroke={active ? accentCss : "hsl(var(--border))"}
-                strokeWidth={active ? 1.65 : 1}
-                strokeOpacity={active ? 0.88 : dimmed ? 0.12 : 0.55}
+                stroke={
+                  active
+                    ? accentCss
+                    : isDay
+                      ? "hsl(var(--muted-foreground))"
+                      : "hsl(var(--border))"
+                }
+                strokeWidth={active ? 1.85 : 1.05}
+                strokeOpacity={
+                  active ? 0.92 : dimmed ? (isDay ? 0.12 : 0.14) : isDay ? 0.32 : 0.65
+                }
                 className={
                   prefersReducedMotion
                     ? undefined
@@ -376,20 +511,20 @@ export function StackSection(): React.ReactElement {
           })}
         </svg>
 
-        {/* 3 Columns inside the Graph: Stack Categories -> Technologies -> Shipped Proof */}
-        <div className="relative z-20 grid grid-cols-1 gap-7 md:grid-cols-12 md:items-center md:gap-4">
+        {/* 3 Columns: Stack Categories -> Technologies -> Shipped Proof */}
+        <div className="relative z-20 grid grid-cols-12 items-center gap-4">
           {/* Column 1: Stack Categories */}
-          <div className="space-y-2.5 md:col-span-3">
+          <div className="col-span-3 space-y-2.5">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {t("home.stackHeading")}
             </p>
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-1">
+            <div className="space-y-1.5">
               {STACK_DOMAINS.map((domain, idx) => {
                 const isSelected = idx === selectedIdx;
                 const DomainIcon = domain.Icon;
                 const hsl = isDay ? domain.accentLight : domain.accentDark;
                 const colorCss = `hsl(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%)`;
-                const tintCss = `hsla(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%, ${isDay ? 0.1 : 0.14})`;
+                const tintCss = `hsla(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%, ${isDay ? 0.11 : 0.15})`;
                 const stamp = String(idx + 1).padStart(2, "0");
 
                 return (
@@ -402,10 +537,10 @@ export function StackSection(): React.ReactElement {
                     onClick={() => selectDomain(idx)}
                     aria-pressed={isSelected}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition-all duration-150 rtl:text-right",
+                      "flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left shadow-sm transition-all duration-150 rtl:text-right",
                       isSelected
-                        ? "bg-surface-elevated font-semibold text-foreground shadow-sm"
-                        : "border-border/80 bg-surface-elevated/60 text-muted-foreground hover:border-foreground/25 hover:text-foreground"
+                        ? "bg-surface-elevated font-semibold text-foreground"
+                        : "border-border bg-surface-elevated/90 text-muted-foreground hover:border-foreground/25 hover:text-foreground dark:bg-surface-elevated/60"
                     )}
                     style={
                       isSelected
@@ -425,7 +560,7 @@ export function StackSection(): React.ReactElement {
                       </span>
                     </span>
                     <span
-                      className="font-mono text-[10px] tabular-nums opacity-70"
+                      className="font-mono text-[10px] tabular-nums opacity-75"
                       style={isSelected ? { color: colorCss } : undefined}
                     >
                       {stamp}
@@ -436,15 +571,15 @@ export function StackSection(): React.ReactElement {
             </div>
           </div>
 
-          <div className="hidden md:col-span-1 md:block" />
+          <div className="col-span-1" />
 
           {/* Column 2: Technologies in Selected Stack */}
-          <div className="space-y-2.5 md:col-span-3">
+          <div className="col-span-3 space-y-2.5">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {t(`stackSection.shelves.${activeDomain.id}.title`)} ·{" "}
               {activeDomain.tools.length}
             </p>
-            <div className="grid grid-cols-2 gap-1.5 md:grid-cols-1">
+            <div className="space-y-1.5">
               {activeDomain.tools.map((tool) => {
                 const Icon = tool.Icon;
                 const active = isToolActive(tool);
@@ -468,13 +603,17 @@ export function StackSection(): React.ReactElement {
                     }
                     aria-pressed={selectedTool === tool.id}
                     className={cn(
-                      "group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-all duration-150 rtl:text-right",
+                      "group flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left shadow-sm transition-all duration-150 rtl:text-right",
                       active
-                        ? "bg-surface-elevated shadow-sm"
-                        : "border-border/80 bg-surface-elevated/75 hover:border-foreground/25 hover:bg-surface-elevated",
+                        ? "bg-surface-elevated"
+                        : "border-border bg-surface-elevated/95 hover:border-foreground/25 dark:bg-surface-elevated/75",
                       dimmed && "opacity-40"
                     )}
-                    style={active ? { borderColor: accentCss } : undefined}
+                    style={
+                      active
+                        ? { borderColor: accentCss, backgroundColor: accentTintCss }
+                        : undefined
+                    }
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <Icon
@@ -490,7 +629,7 @@ export function StackSection(): React.ReactElement {
 
                     <span
                       className={cn(
-                        "hidden font-mono text-[10px] tabular-nums sm:inline",
+                        "font-mono text-[10px] tabular-nums",
                         active ? "text-foreground/85" : "text-muted-foreground"
                       )}
                     >
@@ -502,10 +641,10 @@ export function StackSection(): React.ReactElement {
             </div>
           </div>
 
-          <div className="hidden md:col-span-2 md:block" />
+          <div className="col-span-2" />
 
           {/* Column 3: Shipped Projects */}
-          <div className="space-y-2.5 md:col-span-3">
+          <div className="col-span-3 space-y-2.5">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {t("stackSection.projectsHeading")} · {PROJECTS.length}
             </p>
@@ -526,13 +665,17 @@ export function StackSection(): React.ReactElement {
                     onFocus={() => setHoveredProject(project.id)}
                     onBlur={() => setHoveredProject(null)}
                     className={cn(
-                      "group flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition-all duration-150",
+                      "group flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 shadow-sm transition-all duration-150",
                       active
-                        ? "bg-surface-elevated shadow-sm"
-                        : "border-border/80 bg-surface-elevated/75 hover:border-foreground/25 hover:bg-surface-elevated",
+                        ? "bg-surface-elevated"
+                        : "border-border bg-surface-elevated/95 hover:border-foreground/25 dark:bg-surface-elevated/75",
                       dimmed && "opacity-40"
                     )}
-                    style={active ? { borderColor: accentCss } : undefined}
+                    style={
+                      active
+                        ? { borderColor: accentCss, backgroundColor: accentTintCss }
+                        : undefined
+                    }
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface p-1">
