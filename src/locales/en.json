@@ -207,6 +207,8 @@
     "toolsHeading": "Core Stack",
     "projectsHeading": "Shipped Proof",
     "connectedCount": "{count} connected",
+    "prevDomain": "Previous stack domain",
+    "nextDomain": "Next stack domain",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "resetView": "Reset view",

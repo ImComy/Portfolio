@@ -8,6 +8,8 @@ import {
   Binary,
   Box,
   Braces,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Cpu,
   Database,
@@ -184,15 +186,24 @@ export function StackSection(): React.ReactElement {
   const prefersReducedMotion = useReducedMotion();
 
   const frameRef = useRef<HTMLDivElement>(null);
+  const mobileFrameRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
   const domainRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const toolRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const projectRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  const mobileDomainRef = useRef<HTMLDivElement | null>(null);
+  const mobileToolRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const mobileProjectRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
   const [hoveredTool, setHoveredTool] = useState<string | null>(null);
   const [hoveredProject, setHoveredProject] = useState<ProjectKey | null>(null);
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
   const [edges, setEdges] = useState<EdgeCoord[]>([]);
+  const [mobileEdges, setMobileEdges] = useState<EdgeCoord[]>([]);
 
   const activeDomain = STACK_DOMAINS[selectedIdx] ?? STACK_DOMAINS[0];
   const activeAccent = isDay
@@ -205,73 +216,134 @@ export function StackSection(): React.ReactElement {
   const activeProjectId = hoveredProject;
 
   const selectDomain = useCallback((idx: number): void => {
-    setSelectedIdx(idx);
+    const normalized = (idx + STACK_DOMAINS.length) % STACK_DOMAINS.length;
+    setSelectedIdx(normalized);
     setHoveredTool(null);
     setSelectedTool(null);
   }, []);
 
+  const mobileActiveTool =
+    activeDomain.tools.find((item) => item.id === selectedTool) ??
+    activeDomain.tools[0];
+  const mobileProjects = PROJECTS.filter((p) =>
+    mobileActiveTool ? mobileActiveTool.projects.includes(p.id) : true
+  );
+
   const computeEdges = useCallback((): void => {
     const frame = frameRef.current;
-    if (!frame) return;
+    if (frame && frame.offsetWidth > 0) {
+      const frameRect = frame.getBoundingClientRect();
+      const isRtl = document.documentElement.dir === "rtl";
+      const nextEdges: EdgeCoord[] = [];
 
-    const frameRect = frame.getBoundingClientRect();
-    const isRtl = document.documentElement.dir === "rtl";
-    const nextEdges: EdgeCoord[] = [];
+      const dEl = domainRefs.current[activeDomain.id];
+      const dRect = dEl?.getBoundingClientRect();
 
-    const dEl = domainRefs.current[activeDomain.id];
-    const dRect = dEl?.getBoundingClientRect();
+      for (const tool of activeDomain.tools) {
+        const tEl = toolRefs.current[tool.id];
+        if (!tEl) continue;
+        const tRect = tEl.getBoundingClientRect();
 
-    for (const tool of activeDomain.tools) {
-      const tEl = toolRefs.current[tool.id];
-      if (!tEl) continue;
-      const tRect = tEl.getBoundingClientRect();
+        if (dRect) {
+          const dx1 = isRtl
+            ? dRect.left - frameRect.left
+            : dRect.right - frameRect.left;
+          const dy1 = dRect.top + dRect.height * 0.5 - frameRect.top;
+          const tx2 = isRtl
+            ? tRect.right - frameRect.left
+            : tRect.left - frameRect.left;
+          const ty2 = tRect.top + tRect.height * 0.5 - frameRect.top;
+          const dmx = (dx1 + tx2) * 0.5;
 
-      if (dRect) {
-        const dx1 = isRtl
-          ? dRect.left - frameRect.left
-          : dRect.right - frameRect.left;
-        const dy1 = dRect.top + dRect.height * 0.5 - frameRect.top;
-        const tx2 = isRtl
-          ? tRect.right - frameRect.left
-          : tRect.left - frameRect.left;
-        const ty2 = tRect.top + tRect.height * 0.5 - frameRect.top;
-        const dmx = (dx1 + tx2) * 0.5;
+          nextEdges.push({
+            key: `dom-${activeDomain.id}-${tool.id}`,
+            kind: "domain-tool",
+            toolId: tool.id,
+            d: `M ${dx1.toFixed(1)} ${dy1.toFixed(1)} C ${dmx.toFixed(1)} ${dy1.toFixed(1)}, ${dmx.toFixed(1)} ${ty2.toFixed(1)}, ${tx2.toFixed(1)} ${ty2.toFixed(1)}`,
+          });
+        }
 
-        nextEdges.push({
-          key: `dom-${activeDomain.id}-${tool.id}`,
-          kind: "domain-tool",
-          toolId: tool.id,
-          d: `M ${dx1.toFixed(1)} ${dy1.toFixed(1)} C ${dmx.toFixed(1)} ${dy1.toFixed(1)}, ${dmx.toFixed(1)} ${ty2.toFixed(1)}, ${tx2.toFixed(1)} ${ty2.toFixed(1)}`,
-        });
+        const tx1 = isRtl
+          ? tRect.left - frameRect.left
+          : tRect.right - frameRect.left;
+        const ty1 = tRect.top + tRect.height * 0.5 - frameRect.top;
+
+        for (const projId of tool.projects) {
+          const pEl = projectRefs.current[projId];
+          if (!pEl) continue;
+          const pRect = pEl.getBoundingClientRect();
+          const px2 = isRtl
+            ? pRect.right - frameRect.left
+            : pRect.left - frameRect.left;
+          const py2 = pRect.top + pRect.height * 0.5 - frameRect.top;
+          const pmx = (tx1 + px2) * 0.5;
+
+          nextEdges.push({
+            key: `tool-${tool.id}-${projId}`,
+            kind: "tool-project",
+            toolId: tool.id,
+            projectId: projId,
+            d: `M ${tx1.toFixed(1)} ${ty1.toFixed(1)} C ${pmx.toFixed(1)} ${ty1.toFixed(1)}, ${pmx.toFixed(1)} ${py2.toFixed(1)}, ${px2.toFixed(1)} ${py2.toFixed(1)}`,
+          });
+        }
       }
 
-      const tx1 = isRtl
-        ? tRect.left - frameRect.left
-        : tRect.right - frameRect.left;
-      const ty1 = tRect.top + tRect.height * 0.5 - frameRect.top;
-
-      for (const projId of tool.projects) {
-        const pEl = projectRefs.current[projId];
-        if (!pEl) continue;
-        const pRect = pEl.getBoundingClientRect();
-        const px2 = isRtl
-          ? pRect.right - frameRect.left
-          : pRect.left - frameRect.left;
-        const py2 = pRect.top + pRect.height * 0.5 - frameRect.top;
-        const pmx = (tx1 + px2) * 0.5;
-
-        nextEdges.push({
-          key: `tool-${tool.id}-${projId}`,
-          kind: "tool-project",
-          toolId: tool.id,
-          projectId: projId,
-          d: `M ${tx1.toFixed(1)} ${ty1.toFixed(1)} C ${pmx.toFixed(1)} ${ty1.toFixed(1)}, ${pmx.toFixed(1)} ${py2.toFixed(1)}, ${px2.toFixed(1)} ${py2.toFixed(1)}`,
-        });
-      }
+      setEdges(nextEdges);
     }
 
-    setEdges(nextEdges);
-  }, [activeDomain]);
+    const mFrame = mobileFrameRef.current;
+    if (mFrame && mFrame.offsetWidth > 0) {
+      const mRect = mFrame.getBoundingClientRect();
+      const nextMobileEdges: EdgeCoord[] = [];
+      const mdEl = mobileDomainRef.current;
+      const mdRect = mdEl?.getBoundingClientRect();
+
+      for (const tool of activeDomain.tools) {
+        const mtEl = mobileToolRefs.current[tool.id];
+        if (!mtEl) continue;
+        const mtRect = mtEl.getBoundingClientRect();
+
+        if (mdRect) {
+          const x1 = mdRect.left + mdRect.width * 0.5 - mRect.left;
+          const y1 = mdRect.bottom - mRect.top;
+          const x2 = mtRect.left + mtRect.width * 0.5 - mRect.left;
+          const y2 = mtRect.top - mRect.top;
+          const my = (y1 + y2) * 0.5;
+
+          nextMobileEdges.push({
+            key: `m-dom-${activeDomain.id}-${tool.id}`,
+            kind: "domain-tool",
+            toolId: tool.id,
+            d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${my.toFixed(1)}, ${x2.toFixed(1)} ${my.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+          });
+        }
+
+        if (mobileActiveTool && tool.id === mobileActiveTool.id) {
+          const tx1 = mtRect.left + mtRect.width * 0.5 - mRect.left;
+          const ty1 = mtRect.bottom - mRect.top;
+
+          for (const projId of tool.projects) {
+            const mpEl = mobileProjectRefs.current[projId];
+            if (!mpEl) continue;
+            const mpRect = mpEl.getBoundingClientRect();
+            const px2 = mpRect.left + mpRect.width * 0.5 - mRect.left;
+            const py2 = mpRect.top - mRect.top;
+            const pmy = (ty1 + py2) * 0.5;
+
+            nextMobileEdges.push({
+              key: `m-tool-${tool.id}-${projId}`,
+              kind: "tool-project",
+              toolId: tool.id,
+              projectId: projId,
+              d: `M ${tx1.toFixed(1)} ${ty1.toFixed(1)} C ${tx1.toFixed(1)} ${pmy.toFixed(1)}, ${px2.toFixed(1)} ${pmy.toFixed(1)}, ${px2.toFixed(1)} ${py2.toFixed(1)}`,
+            });
+          }
+        }
+      }
+
+      setMobileEdges(nextMobileEdges);
+    }
+  }, [activeDomain, mobileActiveTool]);
 
   useLayoutEffect(() => {
     computeEdges();
@@ -279,10 +351,12 @@ export function StackSection(): React.ReactElement {
 
   useEffect(() => {
     const frame = frameRef.current;
-    if (!frame) return;
+    const mFrame = mobileFrameRef.current;
+    if (!frame && !mFrame) return;
 
     const ro = new ResizeObserver(computeEdges);
-    ro.observe(frame);
+    if (frame) ro.observe(frame);
+    if (mFrame) ro.observe(mFrame);
     window.addEventListener("resize", computeEdges, { passive: true });
     return () => {
       ro.disconnect();
@@ -307,13 +381,28 @@ export function StackSection(): React.ReactElement {
     return false;
   };
 
-  // On mobile (< md), filter projects to the tapped tool (or show domain's connected projects)
-  const mobileActiveTool =
-    activeDomain.tools.find((item) => item.id === selectedTool) ??
-    activeDomain.tools[0];
-  const mobileProjects = PROJECTS.filter((p) =>
-    mobileActiveTool ? mobileActiveTool.projects.includes(p.id) : true
-  );
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>): void => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+    touchStartY.current = e.touches[0]?.clientY ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>): void => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const endY = e.changedTouches[0]?.clientY ?? touchStartY.current;
+    const dx = endX - touchStartX.current;
+    const dy = endY - touchStartY.current;
+    touchStartX.current = null;
+    touchStartY.current = null;
+
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const isRtl = document.documentElement.dir === "rtl";
+    const goNext = isRtl ? dx > 0 : dx < 0;
+    selectDomain(selectedIdx + (goNext ? 1 : -1));
+  };
+
+  const ActiveDomainIcon = activeDomain.Icon;
+  const activeStamp = `${String(selectedIdx + 1).padStart(2, "0")} / ${String(STACK_DOMAINS.length).padStart(2, "0")}`;
 
   return (
     <section aria-labelledby="stack-heading">
@@ -329,122 +418,228 @@ export function StackSection(): React.ReactElement {
         </p>
       </div>
 
-      {/* MOBILE (< md): Compact Category Strip + 2-Col Tools + Connected Proof Chips */}
-      <div className="space-y-4 rounded-xl border border-border bg-surface-elevated/60 p-4 shadow-sm dark:bg-surface/50 md:hidden">
+      {/* MOBILE (< md): 90-Degree Rotated Top-to-Bottom SVG Trace + Swipeable 01/05 Domain Deck */}
+      <div
+        ref={mobileFrameRef}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative overflow-hidden rounded-xl border border-border bg-surface-elevated/65 p-4 shadow-sm dark:bg-surface/50 md:hidden"
+      >
         <div
-          role="tablist"
-          aria-label={t("home.stackHeading")}
-          className="flex gap-1.5 overflow-x-auto pb-1"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-60 dark:opacity-45"
+          style={{
+            backgroundImage:
+              "radial-gradient(hsl(var(--border)) 1px, transparent 1px)",
+            backgroundSize: "16px 16px",
+          }}
+        />
+
+        {/* Vertical Cubic Bezier Trace Overlay */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
         >
-          {STACK_DOMAINS.map((domain, idx) => {
-            const isSelected = idx === selectedIdx;
-            const DomainIcon = domain.Icon;
-            const hsl = isDay ? domain.accentLight : domain.accentDark;
-            const colorCss = `hsl(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%)`;
-            const tintCss = `hsla(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%, ${isDay ? 0.12 : 0.16})`;
+          {mobileEdges.map((edge) => {
+            const active =
+              edge.kind === "tool-project" ||
+              edge.toolId === mobileActiveTool?.id;
 
             return (
-              <button
-                key={domain.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => selectDomain(idx)}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition-colors",
-                  isSelected
-                    ? "font-semibold text-foreground shadow-sm"
-                    : "border-border bg-surface/70 text-muted-foreground"
-                )}
-                style={
-                  isSelected
-                    ? { borderColor: colorCss, backgroundColor: tintCss }
-                    : undefined
+              <path
+                key={edge.key}
+                d={edge.d}
+                fill="none"
+                stroke={
+                  active
+                    ? accentCss
+                    : isDay
+                      ? "hsl(var(--muted-foreground))"
+                      : "hsl(var(--border))"
                 }
-              >
-                <DomainIcon
-                  className="h-3 w-3 shrink-0"
-                  style={isSelected ? { color: colorCss } : undefined}
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-                <span>{t(`stackSection.shelves.${domain.id}.title`)}</span>
-              </button>
+                strokeWidth={active ? 1.8 : 1}
+                strokeOpacity={active ? 0.9 : isDay ? 0.25 : 0.45}
+                className={
+                  prefersReducedMotion
+                    ? undefined
+                    : "transition-[stroke,stroke-opacity,stroke-width] duration-200"
+                }
+              />
             );
           })}
-        </div>
+        </svg>
 
-        {/* 2-col Tools */}
-        <div className="grid grid-cols-2 gap-1.5">
-          {activeDomain.tools.map((tool) => {
-            const Icon = tool.Icon;
-            const active = mobileActiveTool?.id === tool.id;
-            return (
-              <button
-                key={tool.id}
-                type="button"
-                onClick={() => setSelectedTool(tool.id)}
-                aria-pressed={active}
-                className={cn(
-                  "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors rtl:text-right",
-                  active
-                    ? "bg-surface-elevated font-semibold shadow-sm"
-                    : "border-border/80 bg-surface-elevated/70 text-foreground/85"
-                )}
-                style={
-                  active
-                    ? { borderColor: accentCss, backgroundColor: accentTintCss }
-                    : undefined
-                }
+        <div className="relative z-20 flex flex-col">
+          {/* Tier 1: Swipeable Domain Deck Header */}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => selectDomain(selectedIdx - 1)}
+              aria-label={t("stackSection.prevDomain")}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-muted-foreground shadow-sm transition-colors hover:text-foreground"
+            >
+              <ChevronLeft
+                className="h-4 w-4 rtl:-scale-x-100"
+                strokeWidth={1.85}
+                aria-hidden="true"
+              />
+            </button>
+
+            <div
+              ref={mobileDomainRef}
+              className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-1.5 shadow-sm"
+              style={{ borderColor: accentCss, backgroundColor: accentTintCss }}
+            >
+              <ActiveDomainIcon
+                className="h-3.5 w-3.5 shrink-0"
+                style={{ color: accentCss }}
+                strokeWidth={1.9}
+                aria-hidden="true"
+              />
+              <span className="truncate font-mono text-[11px] font-semibold text-foreground">
+                {t(`stackSection.shelves.${activeDomain.id}.title`)}
+              </span>
+              <span
+                className="shrink-0 font-mono text-[10px] tabular-nums opacity-85"
+                style={{ color: accentCss }}
               >
-                <span className="flex min-w-0 items-center gap-2">
+                {activeStamp}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => selectDomain(selectedIdx + 1)}
+              aria-label={t("stackSection.nextDomain")}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-muted-foreground shadow-sm transition-colors hover:text-foreground"
+            >
+              <ChevronRight
+                className="h-4 w-4 rtl:-scale-x-100"
+                strokeWidth={1.85}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          {/* 5-segment tappable deck indicator */}
+          <div
+            role="tablist"
+            aria-label={t("home.stackHeading")}
+            className="mx-auto mt-2.5 flex w-36 items-center gap-1.5"
+          >
+            {STACK_DOMAINS.map((domain, idx) => {
+              const isSelected = idx === selectedIdx;
+              return (
+                <button
+                  key={domain.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-label={t(`stackSection.shelves.${domain.id}.title`)}
+                  onClick={() => selectDomain(idx)}
+                  className={cn(
+                    "h-1.5 flex-1 rounded-full transition-all",
+                    isSelected ? "opacity-100" : "bg-border opacity-60"
+                  )}
+                  style={isSelected ? { backgroundColor: accentCss } : undefined}
+                />
+              );
+            })}
+          </div>
+
+          {/* Tier 2: Centered Tool Nodes */}
+          <div className="mt-7 flex flex-wrap justify-center gap-1.5">
+            {activeDomain.tools.map((tool) => {
+              const Icon = tool.Icon;
+              const active = mobileActiveTool?.id === tool.id;
+              return (
+                <button
+                  key={tool.id}
+                  ref={(el) => {
+                    mobileToolRefs.current[tool.id] = el;
+                  }}
+                  type="button"
+                  onClick={() => setSelectedTool(tool.id)}
+                  aria-pressed={active}
+                  className={cn(
+                    "relative z-20 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 shadow-sm transition-all",
+                    active
+                      ? "bg-surface-elevated font-semibold text-foreground"
+                      : "border-border bg-surface-elevated/95 text-foreground/80 dark:bg-surface-elevated/85"
+                  )}
+                  style={
+                    active
+                      ? { borderColor: accentCss, backgroundColor: accentTintCss }
+                      : undefined
+                  }
+                >
                   <Icon
-                    className="h-3.5 w-3.5 shrink-0"
+                    className="h-3 w-3 shrink-0"
                     style={active ? { color: accentCss } : undefined}
                     strokeWidth={1.85}
                     aria-hidden="true"
                   />
-                  <span className="truncate font-mono text-[11px]">
-                    {tool.label}
-                  </span>
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  {tool.projects.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <span className="font-mono text-[10.5px]">{tool.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Connected Shipped Proof for the active tool */}
-        <div className="space-y-2 border-t border-border/70 pt-3">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            {mobileActiveTool?.label} ·{" "}
-            {t("stackSection.connectedCount", { count: mobileProjects.length })}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {mobileProjects.map((project) => (
-              <Link
-                key={project.id}
-                href={project.href}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface-elevated px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm"
+          {/* Tier 3: Connected Shipped Proof Cards */}
+          <div className="mt-8 space-y-2">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {mobileActiveTool?.label}
+              </span>
+              <span
+                className="font-mono text-[10px] tabular-nums"
+                style={{ color: accentCss }}
               >
-                <img
-                  src={project.logo}
-                  alt=""
-                  aria-hidden="true"
-                  width={16}
-                  height={16}
-                  className="h-4 w-4 rounded-sm object-contain"
-                />
-                <span>{project.title}</span>
-                <ArrowUpRight
-                  className="h-3 w-3 text-muted-foreground rtl:-scale-x-100"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
+                {t("stackSection.connectedCount", {
+                  count: mobileProjects.length,
+                })}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {mobileProjects.map((project) => (
+                <Link
+                  key={project.id}
+                  ref={(el) => {
+                    mobileProjectRefs.current[project.id] = el;
+                  }}
+                  href={project.href}
+                  className="relative z-20 flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-elevated/95 p-2 shadow-sm transition-colors hover:border-foreground/30 dark:bg-surface-elevated/85"
+                  style={{ borderColor: accentCss }}
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface p-0.5">
+                      <img
+                        src={project.logo}
+                        alt=""
+                        aria-hidden="true"
+                        width={18}
+                        height={18}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-serif text-xs font-medium text-foreground">
+                        {project.title}
+                      </p>
+                      <p className="truncate font-mono text-[9.5px] text-muted-foreground">
+                        {project.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="h-3 w-3 shrink-0 text-muted-foreground rtl:-scale-x-100"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </div>

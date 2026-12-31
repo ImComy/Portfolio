@@ -207,6 +207,8 @@
     "toolsHeading": "التقنيات الأساسية",
     "projectsHeading": "الأعمال المنفذة",
     "connectedCount": "{count} مرتبط",
+    "prevDomain": "المسار التقني السابق",
+    "nextDomain": "المسار التقني التالي",
     "zoomIn": "تكبير",
     "zoomOut": "تصغير",
     "resetView": "إعادة ضبط العرض",
