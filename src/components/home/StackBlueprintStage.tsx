@@ -32,6 +32,256 @@ interface ProjectedPoint {
   scale: number;
 }
 
+type StratumId = "canopy" | "crown" | "trunk" | "surfaceRoots" | "deepRoots";
+
+function getStratum(shelfId: string): StratumId {
+  if (shelfId === "design") return "crown";
+  if (shelfId === "frontend") return "canopy";
+  if (shelfId === "backend") return "trunk";
+  if (shelfId === "infra") return "surfaceRoots";
+  return "deepRoots";
+}
+
+interface BranchCurve {
+  pts: Vec3[];
+  stratum: StratumId;
+  widthStart: number;
+  widthEnd: number;
+}
+
+const TREE_CURVES: BranchCurve[] = [
+  // Trunk (Backend & Data)
+  {
+    stratum: "trunk",
+    widthStart: 13,
+    widthEnd: 7,
+    pts: [
+      { x: 0, y: 46, z: 0 },
+      { x: -3, y: 18, z: 4 },
+      { x: 2, y: -12, z: -2 },
+      { x: 0, y: -38, z: 0 },
+    ],
+  },
+  {
+    stratum: "trunk",
+    widthStart: 7,
+    widthEnd: 3.4,
+    pts: [
+      { x: 0, y: -22, z: 0 },
+      { x: -26, y: -44, z: 14 },
+      { x: -56, y: -64, z: 24 },
+    ],
+  },
+  {
+    stratum: "trunk",
+    widthStart: 6.5,
+    widthEnd: 3.2,
+    pts: [
+      { x: 0, y: -26, z: 0 },
+      { x: 28, y: -48, z: -12 },
+      { x: 58, y: -66, z: -20 },
+    ],
+  },
+  {
+    stratum: "trunk",
+    widthStart: 6,
+    widthEnd: 2.8,
+    pts: [
+      { x: 0, y: -34, z: 0 },
+      { x: -6, y: -64, z: -16 },
+      { x: 6, y: -88, z: -6 },
+    ],
+  },
+
+  // Canopy & Crown Limbs (Frontend & Design)
+  {
+    stratum: "canopy",
+    widthStart: 3.6,
+    widthEnd: 1.4,
+    pts: [
+      { x: -56, y: -64, z: 24 },
+      { x: -80, y: -76, z: 34 },
+      { x: -98, y: -84, z: 18 },
+    ],
+  },
+  {
+    stratum: "canopy",
+    widthStart: 3.4,
+    widthEnd: 1.4,
+    pts: [
+      { x: -56, y: -64, z: 24 },
+      { x: -48, y: -86, z: 42 },
+      { x: -32, y: -98, z: 36 },
+    ],
+  },
+  {
+    stratum: "canopy",
+    widthStart: 3.4,
+    widthEnd: 1.4,
+    pts: [
+      { x: 58, y: -66, z: -20 },
+      { x: 84, y: -78, z: -10 },
+      { x: 96, y: -86, z: 12 },
+    ],
+  },
+  {
+    stratum: "crown",
+    widthStart: 3.0,
+    widthEnd: 1.2,
+    pts: [
+      { x: 6, y: -88, z: -6 },
+      { x: -24, y: -104, z: -16 },
+      { x: -44, y: -112, z: -4 },
+    ],
+  },
+  {
+    stratum: "crown",
+    widthStart: 3.0,
+    widthEnd: 1.2,
+    pts: [
+      { x: 6, y: -88, z: -6 },
+      { x: 34, y: -104, z: 8 },
+      { x: 52, y: -108, z: 18 },
+    ],
+  },
+
+  // Surface Roots (Infra & Tooling)
+  {
+    stratum: "surfaceRoots",
+    widthStart: 8.5,
+    widthEnd: 1.8,
+    pts: [
+      { x: 0, y: 46, z: 0 },
+      { x: -36, y: 56, z: 24 },
+      { x: -74, y: 66, z: 38 },
+      { x: -102, y: 74, z: 28 },
+    ],
+  },
+  {
+    stratum: "surfaceRoots",
+    widthStart: 8.0,
+    widthEnd: 1.8,
+    pts: [
+      { x: 0, y: 46, z: 0 },
+      { x: 36, y: 56, z: 18 },
+      { x: 76, y: 64, z: 32 },
+      { x: 100, y: 72, z: 16 },
+    ],
+  },
+  {
+    stratum: "surfaceRoots",
+    widthStart: 7.4,
+    widthEnd: 1.6,
+    pts: [
+      { x: 0, y: 46, z: 0 },
+      { x: 14, y: 56, z: -36 },
+      { x: 34, y: 66, z: -64 },
+      { x: 54, y: 74, z: -76 },
+    ],
+  },
+  {
+    stratum: "surfaceRoots",
+    widthStart: 7.0,
+    widthEnd: 1.6,
+    pts: [
+      { x: 0, y: 46, z: 0 },
+      { x: -24, y: 58, z: -30 },
+      { x: -56, y: 68, z: -52 },
+      { x: -82, y: 76, z: -60 },
+    ],
+  },
+
+  // Deep Taproots (CS & Algorithms)
+  {
+    stratum: "deepRoots",
+    widthStart: 7.5,
+    widthEnd: 1.4,
+    pts: [
+      { x: 0, y: 48, z: 0 },
+      { x: -6, y: 78, z: 8 },
+      { x: 4, y: 104, z: -6 },
+      { x: -4, y: 128, z: 2 },
+    ],
+  },
+  {
+    stratum: "deepRoots",
+    widthStart: 4.8,
+    widthEnd: 1.2,
+    pts: [
+      { x: -6, y: 78, z: 8 },
+      { x: -34, y: 98, z: 22 },
+      { x: -58, y: 118, z: 14 },
+    ],
+  },
+  {
+    stratum: "deepRoots",
+    widthStart: 4.8,
+    widthEnd: 1.2,
+    pts: [
+      { x: 4, y: 92, z: -6 },
+      { x: 36, y: 110, z: 14 },
+      { x: 64, y: 124, z: 22 },
+    ],
+  },
+];
+
+interface LeafBouquet {
+  center: Vec3;
+  scale: number;
+  stratum: "canopy" | "crown";
+}
+
+const LEAF_BOUQUETS: LeafBouquet[] = [
+  { center: { x: -96, y: -84, z: 18 }, scale: 1.05, stratum: "canopy" },
+  { center: { x: -68, y: -74, z: 36 }, scale: 0.95, stratum: "canopy" },
+  { center: { x: -32, y: -96, z: 36 }, scale: 1.15, stratum: "canopy" },
+  { center: { x: 88, y: -82, z: 10 }, scale: 1.05, stratum: "canopy" },
+  { center: { x: 58, y: -68, z: -22 }, scale: 0.95, stratum: "canopy" },
+  { center: { x: -44, y: -112, z: -4 }, scale: 1.0, stratum: "crown" },
+  { center: { x: 6, y: -92, z: -8 }, scale: 1.2, stratum: "crown" },
+  { center: { x: 50, y: -108, z: 18 }, scale: 1.0, stratum: "crown" },
+];
+
+function getStratumAnchors(stratum: StratumId, count: number): Vec3[] {
+  if (stratum === "canopy") {
+    return [
+      { x: -112, y: -92, z: 22 },
+      { x: -34, y: -116, z: 42 },
+      { x: 104, y: -92, z: 18 },
+      { x: 64, y: -64, z: -34 },
+    ].slice(0, count);
+  }
+  if (stratum === "crown") {
+    return [
+      { x: -62, y: -118, z: -8 },
+      { x: 6, y: -110, z: -18 },
+      { x: 68, y: -114, z: 22 },
+    ].slice(0, count);
+  }
+  if (stratum === "trunk") {
+    return [
+      { x: -58, y: -18, z: 24 },
+      { x: 58, y: -36, z: -18 },
+      { x: -52, y: 20, z: -22 },
+      { x: 54, y: 14, z: 24 },
+    ].slice(0, count);
+  }
+  if (stratum === "surfaceRoots") {
+    return [
+      { x: -106, y: 74, z: 28 },
+      { x: 106, y: 72, z: 18 },
+      { x: 58, y: 74, z: -72 },
+      { x: -84, y: 76, z: -56 },
+    ].slice(0, count);
+  }
+  return [
+    { x: -72, y: 118, z: 16 },
+    { x: 74, y: 122, z: 22 },
+    { x: -4, y: 132, z: 2 },
+    { x: 42, y: 94, z: -36 },
+  ].slice(0, count);
+}
+
 function rotateX(p: Vec3, a: number): Vec3 {
   const c = Math.cos(a);
   const s = Math.sin(a);
@@ -60,6 +310,17 @@ function project(
   };
 }
 
+function evalPolyline(pts: Vec3[], u: number): Vec3 {
+  const scaled = clamp(u, 0, 1) * (pts.length - 1);
+  const i = Math.min(pts.length - 2, Math.floor(scaled));
+  const f = scaled - i;
+  return {
+    x: pts[i].x + (pts[i + 1].x - pts[i].x) * f,
+    y: pts[i].y + (pts[i + 1].y - pts[i].y) * f,
+    z: pts[i].z + (pts[i + 1].z - pts[i].z) * f,
+  };
+}
+
 function parseHslVar(
   raw: string,
   fallback: [number, number, number]
@@ -85,30 +346,10 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-// Staggered 3D terrain coordinates (not a circle/orbit — asymmetric architectural placement)
-function getBeaconCoords(idx: number, total: number): { gx: number; gz: number; elev: number } {
-  if (total === 3) {
-    const layout = [
-      { gx: -96, gz: -36, elev: 62 },
-      { gx: 10, gz: 46, elev: 76 },
-      { gx: 102, gz: -24, elev: 58 },
-    ];
-    return layout[idx] ?? layout[0];
-  }
-  const layout = [
-    { gx: -102, gz: -46, elev: 68 },
-    { gx: 86, gz: -52, elev: 56 },
-    { gx: -54, gz: 52, elev: 62 },
-    { gx: 98, gz: 44, elev: 74 },
-  ];
-  return layout[idx] ?? layout[0];
-}
-
 /**
- * Interactive 3D Topographical Wave Terrain + Elevated Tool Beacons:
- * Renders a calm, undulating 3D wireframe/dot terrain mesh with pointer-reactive
- * elevation ripples, vertical dotted drop-lines anchoring each tool beacon to the mesh,
- * drag-to-tilt camera controls, and +/-/Reset zoom.
+ * Sculpted 3D Botanical Strata Ecosystem:
+ * Shaded 3D tapered bark/root ribbons + 3D faceted foliage leaf-clusters + glowing crown buds.
+ * Roots (CS & Infra) -> Trunk (Backend & Data) -> Canopy & Crown (Frontend & Design).
  */
 export function StackBlueprintStage({
   shelfId,
@@ -143,11 +384,9 @@ export function StackBlueprintStage({
   const toolsRef = useRef<BlueprintTool[]>(tools);
   toolsRef.current = tools;
 
-  const pointerWorldRef = useRef<{ nx: number; ny: number; active: boolean }>({
-    nx: 0,
-    ny: 0,
-    active: false,
-  });
+  const activeStratum = getStratum(shelfId);
+  const stratumRef = useRef<StratumId>(activeStratum);
+  stratumRef.current = activeStratum;
 
   const camRef = useRef<{
     yaw: number;
@@ -155,8 +394,8 @@ export function StackBlueprintStage({
     velYaw: number;
     velPitch: number;
   }>({
-    yaw: -0.36,
-    pitch: -0.46,
+    yaw: 0.22,
+    pitch: -0.14,
     velYaw: 0,
     velPitch: 0,
   });
@@ -194,15 +433,6 @@ export function StackBlueprintStage({
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>): void => {
-      if (stageRef.current) {
-        const rect = stageRef.current.getBoundingClientRect();
-        pointerWorldRef.current = {
-          nx: ((e.clientX - rect.left) / rect.width - 0.5) * 2,
-          ny: ((e.clientY - rect.top) / rect.height - 0.5) * 2,
-          active: true,
-        };
-      }
-
       const ds = dragRef.current;
       if (!ds.active || ds.pointerId !== e.pointerId) return;
 
@@ -211,10 +441,10 @@ export function StackBlueprintStage({
       ds.lastX = e.clientX;
       ds.lastY = e.clientY;
 
-      const dYaw = dx * 0.0075;
-      const dPitch = dy * 0.0055;
-      camRef.current.yaw = clamp(camRef.current.yaw + dYaw, -0.95, 0.45);
-      camRef.current.pitch = clamp(camRef.current.pitch + dPitch, -0.78, -0.22);
+      const dYaw = dx * 0.0085;
+      const dPitch = dy * 0.006;
+      camRef.current.yaw += dYaw;
+      camRef.current.pitch = clamp(camRef.current.pitch + dPitch, -0.45, 0.28);
       camRef.current.velYaw = dYaw;
       camRef.current.velPitch = dPitch;
     },
@@ -234,17 +464,13 @@ export function StackBlueprintStage({
     []
   );
 
-  const handlePointerLeave = useCallback((): void => {
-    pointerWorldRef.current.active = false;
-  }, []);
-
   const adjustZoom = useCallback((delta: number): void => {
     setZoomLevel((prev) => Number(clamp(prev + delta, 0.82, 1.42).toFixed(2)));
   }, []);
 
   const resetView = useCallback((): void => {
     setZoomLevel(1);
-    camRef.current = { yaw: -0.36, pitch: -0.46, velYaw: 0, velPitch: 0 };
+    camRef.current = { yaw: 0.22, pitch: -0.14, velYaw: 0, velPitch: 0 };
   }, []);
 
   useEffect(() => {
@@ -286,11 +512,7 @@ export function StackBlueprintStage({
         style.getPropertyValue("--muted-foreground"),
         isDay ? [220, 12, 40] : [220, 14, 64]
       );
-      const border = parseHslVar(
-        style.getPropertyValue("--border"),
-        isDay ? [36, 16, 84] : [226, 22, 20]
-      );
-      return { accent, warm, muted, border };
+      return { accent, warm, muted };
     };
 
     let tokens = readTokens();
@@ -317,8 +539,8 @@ export function StackBlueprintStage({
       if (!prefersReducedMotion) {
         simTime += dt;
         if (!dragRef.current.active) {
-          cam.yaw = clamp(cam.yaw + cam.velYaw, -0.95, 0.45);
-          cam.pitch = clamp(cam.pitch + cam.velPitch, -0.78, -0.22);
+          cam.yaw += cam.velYaw + dt * 0.08;
+          cam.pitch = clamp(cam.pitch + cam.velPitch, -0.45, 0.28);
           cam.velYaw *= 0.9;
           cam.velPitch *= 0.9;
         }
@@ -328,8 +550,8 @@ export function StackBlueprintStage({
       ctx.clearRect(0, 0, width, height);
 
       const cx = width * 0.5;
-      const cy = height * 0.56;
-      const baseScale = Math.min(width / 410, height / 360, 1.16);
+      const cy = height * 0.46;
+      const baseScale = Math.min(width / 410, height / 390, 1.12);
       const zoom = baseScale * zoomCurrentRef.current;
       const fov = 560;
 
@@ -337,174 +559,271 @@ export function StackBlueprintStage({
         rotateX(rotateY(p, cam.yaw), cam.pitch);
 
       const activeHue = tone === "warm" ? tokens.warm : tokens.accent;
-      const pw = pointerWorldRef.current;
-      const rippleCx = pw.nx * 130;
-      const rippleCz = pw.ny * 100;
+      const curStratum = stratumRef.current;
+      const lightDir: Vec3 = { x: -0.48, y: -0.7, z: 0.52 };
+      const lightLen = Math.hypot(lightDir.x, lightDir.y, lightDir.z);
+      lightDir.x /= lightLen;
+      lightDir.y /= lightLen;
+      lightDir.z /= lightLen;
 
-      // Height function for the calm topographical terrain mesh
-      const terrainHeight = (gx: number, gz: number): number => {
-        const baseWave =
-          Math.sin(gx * 0.022 + simTime * 0.85) * 9 +
-          Math.cos(gz * 0.028 - simTime * 0.65) * 8;
-        let pointerBump = 0;
-        if (pw.active && !prefersReducedMotion) {
-          const dist = Math.hypot(gx - rippleCx, gz - rippleCz);
-          pointerBump = -Math.exp(-(dist * dist) / 4200) * 16;
-        }
-        return 26 + baseWave + pointerBump;
-      };
+      // 1. Soft Horizon Soil Disc (translucent radial gradient + delicate dotted rim)
+      const soilCenter = project(transform({ x: 0, y: 46, z: 0 }), cx, cy, fov, zoom);
+      const soilRx = 122 * zoom;
+      const soilRy = 34 * zoom;
+      const soilGrad = ctx.createRadialGradient(
+        soilCenter.x,
+        soilCenter.y,
+        4,
+        soilCenter.x,
+        soilCenter.y,
+        soilRx
+      );
+      soilGrad.addColorStop(
+        0,
+        hslStr(activeHue[0], activeHue[1], activeHue[2], isDay ? 0.14 : 0.16)
+      );
+      soilGrad.addColorStop(1, hslStr(activeHue[0], activeHue[1], activeHue[2], 0));
+      ctx.beginPath();
+      ctx.ellipse(soilCenter.x, soilCenter.y, soilRx, soilRy, 0, 0, Math.PI * 2);
+      ctx.fillStyle = soilGrad;
+      ctx.fill();
 
-      // 1. Build 3D Topographical Grid (13 x 9)
-      const cols = 13;
-      const rows = 9;
-      const spanX = 280;
-      const spanZ = 180;
-      const mesh: { pt3: Vec3; proj: ProjectedPoint; h: number }[][] = [];
-
-      for (let r = 0; r < rows; r++) {
-        const rowArr: { pt3: Vec3; proj: ProjectedPoint; h: number }[] = [];
-        const gz = ((r / (rows - 1)) - 0.5) * spanZ;
-        for (let c = 0; c < cols; c++) {
-          const gx = ((c / (cols - 1)) - 0.5) * spanX;
-          const gy = terrainHeight(gx, gz);
-          const pt3 = transform({ x: gx, y: gy, z: gz });
-          const proj = project(pt3, cx, cy, fov, zoom);
-          rowArr.push({ pt3, proj, h: gy });
-        }
-        mesh.push(rowArr);
-      }
-
-      // Draw subtle wireframe contour lines across the 3D terrain
-      ctx.lineWidth = 0.85;
-      for (let r = 0; r < rows; r++) {
+      const horizonSteps = 60;
+      for (let i = 0; i < horizonSteps; i++) {
+        const theta = (i / horizonSteps) * Math.PI * 2;
+        const pt3 = transform({
+          x: Math.cos(theta) * 116,
+          y: 46,
+          z: Math.sin(theta) * 92,
+        });
+        const p = project(pt3, cx, cy, fov, zoom);
         ctx.beginPath();
-        for (let c = 0; c < cols; c++) {
-          const p = mesh[r][c].proj;
-          if (c === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        const depthAlpha = 0.14 + (r / rows) * 0.18;
-        ctx.strokeStyle = hslStr(
+        ctx.arc(p.x, p.y, 1.0 * Math.min(1.2, zoom), 0, Math.PI * 2);
+        ctx.fillStyle = hslStr(
           tokens.muted[0],
           tokens.muted[1],
           tokens.muted[2],
-          depthAlpha
+          pt3.z > 0 ? 0.34 : 0.12
         );
-        ctx.stroke();
+        ctx.fill();
       }
 
-      for (let c = 0; c < cols; c++) {
-        ctx.beginPath();
-        for (let r = 0; r < rows; r++) {
-          const p = mesh[r][c].proj;
-          if (r === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
+      // 2. Depth-sorted 3D Shaded Bark Quads + 3D Leaf Facets + Sap Pulses
+      interface DrawItem {
+        z: number;
+        draw: () => void;
+      }
+      const drawQueue: DrawItem[] = [];
+
+      // Shaded 3D tapered trunk/branch/root quads
+      for (const curve of TREE_CURVES) {
+        const isLit = curve.stratum === curStratum;
+        const segs = 10;
+
+        for (let i = 0; i < segs; i++) {
+          const u0 = i / segs;
+          const u1 = (i + 1) / segs;
+          const p0_3 = transform(evalPolyline(curve.pts, u0));
+          const p1_3 = transform(evalPolyline(curve.pts, u1));
+          const p0 = project(p0_3, cx, cy, fov, zoom);
+          const p1 = project(p1_3, cx, cy, fov, zoom);
+
+          const dx = p1.x - p0.x;
+          const dy = p1.y - p0.y;
+          const segLen = Math.hypot(dx, dy) || 1;
+          const nx = -dy / segLen;
+          const ny = dx / segLen;
+
+          const r0 = (curve.widthStart + (curve.widthEnd - curve.widthStart) * u0) * 0.5 * zoom;
+          const r1 = (curve.widthStart + (curve.widthEnd - curve.widthStart) * u1) * 0.5 * zoom;
+
+          // Split each segment into lit side & shadow side for real 3D cylinder feel
+          const litColor = isLit
+            ? hslStr(activeHue[0], activeHue[1], isDay ? 50 : 66, 0.92)
+            : hslStr(isDay ? 28 : 224, isDay ? 24 : 20, isDay ? 44 : 40, 0.55);
+          const shadowColor = isLit
+            ? hslStr(activeHue[0], activeHue[1], isDay ? 34 : 44, 0.92)
+            : hslStr(isDay ? 28 : 224, isDay ? 20 : 18, isDay ? 30 : 28, 0.55);
+
+          drawQueue.push({
+            z: (p0_3.z + p1_3.z) * 0.5,
+            draw: () => {
+              // Lit half
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p0.x + nx * r0, p0.y + ny * r0);
+              ctx.lineTo(p1.x + nx * r1, p1.y + ny * r1);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.closePath();
+              ctx.fillStyle = litColor;
+              ctx.fill();
+
+              // Shadow half
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p0.x - nx * r0, p0.y - ny * r0);
+              ctx.lineTo(p1.x - nx * r1, p1.y - ny * r1);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.closePath();
+              ctx.fillStyle = shadowColor;
+              ctx.fill();
+            },
+          });
         }
-        ctx.strokeStyle = hslStr(
-          tokens.muted[0],
-          tokens.muted[1],
-          tokens.muted[2],
-          0.14
-        );
-        ctx.stroke();
-      }
 
-      // Draw crisp terrain vertices
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const { proj, h } = mesh[r][c];
-          const liftFactor = clamp((26 - h) / 22, 0, 1);
-          ctx.beginPath();
-          ctx.arc(
-            proj.x,
-            proj.y,
-            (1.1 + liftFactor * 0.9) * Math.min(1.25, zoom),
-            0,
-            Math.PI * 2
-          );
-          ctx.fillStyle =
-            liftFactor > 0.2
-              ? hslStr(activeHue[0], activeHue[1], activeHue[2], 0.35 + liftFactor * 0.45)
-              : hslStr(tokens.muted[0], tokens.muted[1], tokens.muted[2], 0.28);
-          ctx.fill();
+        // Gentle glowing sap/light pulse along active stratum
+        if (isLit && !prefersReducedMotion) {
+          const pulseU = (simTime * 0.42 + curve.pts[0].x * 0.01) % 1;
+          const uSafe = pulseU < 0 ? pulseU + 1 : pulseU;
+          const p3 = transform(evalPolyline(curve.pts, uSafe));
+          const p = project(p3, cx, cy, fov, zoom);
+          drawQueue.push({
+            z: p3.z + 3,
+            draw: () => {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 2.4 * zoom, 0, Math.PI * 2);
+              ctx.fillStyle = hslStr(activeHue[0], 92, isDay ? 58 : 78, 0.95);
+              ctx.fill();
+            },
+          });
         }
       }
 
-      // 2. Elevated Tool Beacons + Vertical Dotted Drop-Lines to Terrain
+      // 3. Sculpted 3D Leaf Bouquets & Crown Blossoms (no flat circles!)
+      LEAF_BOUQUETS.forEach((bouquet, bIdx) => {
+        const isLit =
+          bouquet.stratum === curStratum ||
+          (curStratum === "crown" && bouquet.stratum === "canopy");
+        const isCrown = bouquet.stratum === "crown";
+        const leafCount = 6;
+
+        for (let lIdx = 0; lIdx < leafCount; lIdx++) {
+          const angle = (lIdx / leafCount) * Math.PI * 2 + bIdx * 0.7;
+          const pitch = 0.35 + (lIdx % 2) * 0.35;
+          const leafLen = 19 * bouquet.scale;
+          const leafW = 8.5 * bouquet.scale;
+
+          const makeLeafPt = (lx: number, ly: number, lz: number): Vec3 => {
+            const p = rotateY(rotateX({ x: lx, y: ly, z: lz }, pitch), angle);
+            return transform({
+              x: bouquet.center.x + p.x,
+              y: bouquet.center.y + p.y,
+              z: bouquet.center.z + p.z,
+            });
+          };
+
+          const base3 = makeLeafPt(0, 0, 0);
+          const left3 = makeLeafPt(-leafW, -3, leafLen * 0.48);
+          const tip3 = makeLeafPt(0, 2, leafLen);
+          const right3 = makeLeafPt(leafW, -3, leafLen * 0.48);
+
+          const d1 = {
+            x: tip3.x - base3.x,
+            y: tip3.y - base3.y,
+            z: tip3.z - base3.z,
+          };
+          const d2 = {
+            x: right3.x - left3.x,
+            y: right3.y - left3.y,
+            z: right3.z - left3.z,
+          };
+          const nx = d1.y * d2.z - d1.z * d2.y;
+          const ny = d1.z * d2.x - d1.x * d2.z;
+          const nz = d1.x * d2.y - d1.y * d2.x;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          const ndotl =
+            (nx * lightDir.x + ny * lightDir.y + nz * lightDir.z) / nLen;
+          const shade = 0.45 + 0.55 * Math.max(0, Math.abs(ndotl));
+
+          let fill: string;
+          if (isCrown && curStratum === "crown") {
+            fill = hslStr(
+              tokens.warm[0],
+              tokens.warm[1],
+              isDay ? 56 + shade * 28 : 48 + shade * 32,
+              0.92
+            );
+          } else if (isLit) {
+            fill = hslStr(
+              isDay ? 152 : activeHue[0],
+              isDay ? 44 : 58,
+              isDay ? 38 + shade * 30 : 32 + shade * 38,
+              0.9
+            );
+          } else {
+            fill = hslStr(
+              isDay ? 152 : 220,
+              isDay ? 18 : 20,
+              isDay ? 48 + shade * 20 : 24 + shade * 20,
+              0.42
+            );
+          }
+
+          const p0 = project(base3, cx, cy, fov, zoom);
+          const p1 = project(left3, cx, cy, fov, zoom);
+          const p2 = project(tip3, cx, cy, fov, zoom);
+          const p3 = project(right3, cx, cy, fov, zoom);
+
+          drawQueue.push({
+            z: (base3.z + left3.z + tip3.z + right3.z) * 0.25,
+            draw: () => {
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.lineTo(p3.x, p3.y);
+              ctx.closePath();
+              ctx.fillStyle = fill;
+              ctx.fill();
+              ctx.strokeStyle = fill;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            },
+          });
+        }
+      });
+
+      drawQueue.sort((a, b) => a.z - b.z);
+      for (const item of drawQueue) item.draw();
+
+      // 4. Position Active Stratum Tool Nodes
       const curTools = toolsRef.current;
+      const anchors = getStratumAnchors(curStratum, curTools.length);
       const padX = 56;
       const padTop = 58;
       const padBottom = 68;
 
       curTools.forEach((tool, idx) => {
-        const isHighlighted = activeKeyRef.current === tool.key;
-        const { gx, gz, elev } = getBeaconCoords(idx, curTools.length);
-        const groundY = terrainHeight(gx, gz);
-        const hoverFloat = prefersReducedMotion
+        const anchor = anchors[idx] ?? { x: 0, y: 0, z: 0 };
+        const floatY = prefersReducedMotion
           ? 0
-          : Math.sin(simTime * 1.4 + idx * 1.5) * 4;
-        const topY = groundY - elev - (isHighlighted ? 12 : 0) + hoverFloat;
+          : Math.sin(simTime * 1.3 + idx * 1.6) * 3.5;
+        const pt3 = transform({ x: anchor.x, y: anchor.y + floatY, z: anchor.z });
+        const proj = project(pt3, cx, cy, fov, zoom);
+        const isHighlighted = activeKeyRef.current === tool.key;
 
-        const base3 = transform({ x: gx, y: groundY, z: gz });
-        const top3 = transform({ x: gx, y: topY, z: gz });
-        const baseProj = project(base3, cx, cy, fov, zoom);
-        const topProj = project(top3, cx, cy, fov, zoom);
-
-        // Glowing anchor ring on terrain directly beneath the tool
         ctx.beginPath();
-        ctx.ellipse(
-          baseProj.x,
-          baseProj.y,
-          (isHighlighted ? 11 : 7) * zoom,
-          (isHighlighted ? 5.5 : 3.5) * zoom,
-          0,
-          0,
-          Math.PI * 2
+        ctx.arc(proj.x, proj.y, (isHighlighted ? 4 : 2.5) * zoom, 0, Math.PI * 2);
+        ctx.fillStyle = hslStr(
+          activeHue[0],
+          activeHue[1],
+          activeHue[2],
+          isHighlighted ? 0.95 : 0.65
         );
-        ctx.strokeStyle = hslStr(
-          isHighlighted ? activeHue[0] : tokens.muted[0],
-          isHighlighted ? activeHue[1] : tokens.muted[1],
-          isHighlighted ? activeHue[2] : tokens.muted[2],
-          isHighlighted ? 0.78 : 0.34
-        );
-        ctx.lineWidth = isHighlighted ? 1.4 : 1;
-        ctx.stroke();
+        ctx.fill();
 
-        // Vertical dotted drop-line from tool beacon to terrain anchor
-        const steps = 12;
-        for (let s = 1; s < steps; s++) {
-          const u = s / steps;
-          const dx = baseProj.x + (topProj.x - baseProj.x) * u;
-          const dy = baseProj.y + (topProj.y - baseProj.y) * u;
-          ctx.beginPath();
-          ctx.arc(
-            dx,
-            dy,
-            (isHighlighted ? 1.45 : 1) * Math.min(1.25, zoom),
-            0,
-            Math.PI * 2
-          );
-          ctx.fillStyle = hslStr(
-            isHighlighted ? activeHue[0] : tokens.muted[0],
-            isHighlighted ? activeHue[1] : tokens.muted[1],
-            isHighlighted ? activeHue[2] : tokens.muted[2],
-            isHighlighted ? 0.8 : 0.36
-          );
-          ctx.fill();
-        }
-
-        // Position DOM tool beacon
         const el = nodeRefs.current[idx];
         if (el) {
-          const safeX = clamp(topProj.x, padX, Math.max(padX, width - padX));
+          const safeX = clamp(proj.x, padX, Math.max(padX, width - padX));
           const safeY = clamp(
-            topProj.y,
+            proj.y,
             padTop,
             Math.max(padTop, height - padBottom)
           );
-          const scale = clamp(topProj.scale * 0.96, 0.82, 1.3);
+          const scale = clamp(proj.scale * 0.95, 0.82, 1.28);
           el.style.transform = `translate3d(${safeX.toFixed(1)}px, ${safeY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-          el.style.zIndex = isHighlighted ? "35" : top3.z > 0 ? "25" : "15";
+          el.style.zIndex = isHighlighted ? "35" : pt3.z > 0 ? "25" : "15";
+          el.style.opacity = !isHighlighted && pt3.z < -18 ? "0.7" : "1";
         }
       });
 
@@ -524,7 +843,7 @@ export function StackBlueprintStage({
       ro.disconnect();
       observer.disconnect();
     };
-  }, [isDay, prefersReducedMotion, tone]);
+  }, [isDay, prefersReducedMotion, tone, shelfId]);
 
   const selectedTool =
     tools.find((item) => item.key === activeKey) ?? tools[0] ?? null;
@@ -538,14 +857,24 @@ export function StackBlueprintStage({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      onPointerLeave={handlePointerLeave}
       className={cn(
         "relative flex h-[390px] w-full select-none flex-col justify-between overflow-hidden rounded-xl border border-border bg-surface/75 sm:h-[440px] lg:h-[470px]",
         !prefersReducedMotion && (isDragging ? "cursor-grabbing" : "cursor-grab")
       )}
       style={{ touchAction: "none" }}
     >
-      {/* Subtle atmospheric glow */}
+      {/* Dot-grid texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-35"
+        style={{
+          backgroundImage:
+            "radial-gradient(hsl(var(--border)) 1px, transparent 1px)",
+          backgroundSize: "18px 18px",
+        }}
+      />
+
+      {/* Atmospheric glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700"
@@ -559,7 +888,7 @@ export function StackBlueprintStage({
         />
       </div>
 
-      {/* Top Toolbar: Active Domain + Zoom Controls */}
+      {/* Top Toolbar: Active Stratum + Zoom Controls */}
       <div className="relative z-40 flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3 py-1 backdrop-blur-sm">
           <span
@@ -609,14 +938,14 @@ export function StackBlueprintStage({
         </div>
       </div>
 
-      {/* 3D Topographical Terrain Canvas */}
+      {/* 3D Botanical Strata Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 h-full w-full"
       />
 
-      {/* Floating Elevated Tool Beacons */}
+      {/* Interactive Stratum Tool Nodes */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {tools.map(({ key, Icon }, idx) => {
           const isSelected = activeKey === key;
