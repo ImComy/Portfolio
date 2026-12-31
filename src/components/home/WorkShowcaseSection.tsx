@@ -104,6 +104,12 @@ export function WorkShowcaseSection(): React.ReactElement {
         {TRACKS.map((track) => {
           const isSelected = activeTab === track.id;
           const isWarm = track.tone === "warm";
+          const orderClass =
+            track.id === "projects"
+              ? "order-1 md:order-2"
+              : track.id === "partnerships"
+                ? "order-2 md:order-1"
+                : "order-3 md:order-3";
 
           return (
             <button
@@ -114,6 +120,7 @@ export function WorkShowcaseSection(): React.ReactElement {
               onClick={() => setActiveTab(track.id)}
               className={cn(
                 "group relative flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-left transition-all duration-200 rtl:text-right",
+                orderClass,
                 isSelected
                   ? "bg-surface-elevated shadow-sm ring-1 ring-border"
                   : "hover:bg-surface-elevated/45"
