@@ -13,7 +13,6 @@ import { PageAtmosphere } from "@/components/layout/PageAtmosphere";
 import { SiteLoader } from "@/components/layout/SiteLoader";
 import { AutoScroll } from "@/components/layout/AutoScroll";
 import { ReduxProvider } from "@/store/ReduxProvider";
-import { AudioDeck } from "@/features/audio/AudioDeck";
 import { PixelCat } from "@/features/cat/PixelCat";
 import { SkyDebugMenu } from "@/features/debug/SkyDebugMenu";
 import { profile } from "@/data/profile";
@@ -145,7 +144,6 @@ export default function RootLayout({
             aria-label="Ambient controls"
             className="fixed bottom-3 right-3 z-40 flex items-center gap-1.5 sm:bottom-4 sm:right-4"
           >
-            <AudioDeck />
             <PixelCat />
             <SkyDebugMenu />
           </aside>

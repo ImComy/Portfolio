@@ -39,7 +39,15 @@ function readTokenHsl(tokenName: string, fallback: string): string {
  * - Live frequency spectrum visualizer synced to real audio playback.
  * - Scrubbable hairline progress bar, shuffle, mute/volume, and track selector.
  */
-export function AudioDeck(): React.ReactElement {
+interface AudioDeckProps {
+  variant?: "floating" | "navbar";
+  overPixel?: boolean;
+}
+
+export function AudioDeck({
+  variant = "floating",
+  overPixel = false,
+}: AudioDeckProps): React.ReactElement {
   const { t } = useI18n();
   const reduced = useReducedMotion();
 
@@ -304,7 +312,12 @@ export function AudioDeck(): React.ReactElement {
         <div
           role="dialog"
           aria-label={t("audio.dialogLabel")}
-          className="absolute bottom-10 right-0 w-[300px] overflow-hidden rounded-xl border border-border bg-surface-elevated text-foreground shadow-xl sm:w-[320px]"
+          className={cn(
+            "z-50 w-[300px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border bg-surface-elevated text-foreground shadow-xl sm:w-[320px]",
+            variant === "navbar"
+              ? "fixed right-3 top-14 rtl:left-3 rtl:right-auto sm:absolute sm:right-0 sm:top-10 sm:rtl:left-0 sm:rtl:right-auto"
+              : "absolute bottom-10 right-0 rtl:left-0 rtl:right-auto"
+          )}
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border bg-nav/70 px-3.5 py-2">
@@ -570,14 +583,23 @@ export function AudioDeck(): React.ReactElement {
         </div>
       )}
 
-      {/* Compact Bottom-Right Trigger Pill with live mini equalizer */}
+      {/* Trigger Button: compact navbar icon or floating bottom-right pill */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={isPlaying ? t("audio.openPlaying") : t("audio.openMuted")}
-        title={t("audio.title")}
-        className="inline-flex h-8 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated/95 px-2.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/25 hover:text-foreground"
+        title={isPlaying ? `${t("audio.title")} — ${track.title}` : t("audio.title")}
+        className={cn(
+          variant === "navbar"
+            ? cn(
+                "inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-transparent transition-colors",
+                overPixel
+                  ? "text-scrim-foreground hover:bg-scrim-foreground/20"
+                  : "text-foreground hover:bg-foreground/5"
+              )
+            : "inline-flex h-8 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated/95 px-2.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/25 hover:text-foreground"
+        )}
       >
         {isPlaying ? (
           <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
@@ -594,9 +616,11 @@ export function AudioDeck(): React.ReactElement {
         ) : (
           <Disc3 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
         )}
-        <span className="hidden max-w-[96px] truncate sm:inline">
-          {isPlaying ? track.title : t("audio.muted")}
-        </span>
+        {variant === "floating" && (
+          <span className="hidden max-w-[96px] truncate sm:inline">
+            {isPlaying ? track.title : t("audio.muted")}
+          </span>
+        )}
       </button>
     </div>
   );

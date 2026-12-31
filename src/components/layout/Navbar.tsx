@@ -7,6 +7,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/data/profile";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { AudioDeck } from "@/features/audio/AudioDeck";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
@@ -82,7 +83,7 @@ export function Navbar(): React.ReactElement {
             overPixel ? "text-scrim-foreground" : "text-foreground"
           )}
         >
-          {profile.domain}
+          {t("nav.brand")}
         </Link>
 
         <div className="flex items-center gap-2 lg:gap-5">
@@ -143,6 +144,14 @@ export function Navbar(): React.ReactElement {
                   overPixel ? "hover:bg-scrim-foreground/20" : "hover:bg-foreground/5"
                 )}
               />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-4 w-px",
+                  overPixel ? "bg-scrim-foreground/20" : "bg-border"
+                )}
+              />
+              <AudioDeck variant="navbar" overPixel={overPixel} />
             </div>
 
             <a
