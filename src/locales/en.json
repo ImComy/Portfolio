@@ -431,6 +431,8 @@
     "belly": "Belly",
     "tossBall": "Toss ball",
     "closeChat": "Close cat chat",
+    "expandChat": "Expand chat to full screen",
+    "restoreChat": "Restore chat size",
     "placeholder": "Ask about projects or stack...",
     "send": "Send question",
     "thinking": "thinking...",
@@ -487,6 +489,7 @@
       "stations": "Houses & Spots",
       "toggleStation": "Toggle house visibility",
       "openChat": "AI Chat",
+      "customOverrides": "Custom Mood & Pose",
       "moods": {
         "auto": "Auto",
         "playful": "Playful",

@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Cat, Send, X } from "lucide-react";
+import {
+  Cat,
+  CircleDot,
+  Maximize2,
+  Minimize2,
+  MousePointer2,
+  Send,
+  X,
+} from "lucide-react";
 import {
   type CatAnimKey,
   type CatChatPhase,
@@ -156,6 +164,86 @@ export function PixelCat(): React.ReactElement {
   const musicDisappointedUntilRef = useRef<number>(0);
   const nextMusicDanceAtRef = useRef<number>(0);
   const chatInputRef = useRef<HTMLInputElement>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+  const chatDialogRef = useRef<HTMLDivElement>(null);
+
+  const [chatFullscreen, setChatFullscreen] = useState(false);
+  const [chatSize, setChatSize] = useState<{ width?: number; height?: number }>({});
+
+  const startChatResize = useCallback(
+    (edge: "top" | "right" | "corner", e: React.PointerEvent<HTMLElement>): void => {
+      if (chatFullscreen) return;
+      const dialog = chatDialogRef.current;
+      if (!dialog) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rect = dialog.getBoundingClientRect();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = rect.width;
+      const startH = rect.height;
+      const isRtl = document.documentElement.dir === "rtl";
+      const isMobileViewport = window.innerWidth < 640;
+      let latestW = startW;
+      let latestH = startH;
+      let rafId: number | null = null;
+
+      const applySize = (): void => {
+        rafId = null;
+        if (!isMobileViewport && (edge === "right" || edge === "corner")) {
+          dialog.style.width = `${latestW}px`;
+        }
+        if (edge === "top" || edge === "corner") {
+          dialog.style.height = `${latestH}px`;
+        }
+      };
+
+      const onMove = (ev: PointerEvent): void => {
+        if (!isMobileViewport && (edge === "right" || edge === "corner")) {
+          const dx = isRtl ? startX - ev.clientX : ev.clientX - startX;
+          latestW = Math.round(
+            Math.max(300, Math.min(window.innerWidth - 32, startW + dx))
+          );
+        }
+        if (edge === "top" || edge === "corner") {
+          const dy = startY - ev.clientY;
+          latestH = Math.round(
+            Math.max(280, Math.min(window.innerHeight - 24, startH + dy))
+          );
+        }
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(applySize);
+        }
+      };
+
+      const onUp = (): void => {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          applySize();
+        }
+        setChatSize((prev) => ({
+          ...prev,
+          ...(!isMobileViewport && (edge === "right" || edge === "corner")
+            ? { width: latestW }
+            : {}),
+          ...(edge === "top" || edge === "corner" ? { height: latestH } : {}),
+        }));
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    },
+    [chatFullscreen]
+  );
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    chatEndRef.current?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+  }, [chatOpen, messages, loading, prefersReducedMotion]);
 
   const showBubble = useCallback(
     (symbol: string, tone: MoodBubble["tone"] = "warm", ms = 1400): void => {
@@ -1281,136 +1369,259 @@ export function PixelCat(): React.ReactElement {
         </div>
       )}
 
-      {/* Compact AI Speech Popover anchored right above the corner bed */}
+      {/* Redesigned Ask the Kitty Dialog: Resizable, Fullscreen-capable, Mobile bottom sheet / Desktop anchored card */}
       {chatOpen && (
         <div
-          role="dialog"
-          aria-label={t("cat.title")}
-          className="fixed bottom-20 left-3 z-50 flex w-72 flex-col overflow-hidden rounded-ui border border-border bg-surface-elevated text-foreground shadow-lg sm:left-4 sm:w-80"
+          className={cn(
+            "fixed z-50",
+            chatFullscreen
+              ? "inset-0 flex items-center justify-center bg-scrim/60 p-0 backdrop-blur-sm sm:p-5"
+              : "inset-0 flex items-end justify-center bg-scrim/55 backdrop-blur-[2px] sm:pointer-events-none sm:inset-auto sm:bottom-24 sm:left-4 sm:block sm:bg-transparent sm:backdrop-blur-none sm:rtl:left-auto sm:rtl:right-4"
+          )}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setChatOpen(false);
+              setCompanionState(settings.mode === "roam" ? "AT_STATION" : "WALK_TO_STATION");
+            }
+          }}
         >
-          <div className="flex items-center justify-between border-b border-border bg-nav px-3 py-2">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-medium text-foreground">
-                {t("cat.title")}
-              </span>
-              <span
-                className={cn(
-                  "rounded-full border border-border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider",
-                  chatPhase === "excited"
-                    ? "text-warm"
-                    : chatPhase === "answering"
-                      ? "text-accent"
-                      : "text-muted-foreground"
-                )}
-              >
-                {t(`cat.phases.${chatPhase}`)}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={toggleFollow}
-                className={cn(
-                  "rounded-[4px] border px-1.5 py-0.5 font-mono text-[10px] transition-colors",
-                  following
-                    ? "border-accent bg-accent text-accent-foreground"
-                    : "border-border bg-surface text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {following ? t("cat.stopFollow") : t("cat.followMe")}
-              </button>
-              <button
-                type="button"
-                onClick={() => spawnBall(window.innerWidth * 0.48, 130)}
-                className="rounded-[4px] border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {t("cat.tossBall")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setChatOpen(false);
-                  setCompanionState(settings.mode === "roam" ? "AT_STATION" : "WALK_TO_STATION");
-                }}
-                aria-label={t("cat.closeChat")}
-                className="rounded-[4px] p-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
-              >
-                <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="max-h-52 space-y-2 overflow-y-auto p-3 text-xs leading-relaxed">
-            {messages.map((msg, idx) => (
+          <div
+            ref={chatDialogRef}
+            role="dialog"
+            aria-label={t("cat.title")}
+            style={
+              chatFullscreen
+                ? undefined
+                : {
+                    width: chatSize.width ? `${chatSize.width}px` : undefined,
+                    height: chatSize.height ? `${chatSize.height}px` : undefined,
+                  }
+            }
+            className={cn(
+              "pointer-events-auto relative flex flex-col overflow-hidden border border-border bg-surface-elevated/95 text-foreground shadow-xl backdrop-blur-md",
+              chatFullscreen
+                ? "h-full w-full rounded-none sm:max-h-[820px] sm:max-w-3xl sm:rounded-2xl"
+                : "max-h-[90dvh] w-full max-w-md rounded-t-2xl border-b-0 pb-[env(safe-area-inset-bottom)] sm:h-[440px] sm:w-[360px] sm:max-w-[calc(100vw-2rem)] sm:rounded-xl sm:border-b sm:pb-0"
+            )}
+          >
+            {/* Top-edge resize handle (custom pixel cursor, drag/swipe up-down) */}
+            {!chatFullscreen && (
               <div
-                key={idx}
-                className={cn(
-                  "rounded-ui px-2.5 py-1.5",
-                  msg.role === "user"
-                    ? "ml-6 bg-accent text-accent-foreground"
-                    : "mr-4 border border-border bg-surface text-foreground/90"
-                )}
+                onPointerDown={(e) => startChatResize("top", e)}
+                className="cursor-resize-ns flex touch-none items-center justify-center bg-nav/80 py-1.5"
+                aria-hidden="true"
               >
-                {msg.text}
-              </div>
-            ))}
-            {loading && (
-              <div className="mr-4 rounded-ui border border-border bg-surface px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
-                {t("cat.thinking")}
+                <span className="h-1 w-10 rounded-full bg-border transition-colors hover:bg-muted-foreground" />
               </div>
             )}
-          </div>
 
-          <div className="flex flex-wrap gap-1 border-t border-border/70 px-2.5 py-2">
-            {QUICK_PROMPT_KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => askQuestion(t(key))}
-                className="rounded-ui border border-border bg-surface px-2 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
-              >
-                {t(key)}
-              </button>
-            ))}
-          </div>
+            {/* Desktop right-edge & top-right corner resize handles (custom pixel cursors) */}
+            {!chatFullscreen && (
+              <>
+                <div
+                  onPointerDown={(e) => startChatResize("right", e)}
+                  aria-hidden="true"
+                  className="cursor-resize-ew absolute inset-y-3 right-0 z-20 hidden w-2 touch-none sm:block rtl:left-0 rtl:right-auto"
+                />
+                <div
+                  onPointerDown={(e) => startChatResize("corner", e)}
+                  aria-hidden="true"
+                  className="cursor-resize-nesw group/corner absolute right-0 top-0 z-30 hidden h-4 w-4 touch-none items-start justify-end p-1 sm:flex rtl:left-0 rtl:right-auto rtl:cursor-resize-nwse"
+                >
+                  <span className="h-1.5 w-1.5 rounded-tr-[2px] border-r border-t border-muted-foreground/45 transition-colors group-hover/corner:border-accent" />
+                </div>
+              </>
+            )}
 
-          <form onSubmit={handleSubmit} className="flex items-center gap-1.5 border-t border-border p-2">
-            <input
-              ref={chatInputRef}
-              type="text"
-              value={input}
-              onChange={(e) => {
-                const val = e.target.value;
-                setInput(val);
-                if (!loading) {
-                  if (typingTimerRef.current !== null) {
-                    window.clearTimeout(typingTimerRef.current);
-                    typingTimerRef.current = null;
-                  }
-                  if (val.trim()) {
-                    setChatPhaseSafe("observing");
-                    typingTimerRef.current = window.setTimeout(() => {
-                      if (chatPhaseRef.current === "observing") {
+            {/* Clean Editorial Header with inline Follow & Ball controls */}
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-nav/80 px-3.5 py-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
+                  <span
+                    aria-hidden="true"
+                    className="pixel-art block h-8 w-8 scale-125"
+                    style={{
+                      backgroundImage: "url(/cat/sprite.png)",
+                      backgroundSize: `${CAT_SHEET_DRAW_W / 2}px ${CAT_SHEET_DRAW_H / 2}px`,
+                      backgroundPosition: "0px 0px",
+                      backgroundRepeat: "no-repeat",
+                    }}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-serif text-sm font-medium leading-tight text-foreground">
+                    {t("cat.title")}
+                  </p>
+                  <p className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        chatPhase === "excited"
+                          ? "bg-warm"
+                          : chatPhase === "answering" || chatPhase === "thinking"
+                            ? "bg-accent"
+                            : "bg-muted-foreground/60",
+                        chatPhase === "thinking" && !prefersReducedMotion && "animate-pulse"
+                      )}
+                    />
+                    <span>{t(`cat.phases.${chatPhase}`)}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={toggleFollow}
+                  aria-pressed={following}
+                  aria-label={following ? t("cat.stopFollow") : t("cat.followMe")}
+                  title={following ? t("cat.stopFollow") : t("cat.followMe")}
+                  className={cn(
+                    "inline-flex h-7 items-center gap-1 rounded-md border px-2 font-mono text-[10px] transition-colors",
+                    following
+                      ? "border-accent bg-accent/15 text-accent"
+                      : "border-transparent text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
+                  )}
+                >
+                  <MousePointer2 className="h-3 w-3" strokeWidth={1.85} aria-hidden="true" />
+                  <span className="hidden min-[380px]:inline">
+                    {following ? t("cat.stopFollow") : t("cat.followMe")}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => spawnBall(window.innerWidth * 0.48, 130)}
+                  aria-label={t("cat.tossBall")}
+                  title={t("cat.tossBall")}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-accent"
+                >
+                  <CircleDot className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+                </button>
+
+                <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-border" />
+
+                <button
+                  type="button"
+                  onClick={() => setChatFullscreen((v) => !v)}
+                  aria-label={chatFullscreen ? t("cat.restoreChat") : t("cat.expandChat")}
+                  title={chatFullscreen ? t("cat.restoreChat") : t("cat.expandChat")}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+                >
+                  {chatFullscreen ? (
+                    <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChatOpen(false);
+                    setChatFullscreen(false);
+                    setCompanionState(settings.mode === "roam" ? "AT_STATION" : "WALK_TO_STATION");
+                  }}
+                  aria-label={t("cat.closeChat")}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Dot-grid Message Stream */}
+            <div className="relative flex-1 overflow-y-auto bg-surface/70 p-3.5">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-35"
+                style={{
+                  backgroundImage: "radial-gradient(hsl(var(--border)) 1px, transparent 1px)",
+                  backgroundSize: "16px 16px",
+                }}
+              />
+              <div className="relative space-y-2.5 text-[12.5px] leading-relaxed">
+                {messages.map((msg, idx) => (
+                  <div
+                    key={idx}
+                    className={cn(
+                      "w-fit max-w-[85%] rounded-xl px-3 py-2 shadow-sm",
+                      msg.role === "user"
+                        ? "ml-auto rounded-tr-sm bg-accent text-accent-foreground rtl:ml-0 rtl:mr-auto rtl:rounded-tl-sm rtl:rounded-tr-xl"
+                        : "rounded-tl-sm border border-border bg-surface-elevated/95 text-foreground/90 rtl:rounded-tl-xl rtl:rounded-tr-sm"
+                    )}
+                  >
+                    {msg.text}
+                  </div>
+                ))}
+                {loading && (
+                  <div className="inline-flex items-center gap-2 rounded-xl rounded-tl-sm border border-border bg-surface-elevated/95 px-3 py-2 font-mono text-[11px] text-muted-foreground shadow-sm">
+                    <span className="flex gap-1" aria-hidden="true">
+                      <span className={cn("h-1.5 w-1.5 rounded-full bg-accent", !prefersReducedMotion && "animate-pulse")} />
+                      <span className={cn("h-1.5 w-1.5 rounded-full bg-accent/70", !prefersReducedMotion && "animate-pulse")} style={{ animationDelay: "150ms" }} />
+                      <span className={cn("h-1.5 w-1.5 rounded-full bg-warm/80", !prefersReducedMotion && "animate-pulse")} style={{ animationDelay: "300ms" }} />
+                    </span>
+                    <span>{t("cat.thinking")}</span>
+                  </div>
+                )}
+                <div ref={chatEndRef} />
+              </div>
+            </div>
+
+            {/* Single-row scrollable quick prompt chips */}
+            <div className="flex gap-1.5 overflow-x-auto border-t border-border/70 bg-surface-elevated/90 px-3 py-2">
+              {QUICK_PROMPT_KEYS.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => askQuestion(t(key))}
+                  className="shrink-0 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
+                >
+                  {t(key)}
+                </button>
+              ))}
+            </div>
+
+            {/* Composer */}
+            <form onSubmit={handleSubmit} className="border-t border-border bg-surface-elevated p-2.5">
+              <div className="flex items-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 py-1 transition-colors focus-within:border-accent">
+                <input
+                  ref={chatInputRef}
+                  type="text"
+                  value={input}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setInput(val);
+                    if (!loading) {
+                      if (typingTimerRef.current !== null) {
+                        window.clearTimeout(typingTimerRef.current);
+                        typingTimerRef.current = null;
+                      }
+                      if (val.trim()) {
+                        setChatPhaseSafe("observing");
+                        typingTimerRef.current = window.setTimeout(() => {
+                          if (chatPhaseRef.current === "observing") {
+                            setChatPhaseSafe("waiting");
+                          }
+                        }, 1600);
+                      } else if (chatPhaseRef.current === "observing") {
                         setChatPhaseSafe("waiting");
                       }
-                    }, 1600);
-                  } else if (chatPhaseRef.current === "observing") {
-                    setChatPhaseSafe("waiting");
-                  }
-                }
-              }}
-              placeholder={t("cat.placeholder")}
-              className="min-w-0 flex-1 rounded-ui border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              aria-label={t("cat.send")}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-ui bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-40"
-            >
-              <Send className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          </form>
+                    }
+                  }}
+                  placeholder={t("cat.placeholder")}
+                  className="min-w-0 flex-1 bg-transparent py-1 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  aria-label={t("cat.send")}
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-35"
+                >
+                  <Send className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

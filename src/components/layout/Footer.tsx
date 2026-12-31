@@ -16,7 +16,10 @@ import { profile } from "@/data/profile";
 import { skyScenes } from "@/data/sky-scenes";
 import { useAtmosphere } from "@/hooks/useAtmosphere";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { SkyDissolveEdge } from "@/components/sky/SkyDissolveEdge";
+import {
+  BOTTOM_DITHER_MASK_URI,
+  TOP_DITHER_MASK_URI,
+} from "@/components/sky/SkyDissolveEdge";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
 
@@ -85,12 +88,40 @@ export function Footer(): React.ReactElement {
 
   return (
     <footer id="contact" className="relative z-10 mt-16 w-full">
-      {/* Full-bleed pixel-art sky band with top & bottom pixel dissolves */}
+      {/* Full-bleed pixel-art sky band with alpha-masked top & bottom pixel dissolves */}
       <div
         data-pixel-surface="true"
         className="relative w-full overflow-hidden py-24 sm:py-28"
-        style={{ backgroundColor: scene.fallbackBg }}
       >
+        {/* Alpha-masked sky wrapper: dissolves into PageAtmosphere without blocking cursor light */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={{
+            WebkitMaskImage: `${TOP_DITHER_MASK_URI}, linear-gradient(#fff, #fff)`,
+            maskImage: `${TOP_DITHER_MASK_URI}, linear-gradient(#fff, #fff)`,
+            WebkitMaskPosition: "left top, left 54px",
+            maskPosition: "left top, left 54px",
+            WebkitMaskSize: "240px 54px, 100% calc(100% - 54px)",
+            maskSize: "240px 54px, 100% calc(100% - 54px)",
+            WebkitMaskRepeat: "repeat-x, no-repeat",
+            maskRepeat: "repeat-x, no-repeat",
+          }}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundColor: scene.fallbackBg,
+              WebkitMaskImage: `${BOTTOM_DITHER_MASK_URI}, linear-gradient(#fff, #fff)`,
+              maskImage: `${BOTTOM_DITHER_MASK_URI}, linear-gradient(#fff, #fff)`,
+              WebkitMaskPosition: "left bottom, left top",
+              maskPosition: "left bottom, left top",
+              WebkitMaskSize: "240px 54px, 100% calc(100% - 54px)",
+              maskSize: "240px 54px, 100% calc(100% - 54px)",
+              WebkitMaskRepeat: "repeat-x, no-repeat",
+              maskRepeat: "repeat-x, no-repeat",
+            }}
+          >
         {/* Sky Base Layer */}
         {baseSkyLayer && (
           <div
@@ -195,12 +226,8 @@ export function Footer(): React.ReactElement {
               "linear-gradient(180deg, hsl(var(--scrim) / 0.24) 0%, hsl(var(--scrim) / 0.14) 55%, hsl(var(--scrim) / 0.28) 100%)",
           }}
         />
-
-        {/* TOP inverted pixel dissolve edge */}
-        <SkyDissolveEdge className="bottom-auto top-0 rotate-180" />
-
-        {/* BOTTOM pixel dissolve edge */}
-        <SkyDissolveEdge />
+          </div>
+        </div>
 
         {/* Centered editorial content + floating Contact Preview card */}
         <div className="relative z-10 mx-auto max-w-editorial px-5 sm:px-8 lg:px-10">
@@ -277,9 +304,18 @@ export function Footer(): React.ReactElement {
                 </button>
               </div>
 
-              {/* Tab 1: Minimalist Email Composer Preview */}
-              {tab === "email" && (
-                <div className="space-y-3 p-4 sm:p-5">
+              {/* Fixed-height Grid Stack: prevents layout/height jump when switching tabs */}
+              <div className="grid">
+                {/* Tab 1: Minimalist Email Composer Preview */}
+                <div
+                  aria-hidden={tab !== "email"}
+                  className={cn(
+                    "col-start-1 row-start-1 space-y-3 p-4 transition-opacity duration-150 sm:p-5",
+                    tab === "email"
+                      ? "visible opacity-100"
+                      : "invisible pointer-events-none opacity-0"
+                  )}
+                >
                   <div className="divide-y divide-border/80 rounded-ui border border-border bg-background/60 text-xs">
                     <div className="flex items-center gap-3 px-3 py-2">
                       <span className="w-14 shrink-0 font-mono text-[11px] text-muted-foreground">
@@ -324,6 +360,7 @@ export function Footer(): React.ReactElement {
                     </span>
                     <a
                       href={mailtoHref}
+                      tabIndex={tab === "email" ? undefined : -1}
                       className="inline-flex h-8 items-center gap-1.5 rounded-ui bg-foreground px-3.5 text-xs font-medium text-background transition-opacity hover:opacity-90"
                     >
                       <span>{t("footer.preview.send")}</span>
@@ -331,15 +368,22 @@ export function Footer(): React.ReactElement {
                     </a>
                   </div>
                 </div>
-              )}
 
-              {/* Tab 2: Direct Links & CV */}
-              {tab === "links" && (
-                <div className="divide-y divide-border p-2 sm:p-3">
+                {/* Tab 2: Direct Links & CV */}
+                <div
+                  aria-hidden={tab !== "links"}
+                  className={cn(
+                    "col-start-1 row-start-1 flex flex-col justify-center divide-y divide-border p-2 transition-opacity duration-150 sm:p-3",
+                    tab === "links"
+                      ? "visible opacity-100"
+                      : "invisible pointer-events-none opacity-0"
+                  )}
+                >
                   <a
                     href={profile.links.github}
                     target="_blank"
                     rel="noopener noreferrer"
+                    tabIndex={tab === "links" ? undefined : -1}
                     className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
                   >
                     <div className="flex items-center gap-3">
@@ -360,6 +404,7 @@ export function Footer(): React.ReactElement {
                     href={profile.links.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
+                    tabIndex={tab === "links" ? undefined : -1}
                     className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
                   >
                     <div className="flex items-center gap-3">
@@ -379,6 +424,7 @@ export function Footer(): React.ReactElement {
                   <a
                     href={profile.cvPath}
                     download="Ahmed-El-Shazly-CV.pdf"
+                    tabIndex={tab === "links" ? undefined : -1}
                     className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
                   >
                     <div className="flex items-center gap-3">
@@ -395,11 +441,17 @@ export function Footer(): React.ReactElement {
                     <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
                   </a>
                 </div>
-              )}
 
-              {/* Tab 3: Calm Availability & Profile Snapshot */}
-              {tab === "availability" && (
-                <dl className="divide-y divide-border p-4 text-xs sm:p-5">
+                {/* Tab 3: Calm Availability & Profile Snapshot */}
+                <dl
+                  aria-hidden={tab !== "availability"}
+                  className={cn(
+                    "col-start-1 row-start-1 flex flex-col justify-center divide-y divide-border p-4 text-xs transition-opacity duration-150 sm:p-5",
+                    tab === "availability"
+                      ? "visible opacity-100"
+                      : "invisible pointer-events-none opacity-0"
+                  )}
+                >
                   <div className="flex items-center justify-between gap-4 py-2.5">
                     <dt className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
                       <MapPin className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
@@ -433,7 +485,7 @@ export function Footer(): React.ReactElement {
                     </dd>
                   </div>
                 </dl>
-              )}
+              </div>
             </div>
           </div>
         </div>

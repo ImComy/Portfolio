@@ -70,6 +70,66 @@ function buildDitherRects(): { x: number; y: number; w: number; h: number }[] {
 
 const DITHER_RECTS = buildDitherRects();
 
+function buildInvertedMaskRects(): { x: number; y: number; w: number; h: number }[] {
+  const rects: { x: number; y: number; w: number; h: number }[] = [];
+  const cols = TILE_W / PX;
+  const rows = TILE_H / PX;
+
+  for (let r = 0; r < rows; r++) {
+    const t = (rows - 1 - r) / (rows - 1);
+    const wave = (col: number): number =>
+      Math.sin((col / cols) * Math.PI * 2) * 0.08 +
+      Math.sin((col / cols) * Math.PI * 4 + 1.3) * 0.04;
+
+    if (r <= 1) {
+      rects.push({ x: 0, y: r * PX, w: TILE_W, h: PX });
+      continue;
+    }
+    if (r >= rows - 2) continue;
+
+    let runStart: number | null = null;
+    for (let c = 0; c < cols; c++) {
+      const probability = Math.pow(Math.max(0, t + wave(c)), 1.55);
+      const fill = hash2d(c, rows - 1 - r) < probability;
+
+      if (fill && runStart === null) {
+        runStart = c;
+      } else if (!fill && runStart !== null) {
+        rects.push({
+          x: runStart * PX,
+          y: r * PX,
+          w: (c - runStart) * PX,
+          h: PX,
+        });
+        runStart = null;
+      }
+    }
+
+    if (runStart !== null) {
+      rects.push({
+        x: runStart * PX,
+        y: r * PX,
+        w: (cols - runStart) * PX,
+        h: PX,
+      });
+    }
+  }
+
+  return rects;
+}
+
+function rectsToMaskDataUri(rects: { x: number; y: number; w: number; h: number }[]): string {
+  const body = rects
+    .map((r) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff"/>`)
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE_W}" height="${TILE_H}" shape-rendering="crispEdges">${body}</svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+}
+
+/** Alpha CSS masks so sky bands dissolve into PageAtmosphere without blocking cursor light. */
+export const TOP_DITHER_MASK_URI = rectsToMaskDataUri(DITHER_RECTS);
+export const BOTTOM_DITHER_MASK_URI = rectsToMaskDataUri(buildInvertedMaskRects());
+
 export function SkyDissolveEdge({ className }: SkyDissolveEdgeProps): React.ReactElement {
   return (
     <div

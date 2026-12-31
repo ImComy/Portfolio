@@ -216,6 +216,20 @@ html[lang="ar"] body {
   html[data-autoscroll="se"] * {
     cursor: url("/cursors/scroll-nw.png") 16 16, nwse-resize !important;
   }
+
+  /* Custom pixel-pack resize cursors for resizable dialogs */
+  .cursor-resize-ns {
+    cursor: url("/cursors/scroll-ns.png") 15 8, ns-resize;
+  }
+  .cursor-resize-ew {
+    cursor: url("/cursors/scroll-e.png") 23 14, ew-resize;
+  }
+  .cursor-resize-nesw {
+    cursor: url("/cursors/scroll-ne.png") 16 16, nesw-resize;
+  }
+  .cursor-resize-nwse {
+    cursor: url("/cursors/scroll-nw.png") 16 16, nwse-resize;
+  }
 }
 
 /* One-way pixel bleed helpers: strictly for atmosphere & companion sprites */

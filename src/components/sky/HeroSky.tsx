@@ -5,7 +5,7 @@ import { skyScenes } from "@/data/sky-scenes";
 import { type SkySceneId, type WeatherState } from "@/types/sky";
 import { useAtmosphere } from "@/hooks/useAtmosphere";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { SkyDissolveEdge } from "@/components/sky/SkyDissolveEdge";
+import { BOTTOM_DITHER_MASK_URI } from "@/components/sky/SkyDissolveEdge";
 import { WeatherOverlay } from "@/components/sky/WeatherOverlay";
 import { CelestialRays } from "@/components/sky/CelestialRays";
 import { cn } from "@/lib/cn";
@@ -161,12 +161,27 @@ export function HeroSky({
       )}
       style={
         {
-          backgroundColor: ready ? activeScene.fallbackBg : "hsl(var(--background))",
           "--px": "0",
           "--py": "0",
         } as React.CSSProperties
       }
     >
+      {/* Alpha-masked sky backdrop so bottom pixel dissolve reveals PageAtmosphere seamlessly */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{
+          backgroundColor: ready ? activeScene.fallbackBg : "hsl(var(--background))",
+          WebkitMaskImage: `${BOTTOM_DITHER_MASK_URI}, linear-gradient(#fff, #fff)`,
+          maskImage: `${BOTTOM_DITHER_MASK_URI}, linear-gradient(#fff, #fff)`,
+          WebkitMaskPosition: "left bottom, left top",
+          maskPosition: "left bottom, left top",
+          WebkitMaskSize: "240px 54px, 100% calc(100% - 54px)",
+          maskSize: "240px 54px, 100% calc(100% - 54px)",
+          WebkitMaskRepeat: "repeat-x, no-repeat",
+          maskRepeat: "repeat-x, no-repeat",
+        }}
+      >
       {/* Layer 0: Full-height sky gradient (waits until theme + overrides hydrate — zero dark-on-light flash) */}
       {ready && baseSkyLayer && (
         <div
@@ -320,6 +335,7 @@ export function HeroSky({
         className="pointer-events-none absolute inset-x-0 top-0 h-64"
         style={{ background: activeScene.scrimGradient }}
       />
+      </div>
 
       {/* Foreground hero header anchored in the clear upper-left sky pocket */}
       {children && (
@@ -327,9 +343,6 @@ export function HeroSky({
           {children}
         </div>
       )}
-
-      {/* Fine organic pixel dissolve into page surface */}
-      <SkyDissolveEdge />
     </section>
   );
 }

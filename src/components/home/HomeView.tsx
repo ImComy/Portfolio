@@ -59,16 +59,6 @@ export function HomeView(): React.ReactElement {
         </div>
       </HeroSky>
 
-      {/* Soft transition veil directly under HeroSky so nothing hard-cuts below the pixel dissolve */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative z-10 -mb-24 h-24 w-full"
-        style={{
-          background:
-            "linear-gradient(180deg, hsl(var(--background)) 0%, transparent 100%)",
-        }}
-      />
-
       <div className="relative z-10">
         {/* Non-sticky, section-anchored radial gradients (NO overflow-hidden, NO blur clipping — mathematically zero sharp edges) */}
         <div

@@ -108,10 +108,10 @@ Loaded via `next/font/google` for zero layout shift and automatic subsetting.
   - `weather?: "clear" | "rain" | "snow" | "fog"` — overlay layer slot driven by canvas/CSS particles.
   - `scene?: "day" | "night" | "dawn" | "dusk"` — backed by `src/data/sky-scenes.ts` so `background 2` (dawn) and `background 3` (dusk) can be enabled with a single config flag.
 
-### Bottom Dissolve Divider (`<SkyDissolveEdge />`)
-- Seamless stepped-pixel transition at the bottom edge of `<HeroSky />` into `hsl(var(--background))`.
+### Pixel Dissolve Dividers (`SkyDissolveEdge` / Alpha Masks)
+- Seamless stepped-pixel transitions at the bottom edge of `<HeroSky />` and the top/bottom edges of `<Footer />` into the page atmosphere.
 - Rendered with **fine `3px` micro-pixels** (`shape-rendering="crispEdges"`) using a deterministic hash + eased wave density ramp over a wide `240×54` tile so the edge feels organic rather than blocky or repetitive.
-- Because it uses `currentColor` / `hsl(var(--background))`, switching Light ↔ Dark mode updates the dissolve seam instantaneously with zero edge fringing or extra asset files.
+- **Alpha-mask rule (zero sharp seams):** Always apply `TOP_DITHER_MASK_URI` / `BOTTOM_DITHER_MASK_URI` as true alpha CSS `maskImage` / `WebkitMaskImage` on the sky backdrop wrapper (including `fallbackBg`), and **never** paint opaque `hsl(var(--background))` overlays or opaque transition veils at sky boundaries. Opaque overlays block `<PageAtmosphere />`'s `z-0` cursor glow and floating stars, causing a sharp horizontal cut whenever the cursor light crosses the edge.
 
 ---
 
@@ -161,6 +161,6 @@ The **entire page** should feel like a calm, continuous extension of the active 
    - **Night + `rain`/`cloudy`/`fog`:** Muted slate-indigo storm-calm pools with dimmed stars and zero warm glow.
 4. **Anchored light & zero seam cuts:**
    - **Never** shift light beams or window glows on pointer hover in a way that offsets them from rounded card frames or container edges—keep directional rays calmly anchored (opacity breathing only).
-   - **Never** slice a broad fixed beam directly underneath `<HeroSky />`. Place broad section light pools **inside** the scrollable document flow with a top-edge fade mask (`linear-gradient(180deg, transparent 0%, black 240px, black 100%)`) so the dissolve transition into the page is completely seamless.
+   - **Never** slice a broad fixed beam or place an opaque `hsl(var(--background))` transition veil directly underneath `<HeroSky />` or around `<Footer />`. Place broad section light pools **inside** the scrollable document flow with a top-edge fade mask (`linear-gradient(180deg, transparent 0%, black 240px, black 100%)`), and use alpha `maskImage` pixel dissolves on sky backdrops so `<PageAtmosphere />` cursor glow and particles flow across every boundary with zero sharp edges.
 
 
