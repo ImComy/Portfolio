@@ -40,6 +40,7 @@ export const CAT_ANIMS: Record<CatAnimKey, { row: number; frames: number; fps: n
   pawLeft: { row: 46, frames: 7, fps: 11 },
   pawRight: { row: 47, frames: 7, fps: 11 },
   beg: { row: 52, frames: 4, fps: 7 },
+  dance: { row: 52, frames: 4, fps: 7 },
 };
 
 /**

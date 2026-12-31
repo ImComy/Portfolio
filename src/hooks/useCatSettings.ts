@@ -26,7 +26,9 @@ export type CatCommand =
   | { type: "OPEN_CHAT" }
   | { type: "TOGGLE_FOLLOW" }
   | { type: "PET" }
-  | { type: "BELLY" };
+  | { type: "BELLY" }
+  | { type: "MUSIC_PLAY" }
+  | { type: "MUSIC_PAUSE" };
 
 const DEFAULT_SETTINGS: CatSettings = {
   mode: "roam",

@@ -151,6 +151,10 @@ export function PixelCat(): React.ReactElement {
   const nextRoamAtRef = useRef<number>(0);
   const pawCooldownRef = useRef<number>(0);
   const tempAnimRef = useRef<{ name: CatAnimKey; until: number } | null>(null);
+  const musicPlayingRef = useRef<boolean>(false);
+  const musicDanceUntilRef = useRef<number>(0);
+  const musicDisappointedUntilRef = useRef<number>(0);
+  const nextMusicDanceAtRef = useRef<number>(0);
   const chatInputRef = useRef<HTMLInputElement>(null);
 
   const showBubble = useCallback(
@@ -389,6 +393,23 @@ export function PixelCat(): React.ReactElement {
         triggerPet();
       } else if (cmd.type === "BELLY") {
         triggerBelly();
+      } else if (cmd.type === "MUSIC_PLAY") {
+        if (settingsRef.current.mode === "off") return;
+        const now = performance.now();
+        musicPlayingRef.current = true;
+        musicDisappointedUntilRef.current = 0;
+        musicDanceUntilRef.current = now + 3400;
+        nextMusicDanceAtRef.current = now + 15000 + Math.random() * 9000;
+        setMood("playful");
+        showBubble("♪~", "accent", 1800);
+      } else if (cmd.type === "MUSIC_PAUSE") {
+        if (settingsRef.current.mode === "off") return;
+        const now = performance.now();
+        musicPlayingRef.current = false;
+        musicDanceUntilRef.current = 0;
+        musicDisappointedUntilRef.current = now + 2000;
+        setMood("sleepy");
+        showBubble("...", "muted", 1600);
       }
     });
   }, [
@@ -698,6 +719,35 @@ export function PixelCat(): React.ReactElement {
             return;
           }
           tempAnimRef.current = null;
+        }
+
+        // 4b. Instant music dance (custom hip-shimmy + hands-up pixel sprite) or pause disappointment (sad -> meow)
+        if (now < musicDanceUntilRef.current) {
+          setAnimSafe("dance");
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        if (now < musicDisappointedUntilRef.current) {
+          const remaining = musicDisappointedUntilRef.current - now;
+          setAnimSafe(remaining > 750 ? "sad" : "meow");
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+
+        // Occasional spontaneous dance while music continues playing
+        if (
+          musicPlayingRef.current &&
+          curSettings.mode !== "nap" &&
+          curState === "AT_STATION" &&
+          curSettings.animOverride === "auto" &&
+          now > nextMusicDanceAtRef.current
+        ) {
+          musicDanceUntilRef.current = now + 2600;
+          nextMusicDanceAtRef.current = now + 16000 + Math.random() * 10000;
+          showBubble("♪", "accent", 1200);
+          rafId = window.requestAnimationFrame(loop);
+          return;
         }
 
         // 5. Explicit animation override from Debug Menu
@@ -1173,10 +1223,14 @@ export function PixelCat(): React.ReactElement {
               height: `${CAT_CELL_DRAW}px`,
               touchAction: "none",
               WebkitTouchCallout: "none",
-              backgroundImage: "url(/cat/sprite.png)",
-              backgroundSize: `${CAT_SHEET_DRAW_W}px ${CAT_SHEET_DRAW_H}px`,
-              backgroundPosition: `${bgPosX}px ${bgPosY}px`,
-              backgroundRepeat: "no-repeat",
+              ...(anim === "dance"
+                ? {}
+                : {
+                    backgroundImage: "url(/cat/sprite.png)",
+                    backgroundSize: `${CAT_SHEET_DRAW_W}px ${CAT_SHEET_DRAW_H}px`,
+                    backgroundPosition: `${bgPosX}px ${bgPosY}px`,
+                    backgroundRepeat: "no-repeat",
+                  }),
               transform: `rotate(${(
                 tilt +
                 (chatOpen && chatPhase === "observing"
@@ -1191,7 +1245,39 @@ export function PixelCat(): React.ReactElement {
               }`,
               transformOrigin: "50% 20%",
             }}
-          />
+          >
+            {anim === "dance" && (
+              <>
+                {/* Upper half (head + raised paws from sprite.png row 52) */}
+                <span
+                  aria-hidden="true"
+                  className="pixel-art pointer-events-none absolute inset-0 block"
+                  style={{
+                    backgroundImage: "url(/cat/sprite.png)",
+                    backgroundSize: `${CAT_SHEET_DRAW_W}px ${CAT_SHEET_DRAW_H}px`,
+                    backgroundPosition: `${bgPosX}px ${bgPosY}px`,
+                    backgroundRepeat: "no-repeat",
+                    clipPath: "inset(0 0 42% 0)",
+                  }}
+                />
+                {/* Lower half (hips + hind legs + tail shimmying left/right) */}
+                <span
+                  aria-hidden="true"
+                  className="pixel-art pointer-events-none absolute inset-0 block"
+                  style={{
+                    backgroundImage: "url(/cat/sprite.png)",
+                    backgroundSize: `${CAT_SHEET_DRAW_W}px ${CAT_SHEET_DRAW_H}px`,
+                    backgroundPosition: `${bgPosX}px ${bgPosY}px`,
+                    backgroundRepeat: "no-repeat",
+                    clipPath: "inset(58% 0 0 0)",
+                    transform: prefersReducedMotion
+                      ? undefined
+                      : `translateX(${[-2, 0, 2, 0][frame % 4]}px)`,
+                  }}
+                />
+              </>
+            )}
+          </button>
         </div>
       )}
 

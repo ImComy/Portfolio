@@ -30,7 +30,8 @@ export type CatAnimKey =
   | "sad"
   | "pawRight"
   | "pawLeft"
-  | "beg";
+  | "beg"
+  | "dance";
 
 export type CatAnimOverride =
   | "auto"

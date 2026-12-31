@@ -411,6 +411,7 @@
     "shuffle": "Toggle shuffle",
     "seek": "Seek playback position",
     "volume": "Vol",
+    "openYoutube": "YouTube",
     "close": "Close music player",
     "stubNote": "Calm curated playlist from Ahmed's library.",
     "openMuted": "Open music player (paused)",
