@@ -203,7 +203,10 @@
     }
   },
   "stackSection": {
-    "hint": "Select a folio · Drag 3D stage & zoom to inspect",
+    "hint": "Hover or tap any tool or project to trace connections",
+    "toolsHeading": "Core Stack",
+    "projectsHeading": "Shipped Proof",
+    "connectedCount": "{count} connected",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "resetView": "Reset view",
