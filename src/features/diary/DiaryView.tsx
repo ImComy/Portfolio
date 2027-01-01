@@ -8,15 +8,11 @@ import { useI18n } from "@/components/layout/LocaleProvider";
 import { profile } from "@/data/profile";
 
 const ENTRY_KEYS = [
-  "studysync",
-  "subany",
-  "cipher",
-  "donation",
-  "gymrat",
-  "ttt",
+  "highSeas",
+  "highSchool",
+  "university",
   "modaresy",
-  "mot7km",
-  "scu",
+  "now",
 ] as const;
 
 export function DiaryView(): React.ReactElement {
@@ -57,12 +53,16 @@ export function DiaryView(): React.ReactElement {
               <p className="font-mono text-xs tabular-nums text-muted-foreground">
                 {t(`diary.entries.${key}.date`)}
               </p>
-              <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              <h2 className="font-serif text-lg font-medium tracking-tight text-foreground sm:text-xl">
                 {t(`diary.entries.${key}.title`)}
               </h2>
-              <p className="max-w-prose text-sm leading-[1.7] text-muted-foreground sm:text-[15px]">
-                {t(`diary.entries.${key}.body`)}
-              </p>
+              <div className="max-w-prose space-y-3 text-sm leading-[1.75] text-muted-foreground sm:text-[15px]">
+                {t(`diary.entries.${key}.body`)
+                  .split("\n\n")
+                  .map((para, idx) => (
+                    <p key={idx}>{para}</p>
+                  ))}
+              </div>
             </div>
           </li>
         ))}

@@ -172,50 +172,30 @@
     "closing": "Want to build something together or talk about a role?",
     "closingCta": "Download CV",
     "entries": {
-      "scu": {
-        "date": "2023",
-        "title": "Started B.Sc. in Computer Science",
-        "body": "Began studying Computer Science at Suez Canal University in Ismailia, focusing on fundamentals — data structures, algorithms, databases, and systems — while learning modern web development hands-on."
+      "highSeas": {
+        "date": "2013",
+        "title": "Sailing the High Seas",
+        "body": "It all started around 2013 when I was just a kid at Amoun Private Schools in Ismailia. Maybe it was a bad habit of mine, but since little me couldn't afford games or apps, I used to sail the high seas and download pirated software. Of course, I got hacked a lot, like A LOT.\n\nEventually, my laptop had so many viruses and errors that I only had two options: adapt, or fail and just quit using it altogether. I was honestly the lazy kind back then, so I only chose to adapt because I didn't want to stop playing my games. That's when I discovered my passion for computers and tech.\n\nI really liked those little tutorials on how to fix random things in Windows. I couldn't figure out how people even figured that stuff out, so I started digging around, searching and posting on forums, and even uploading my own little error-fix tutorials on YouTube. They used to get thousands of views back in the day. To back that up, I learned random fundamentals like HTML, CSS, and Python. It was only natural that my English grew with me too, to the point where it became a natural language for me and I even spoke it daily with my family. At that moment, I could imagine exactly how my future self would end up and what I was going to do when I grew up."
       },
-      "mot7km": {
-        "date": "May 2024",
-        "title": "Joined Mot7km as Frontend Developer & UI/UX Designer",
-        "body": "Started translating Figma design systems into responsive, accessible production interfaces — learning how tight design-to-code discipline prevents UI drift as products grow."
+      "highSchool": {
+        "date": "High School",
+        "title": "High School and the German Detour",
+        "body": "When I grew up and finally got into high school, I picked German as my second foreign language. I honestly only picked it because I liked a lot of German figures like Hans Zimmer and C418, I had German friends, and it was the closest one to English.\n\nAnd it really was. In my first year of high school, I already finished the entire high school German curriculum just because I was so interested in it and had a dream of traveling to Germany one day. That momentum helped me thrive academically in my other subjects too, which got me into the field I wanted at university."
+      },
+      "university": {
+        "date": "University",
+        "title": "Breaking Out of My Shell",
+        "body": "I finally got into university and into the Computer Science program, which was the field I had always dreamed of as a kid. When I first stepped foot there, I thought, \"That's it, I finally did it. I can rest, life is over, I won.\" Little did I know, that was only the beginning of a very long four years, and of life in general.\n\nStill, my first year of university was easily the most fun. I finally stopped being a shut-in and started meeting people, discovering places, and doing activities. Even attending classes was fun. I really enjoyed the physics labs with their alien-looking devices, and the computer and programming labs I had always dreamed of. With the stress of high school finally over, I had the freedom to do what I wanted when I wanted.\n\nBecause of all that, I thrived academically too, but I knew academics alone wouldn't cut it for my major. Computer Science is all about self-studying, and I realized that early on. I decided to pick a track and chose frontend development. Little did I know how big of an impact that would have. I almost finished the entire track in my first year, and even decided to learn extra quirky stuff for my classmates back then, like Linux and systems development. I built a ton of personal projects that benefited me before anyone else, and finally saw my skills paying off. I was so happy and proud of what I was doing, especially after I finished the full MERN stack course online from Mahara-Tech and became a software developer."
       },
       "modaresy": {
-        "date": "May 2024",
-        "title": "Led frontend at Modaresy & won 3rd place at Creativa",
-        "body": "Took ownership of frontend architecture for a student tutoring startup — auth, video tutor profiles, WhatsApp hand-off, and modular REST integrations. Our team placed 3rd and won 15,000 EGP at the Creativa Ismailia Hackathon."
+        "date": "2024 – Early 2026",
+        "title": "The Rise and Crazy Fall of Modaresy",
+        "body": "By that time, I knew I could do a lot more than just personal projects since I was a full-stack developer and could take a project from zero to production. Then my friend called me. Since we were still early into college and not many people had picked their track yet, I was the only developer he knew. He told me he had a startup idea. It felt like a sign from the heavens, so I knew I had to get into it, and I was right.\n\nThat startup was Modaresy. Usually I wouldn't make a section like this about a technical experience, but Modaresy was way more than that. It was a full life experience, complete with its own crazy fall.\n\nWe somehow built the website and the app, collected a ton of tutors, and even participated in hackathons AND WON!! The idea and implementation were really impressive for their time coming from second-year students, especially since AI was nowhere near as good as it is now. Our four-person team pulled it off completely on our own.\n\nSince nothing lasts forever, Modaresy's time was cut short, and the way it fell was genuinely crazy. We didn't have the database backed up locally, and in early 2026 during the US-Iran war, Iran attacked the servers in Bahrain where our MongoDB database was hosted. All of our data was permanently lost. That was the first bad sign that we should let go, so we sadly did, and everyone went their own way. Still, Modaresy stayed in our hearts. It gave me so much experience and taught me things that most people relying on AI today could never learn that easily."
       },
-      "ttt": {
-        "date": "Aug 2024",
-        "title": "Shipped Special Tic-Tac-Toe",
-        "body": "Built a real-time multiplayer React + Node.js/Express game with authentication and chat to sharpen my state synchronization and backend API instincts."
-      },
-      "gymrat": {
-        "date": "Jan 2025",
-        "title": "Built GymRat",
-        "body": "Focused on responsive layout craft and clean TypeScript ergonomics in a Next.js fitness tracking interface."
-      },
-      "donation": {
-        "date": "Dec 2025 – Feb 2026",
-        "title": "Collaborated on Donation Management System",
-        "body": "Stepped deeper into relational backend architecture with .NET, SQL Server, and REST APIs in a team repository."
-      },
-      "cipher": {
-        "date": "Jul – Aug 2026",
-        "title": "Released Classic Cipher Tool (PWA)",
-        "body": "Built an offline-capable cryptography analysis PWA using vite-plugin-pwa and IndexedDB so it stays fast and reliable with zero network dependency."
-      },
-      "subany": {
-        "date": "Sep – Oct 2026",
-        "title": "Launched SubAny (Open Source)",
-        "body": "Created a WXT browser extension that dynamically locates, tracks, and parses subtitles across arbitrary websites instead of hardcoding a single video player."
-      },
-      "studysync": {
-        "date": "Ongoing",
-        "title": "Building StudySync (Graduation Project)",
-        "body": "Architecting my senior capstone: a university management system bringing schedules, assignments, and AI-assisted academic workflows into one calm workspace."
+      "now": {
+        "date": "Now",
+        "title": "Where I Am Now",
+        "body": "Moving on to the current moment, I'm a fourth-year Computer Science student with a lot of real experience under my belt. Looking back, it's wild to think all of this started because I was too stubborn to let viruses stop me from playing games, and now I'm out here building full-stack products from scratch. Whatever comes next, I know I'll figure it out."
       }
     }
   },
