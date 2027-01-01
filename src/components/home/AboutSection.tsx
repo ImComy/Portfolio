@@ -143,7 +143,7 @@ export function AboutSection(): React.ReactElement {
             <a
               href={profile.links.github}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
               aria-label={t("about.github")}
               title={t("about.github")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
@@ -153,7 +153,7 @@ export function AboutSection(): React.ReactElement {
             <a
               href={profile.links.linkedin}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
               aria-label={t("about.linkedin")}
               title={t("about.linkedin")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"

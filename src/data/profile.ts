@@ -22,10 +22,18 @@ export interface ProfileData {
   education: string;
   bio: string;
   email: string;
+  phone: string;
   cvPath: string;
   links: {
     github: string;
     linkedin: string;
+    facebook: string;
+    instagram: string;
+    discord: string;
+    telegram: string;
+    whatsapp: string;
+    codeforces: string;
+    leetcode: string;
   };
   experience: ExperienceEntry[];
   languages: { name: string; level: string }[];
@@ -42,10 +50,18 @@ export const profile: ProfileData = {
   education: "B.Sc. Computer Science, Suez Canal University (2023–2027)",
   bio: "I design and build clean, reliable web applications, browser extensions, and offline-first tools. Currently studying Computer Science at Suez Canal University and shipping frontend systems at Mot7km and Modaresy.",
   email: "ahmedcomy74@gmail.com",
+  phone: "+20 103 013 7541",
   cvPath: "/Ahmed-CV.pdf",
   links: {
     github: "https://github.com/ImComy",
-    linkedin: "https://linkedin.com/in/ahmed-elshazly",
+    linkedin: "https://www.linkedin.com/in/ahmedelshazly74/",
+    facebook: "https://www.facebook.com/ImComy/",
+    instagram: "https://www.instagram.com/im_comy/",
+    discord: "https://discord.com/users/713394083179135026",
+    telegram: "https://t.me/ImComy",
+    whatsapp: "https://wa.me/201030137541",
+    codeforces: "https://codeforces.com/profile/Im_Comy",
+    leetcode: "https://leetcode.com/u/ImComy/",
   },
   experience: [
     {

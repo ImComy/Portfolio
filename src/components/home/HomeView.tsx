@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { HeroSky } from "@/components/sky/HeroSky";
 import { AboutSection } from "@/components/home/AboutSection";
 import { WorkShowcaseSection } from "@/components/home/WorkShowcaseSection";
@@ -22,8 +22,17 @@ export function HomeView(): React.ReactElement {
     <>
       <HeroSky>
         <div className="max-w-md space-y-3.5 text-scrim-foreground">
-          <p className="font-mono text-xs tracking-wide text-scrim-foreground/85">
-            {profile.location} · {profile.handle}
+          <p className="inline-flex flex-wrap items-center gap-1.5 font-mono text-xs tracking-wide text-scrim-foreground/90">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span>{t("hero.buildingAt")}</span>
+            <Link
+              href="/partnerships/mot7km"
+              className="font-medium text-scrim-foreground underline decoration-accent/70 underline-offset-4 transition-colors hover:text-accent"
+            >
+              Mot7km
+            </Link>
+            <span aria-hidden="true">·</span>
+            <span>{t("hero.openTo")}</span>
           </p>
           <h1
             className="font-serif text-[clamp(2.25rem,4.8vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.025em] text-scrim-foreground"
@@ -40,21 +49,18 @@ export function HomeView(): React.ReactElement {
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <Link
-              href="/projects"
+              href="/#work-heading"
               className="inline-flex items-center gap-1.5 rounded-ui bg-scrim-foreground px-3.5 py-1.5 text-xs font-medium text-scrim transition-opacity hover:opacity-90 sm:text-sm"
             >
-              <span>{t("hero.selectedWork")}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("hero.exploreWork")}</span>
+              <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             </Link>
-            <a
-              href={profile.cvPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-ui border border-scrim-foreground/30 bg-scrim/25 px-3.5 py-1.5 text-xs font-medium text-scrim-foreground backdrop-blur-[2px] transition-colors hover:bg-scrim/35 sm:text-sm"
+            <Link
+              href="/#contact"
+              className="inline-flex items-center gap-1.5 rounded-ui border border-scrim-foreground/30 bg-scrim/25 px-3.5 py-1.5 text-xs font-medium text-scrim-foreground backdrop-blur-[2px] transition-colors hover:bg-scrim/35 sm:text-sm"
             >
-              <span>{t("hero.resume")}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-80 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
-            </a>
+              <span>{t("hero.contact")}</span>
+            </Link>
           </div>
         </div>
       </HeroSky>

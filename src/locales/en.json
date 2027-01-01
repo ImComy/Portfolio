@@ -19,7 +19,12 @@
     "toDark": "Switch to dark mode"
   },
   "hero": {
-    "roleLine": "MERN Stack Developer & UI/UX Designer building clean web apps, browser extensions, and offline-first tools.",
+    "buildingAt": "Building at",
+    "openTo": "Open to opportunities",
+    "status": "Building at Mot7km · Open to opportunities",
+    "roleLine": "Designing calm interfaces and shipping full-stack products from scratch.",
+    "exploreWork": "Explore work",
+    "contact": "Get in touch",
     "selectedWork": "Selected work",
     "resume": "Resume"
   },

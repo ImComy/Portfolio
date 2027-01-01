@@ -385,7 +385,7 @@ export function Footer(): React.ReactElement {
                   <a
                     href={profile.links.github}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener noreferrer me"
                     tabIndex={tab === "links" ? undefined : -1}
                     className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
                   >
@@ -406,7 +406,7 @@ export function Footer(): React.ReactElement {
                   <a
                     href={profile.links.linkedin}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener noreferrer me"
                     tabIndex={tab === "links" ? undefined : -1}
                     className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
                   >
@@ -417,12 +417,37 @@ export function Footer(): React.ReactElement {
                           {t("footer.linkedin")}
                         </div>
                         <div className="font-mono text-[11px] text-muted-foreground">
-                          linkedin.com/in/ahmed-elshazly
+                          linkedin.com/in/ahmedelshazly74
                         </div>
                       </div>
                     </div>
                     <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
                   </a>
+
+                  <div className="flex flex-wrap items-center gap-1.5 px-3 py-2.5">
+                    {[
+                      { label: "WhatsApp", href: profile.links.whatsapp, me: true },
+                      { label: "Telegram", href: profile.links.telegram, me: true },
+                      { label: profile.phone, href: "tel:+201030137541", me: false },
+                      { label: "Codeforces", href: profile.links.codeforces, me: true },
+                      { label: "LeetCode", href: profile.links.leetcode, me: true },
+                      { label: "Instagram", href: profile.links.instagram, me: true },
+                      { label: "Facebook", href: profile.links.facebook, me: true },
+                      { label: "Discord", href: profile.links.discord, me: true },
+                    ].map((s) => (
+                      <a
+                        key={s.label}
+                        href={s.href}
+                        target={s.href.startsWith("tel:") ? undefined : "_blank"}
+                        rel={s.href.startsWith("tel:") ? undefined : s.me ? "noopener noreferrer me" : "noopener noreferrer"}
+                        tabIndex={tab === "links" ? undefined : -1}
+                        className="inline-flex items-center gap-1 rounded-ui border border-border bg-surface px-2 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
+                      >
+                        <span>{s.label}</span>
+                        <ArrowUpRight className="h-2.5 w-2.5 rtl:-scale-x-100" strokeWidth={1.8} />
+                      </a>
+                    ))}
+                  </div>
 
                   <a
                     href={profile.cvPath}

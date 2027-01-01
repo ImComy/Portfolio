@@ -19,6 +19,7 @@ export function buildPersonJsonLd(): Record<string, unknown> {
         url: profile.siteUrl,
         image: `${profile.siteUrl}/pfp.png`,
         email: `mailto:${profile.email}`,
+        telephone: "+201030137541",
         jobTitle: "MERN Stack Developer & UI/UX Designer",
         description: profile.bio,
         address: {
@@ -30,7 +31,17 @@ export function buildPersonJsonLd(): Record<string, unknown> {
           "@type": "CollegeOrUniversity",
           name: "Suez Canal University",
         },
-        sameAs: [profile.links.github, profile.links.linkedin],
+        sameAs: [
+          profile.links.github,
+          profile.links.linkedin,
+          profile.links.facebook,
+          profile.links.instagram,
+          profile.links.discord,
+          profile.links.telegram,
+          profile.links.whatsapp,
+          profile.links.codeforces,
+          profile.links.leetcode,
+        ],
         knowsLanguage: profile.languages.map((lang) => lang.name),
         knowsAbout: [
           "React",
