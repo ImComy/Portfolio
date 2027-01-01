@@ -186,7 +186,7 @@ export function SiteLoader(): React.ReactElement | null {
       <div className="flex w-full max-w-xs flex-col items-center space-y-5 text-center">
         <div className="space-y-1.5">
           <p className="font-serif text-2xl font-medium tracking-tight text-foreground">
-            imcomy.dev
+            Comy
           </p>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
             {t(`loader.stages.${bootStage}`)}

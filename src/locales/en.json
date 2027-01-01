@@ -226,9 +226,9 @@
         "subtitle": "Component systems, type-safe state, and accessible UIs.",
         "tools": {
           "react": { "name": "React", "note": "Modaresy, Mot7km, Classic Cipher Tool & StudySync" },
-          "nextjs": { "name": "Next.js", "note": "imcomy.dev, StudySync & GymRat (App Router & RSC)" },
+          "nextjs": { "name": "Next.js", "note": "Comy, StudySync & GymRat (App Router & RSC)" },
           "typescript": { "name": "TypeScript", "note": "Strict-mode apps, WXT extensions & shared API types" },
-          "tailwind": { "name": "Tailwind CSS", "note": "Token-driven design systems across Mot7km & imcomy.dev" }
+          "tailwind": { "name": "Tailwind CSS", "note": "Token-driven design systems across Mot7km & Comy" }
         }
       },
       "backend": {

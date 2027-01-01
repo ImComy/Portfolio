@@ -3,11 +3,13 @@ import { profile } from "@/data/profile";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+      },
+    ],
+    host: profile.siteUrl,
     sitemap: `${profile.siteUrl}/sitemap.xml`,
   };
 }
-

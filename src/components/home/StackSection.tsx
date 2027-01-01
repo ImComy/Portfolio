@@ -161,7 +161,7 @@ const PROJECTS: ProjectNode[] = [
   { id: "donation", title: "Donation Mgmt", subtitle: ".NET & SQL Server", href: "/projects", logo: "/projects/logos/donation-management-system.svg" },
   { id: "gymrat", title: "GymRat", subtitle: "Next.js Fitness UI", href: "/projects", logo: "/projects/logos/gymrat.svg" },
   { id: "ttt", title: "Special Tic-Tac-Toe", subtitle: "Multiplayer MERN", href: "/projects", logo: "/projects/logos/special-tic-tac-toe.svg" },
-  { id: "imcomy", title: "imcomy.dev", subtitle: "Portfolio · Next.js", href: "/#about-heading", logo: "/pfp.png" },
+  { id: "imcomy", title: "Comy", subtitle: "Portfolio · Next.js", href: "/#about-heading", logo: "/pfp.png" },
 ];
 
 interface EdgeCoord {

@@ -226,9 +226,9 @@
         "subtitle": "أنظمة المكونات، وإدارة الحالة، وتجربة مستخدم سلسة.",
         "tools": {
           "react": { "name": "React", "note": "Modaresy وMot7km وأداة التشفير الكلاسيكي وStudySync" },
-          "nextjs": { "name": "Next.js", "note": "imcomy.dev وStudySync وGymRat (App Router وRSC)" },
+          "nextjs": { "name": "Next.js", "note": "Comy وStudySync وGymRat (App Router وRSC)" },
           "typescript": { "name": "TypeScript", "note": "تطبيقات صارمة بالأنواع وإضافات WXT وربط الـ API" },
-          "tailwind": { "name": "Tailwind CSS", "note": "أنظمة تصميم متماسكة في Mot7km وimcomy.dev" }
+          "tailwind": { "name": "Tailwind CSS", "note": "أنظمة تصميم متماسكة في Mot7km وComy" }
         }
       },
       "backend": {
