@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, FileText } from "lucide-react";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { Divider } from "@/components/ui/Divider";
+import { DetailMetricsBar } from "@/components/ui/DetailMetricsBar";
 import { Tag } from "@/components/ui/Tag";
 import { type CertificationEntry } from "@/data/certifications";
 
@@ -95,6 +96,19 @@ export function CertificationDetailView({
           />
         </div>
       )}
+
+      <DetailMetricsBar
+        metrics={[
+          { label: t("certifications.metrics.issuer"), value: certification.issuer },
+          { label: t("certifications.metrics.duration"), value: certification.duration },
+          {
+            label: t("certifications.metrics.category"),
+            value: certification.category,
+            tone: "warm",
+          },
+        ]}
+        className="mt-6"
+      />
 
       <Divider className="my-10" />
 

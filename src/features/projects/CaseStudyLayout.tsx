@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { type Project } from "@/types/project";
+import { DetailMetricsBar } from "@/components/ui/DetailMetricsBar";
 import { Tag } from "@/components/ui/Tag";
 import { Divider } from "@/components/ui/Divider";
 import { useI18n } from "@/components/layout/LocaleProvider";
@@ -74,6 +75,22 @@ export function CaseStudyLayout({ project }: CaseStudyLayoutProps): React.ReactE
           ))}
         </div>
       </header>
+
+      {project.previewImage && (
+        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface p-2 shadow-sm">
+          <img
+            src={project.previewImage}
+            alt={project.title}
+            width={1200}
+            height={675}
+            className="aspect-[16/9] w-full rounded-xl object-cover object-top"
+          />
+        </div>
+      )}
+
+      {caseStudy?.metrics && caseStudy.metrics.length > 0 && (
+        <DetailMetricsBar metrics={caseStudy.metrics} className="mt-8" />
+      )}
 
       <Divider className="my-10" />
 

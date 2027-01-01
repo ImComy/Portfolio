@@ -19,6 +19,11 @@ export const projects: Project[] = [
       github: "https://github.com/ImComy",
     },
     caseStudy: {
+      metrics: [
+        { label: "Architecture", value: "6 Core Modules" },
+        { label: "Portals", value: "Student · Faculty · Admin" },
+        { label: "Status", value: "Senior Capstone", tone: "warm" },
+      ],
       context:
         "Senior graduation project at Suez Canal University (B.Sc. Computer Science, 2023–2027).",
       problem:
@@ -64,6 +69,11 @@ export const projects: Project[] = [
       github: "https://github.com/ImComy/SubAny",
     },
     caseStudy: {
+      metrics: [
+        { label: "Compatibility", value: "Cross-Site DOM" },
+        { label: "Framework", value: "WXT + TypeScript" },
+        { label: "License", value: "Open Source", tone: "warm" },
+      ],
       context:
         "Open-source browser extension built with WXT to work across arbitrary video players instead of hardcoding a single streaming site.",
       problem:
@@ -104,6 +114,11 @@ export const projects: Project[] = [
       live: "https://classic-cipher-tool.vercel.app",
     },
     caseStudy: {
+      metrics: [
+        { label: "Network Dependency", value: "0 External APIs" },
+        { label: "Persistence", value: "IndexedDB + PWA" },
+        { label: "Mode", value: "100% Client-Side", tone: "warm" },
+      ],
       context:
         "Built as a lightweight, installable Progressive Web App for analyzing classical ciphers completely in the browser with no server dependency.",
       problem:

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { Divider } from "@/components/ui/Divider";
+import { DetailMetricsBar } from "@/components/ui/DetailMetricsBar";
 import { Tag } from "@/components/ui/Tag";
 import { type ExperienceEntry } from "@/data/profile";
 
@@ -19,6 +20,25 @@ export function PartnershipDetailView({
   const baseKey = `partnerships.items.${partnership.slug}`;
   const bulletKeys =
     partnership.slug === "modaresy" ? ["b1", "b2", "b3", "b4"] : ["b1", "b2", "b3"];
+  const isModaresy = partnership.slug === "modaresy";
+  const previewSrc = isModaresy
+    ? "/partnerships/modaresy-preview.png"
+    : "/partnerships/mot7km-preview.png";
+  const logoSrc = isModaresy
+    ? "/partnerships/modaresy-logo.svg"
+    : "/partnerships/mot7km-logo.png";
+
+  const metrics = [
+    { label: t("partnerships.metrics.role"), value: t(`${baseKey}.role`) },
+    { label: t("partnerships.metrics.period"), value: t(`${baseKey}.period`) },
+    {
+      label: t("partnerships.metrics.impactLabel"),
+      value: isModaresy
+        ? t("partnerships.metrics.modaresyImpact")
+        : t("partnerships.metrics.mot7kmImpact"),
+      tone: "warm" as const,
+    },
+  ];
 
   return (
     <article className="mx-auto max-w-editorial px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:px-10">
@@ -88,6 +108,31 @@ export function PartnershipDetailView({
           ))}
         </div>
       </header>
+
+      {/* Product Preview + Overlapping Logo */}
+      <div className="mt-8">
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 shadow-sm">
+          <img
+            src={previewSrc}
+            alt={t(`${baseKey}.company`)}
+            width={1200}
+            height={675}
+            className="aspect-[16/9] w-full rounded-xl object-cover object-top"
+          />
+        </div>
+        <div className="relative z-10 -mt-7 ml-5 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-surface-elevated p-2 shadow-md rtl:ml-0 rtl:mr-5">
+          <img
+            src={logoSrc}
+            alt=""
+            aria-hidden="true"
+            width={40}
+            height={40}
+            className="h-full w-full object-contain"
+          />
+        </div>
+      </div>
+
+      <DetailMetricsBar metrics={metrics} className="mt-6" />
 
       <Divider className="my-10" />
 
