@@ -51,7 +51,12 @@
           "meta": "شراكتان إنتاجيتان",
           "summary": "Modaresy وMot7km · المركز الثالث كريتيفا"
         },
-        "projects": {
+        "sort": {
+    "label": "الترتيب",
+    "top": "الأبرز",
+    "newer": "الأحدث"
+  },
+  "projects": {
           "meta": "6 مشاريع مكتملة",
           "summary": "StudySync وSubAny وClassic Cipher Tool"
         },
@@ -341,6 +346,11 @@
         "outcome": "تسليم واجهات إنتاجية متكاملة وأسس نظام تصميم تدعم المنصة المباشرة mot7km.store."
       }
     }
+  },
+  "sort": {
+    "label": "الترتيب",
+    "top": "الأبرز",
+    "newer": "الأحدث"
   },
   "projects": {
     "pageTitle": "المشاريع",

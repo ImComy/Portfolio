@@ -4,6 +4,11 @@ import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { type Project, type ProjectCategory } from "@/types/project";
 import { ProjectRow } from "@/features/projects/ProjectRow";
+import {
+  SortToggle,
+  parseRecencyScore,
+  type SortMode,
+} from "@/components/ui/SortToggle";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { cn } from "@/lib/cn";
@@ -19,67 +24,84 @@ export interface ProjectIndexFilterProps {
 export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React.ReactElement {
   const { t } = useI18n();
   const [active, setActive] = useState<FilterValue>("All");
+  const [sort, setSort] = useState<SortMode>("top");
   const prefersReducedMotion = useReducedMotion();
 
   const filtered = useMemo(() => {
-    if (active === "All") return projects;
-    return projects.filter((p) => p.categories.includes(active));
-  }, [active, projects]);
+    const base =
+      active === "All"
+        ? projects
+        : projects.filter((p) => p.categories.includes(active));
+    if (sort === "top") return base;
+    return [...base].sort(
+      (a, b) => parseRecencyScore(b.period) - parseRecencyScore(a.period)
+    );
+  }, [active, projects, sort]);
 
   const caseStudies = filtered.filter((p) => p.kind === "case-study");
   const archive = filtered.filter((p) => p.kind === "archive");
 
   return (
-    <div>
-      {/* Minimal underline filter tabs */}
-      <div
-        role="tablist"
-        aria-label={t("projects.filterLabel")}
-        className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-3"
-      >
-        {FILTERS.map((filter) => {
-          const isSelected = active === filter;
-          return (
-            <button
-              key={filter}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setActive(filter)}
-              className={cn(
-                "relative pb-1 text-sm transition-colors",
-                isSelected
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span>{t(`projects.filters.${filter}`)}</span>
-              {isSelected && (
-                <motion.span
-                  layoutId="projects-filter-indicator"
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : { type: "spring", stiffness: 500, damping: 38 }
-                  }
-                  className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-accent"
-                />
-              )}
-            </button>
-          );
-        })}
+    <div className="space-y-10">
+      {/* Segmented Hairline Filter Bar + Top/Newer Sort */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label={t("projects.filterLabel")}
+          className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface/65 p-1.5 sm:inline-flex"
+        >
+          {FILTERS.map((filter) => {
+            const isSelected = active === filter;
+            return (
+              <button
+                key={filter}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActive(filter)}
+                className={cn(
+                  "relative shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors",
+                  isSelected
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="projects-filter-pill"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 480, damping: 36 }
+                    }
+                    className="absolute inset-0 rounded-lg bg-surface-elevated shadow-sm ring-1 ring-border"
+                  />
+                )}
+                <span className="relative z-10">{t(`projects.filters.${filter}`)}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <SortToggle value={sort} onChange={setSort} layoutId="projects-sort-pill" />
       </div>
 
       {/* Case Studies */}
       {caseStudies.length > 0 && (
-        <section aria-labelledby="case-studies-heading" className="mt-8">
-          <h2
-            id="case-studies-heading"
-            className="mb-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
-          >
-            {t("projects.caseStudies")} ({caseStudies.length})
-          </h2>
-          <div className="border-t border-border">
+        <section aria-labelledby="case-studies-heading" className="space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="case-studies-heading"
+              className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+            >
+              {t("projects.caseStudies")}
+            </h2>
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {String(caseStudies.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          <div className="columns-1 gap-4 space-y-4 md:columns-2">
             {caseStudies.map((project) => (
               <ProjectRow key={project.slug} project={project} />
             ))}
@@ -89,14 +111,20 @@ export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React
 
       {/* Archive */}
       {archive.length > 0 && (
-        <section aria-labelledby="archive-heading" className="mt-12">
-          <h2
-            id="archive-heading"
-            className="mb-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
-          >
-            {t("projects.archive")} ({archive.length})
-          </h2>
-          <div className="border-t border-border">
+        <section aria-labelledby="archive-heading" className="space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="archive-heading"
+              className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+            >
+              {t("projects.archive")}
+            </h2>
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {String(archive.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {archive.map((project) => (
               <ProjectRow key={project.slug} project={project} />
             ))}
@@ -105,9 +133,10 @@ export function ProjectIndexFilter({ projects }: ProjectIndexFilterProps): React
       )}
 
       {filtered.length === 0 && (
-        <p className="py-12 text-sm text-muted-foreground">{t("projects.emptyFilter")}</p>
+        <p className="py-12 text-center font-mono text-xs text-muted-foreground">
+          {t("projects.emptyFilter")}
+        </p>
       )}
     </div>
   );
 }
-

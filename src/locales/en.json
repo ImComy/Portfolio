@@ -51,7 +51,12 @@
           "meta": "2 Production Teams",
           "summary": "Modaresy & Mot7km · Creativa 3rd Place"
         },
-        "projects": {
+        "sort": {
+    "label": "Sort order",
+    "top": "Top",
+    "newer": "Newer"
+  },
+  "projects": {
           "meta": "6 Shipped Builds",
           "summary": "StudySync, SubAny & Classic Cipher Tool"
         },
@@ -341,6 +346,11 @@
         "outcome": "Delivered production-ready interfaces and design system foundations supporting the live mot7km.store platform."
       }
     }
+  },
+  "sort": {
+    "label": "Sort order",
+    "top": "Top",
+    "newer": "Newer"
   },
   "projects": {
     "pageTitle": "Projects",

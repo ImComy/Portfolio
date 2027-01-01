@@ -25,6 +25,7 @@ export interface Project {
   stack: string[];
   status: string;
   logo?: string;
+  previewImage?: string;
   links: {
     github?: string;
     live?: string;

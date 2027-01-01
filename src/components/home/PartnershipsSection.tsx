@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { useI18n } from "@/components/layout/LocaleProvider";
+import { parseRecencyScore, type SortMode } from "@/components/ui/SortToggle";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/cn";
 
@@ -15,12 +16,20 @@ import { cn } from "@/lib/cn";
  */
 export interface PartnershipsSectionProps {
   showHeading?: boolean;
+  sort?: SortMode;
 }
 
 export function PartnershipsSection({
   showHeading = true,
+  sort = "top",
 }: PartnershipsSectionProps): React.ReactElement {
   const { t } = useI18n();
+  const items =
+    sort === "top"
+      ? profile.experience
+      : [...profile.experience].sort(
+          (a, b) => parseRecencyScore(b.period) - parseRecencyScore(a.period)
+        );
 
   return (
     <section aria-labelledby={showHeading ? "experience-heading" : undefined}>
@@ -34,7 +43,7 @@ export function PartnershipsSection({
       )}
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {profile.experience.map((item, idx) => {
+        {items.map((item, idx) => {
           const isWarm = idx === 0;
           const isModaresy = item.slug === "modaresy";
           const baseKey = `partnerships.items.${item.slug}`;

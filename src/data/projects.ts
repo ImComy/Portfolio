@@ -5,6 +5,7 @@ export const projects: Project[] = [
     slug: "studysync",
     title: "StudySync",
     logo: "/projects/logos/studysync.png",
+    previewImage: "/projects/studysync-preview.jpg",
     tagline:
       "University management system with AI-assisted assignment and schedule workflows.",
     period: "Ongoing",
@@ -122,46 +123,6 @@ export const projects: Project[] = [
       outcomes: [
         "Fully installable offline-capable PWA with client-side persistence via IndexedDB.",
         "Zero external API calls required during analysis.",
-      ],
-    },
-  },
-  {
-    slug: "modaresy",
-    title: "Modaresy",
-    tagline:
-      "Tutoring platform startup featuring auth, video tutor profiles, and WhatsApp integration.",
-    period: "May 2024 – Present",
-    role: "Lead Frontend Developer",
-    kind: "case-study",
-    featured: false,
-    categories: ["Full-Stack", "Frontend"],
-    stack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "REST APIs"],
-    status: "3rd Place · Creativa Ismailia Hackathon",
-    links: {
-      github: "https://github.com/ImComy/Modaresy",
-      live: "https://modaresy-demo.com",
-    },
-    caseStudy: {
-      context:
-        "Student tutoring startup built for the Creativa Ismailia Hackathon, where the team placed 3rd and won 15,000 EGP.",
-      problem:
-        "Students looking for trusted tutors had to rely on fragmented word-of-mouth referrals, while tutors lacked a clean way to present video introductions and handle booking inquiries.",
-      approach: [
-        {
-          heading: "Frontend architecture & booking flows",
-          body: [
-            "Led frontend architecture from authentication through tutor discovery, video profile pages, and direct WhatsApp booking hand-off.",
-          ],
-          bullets: [
-            "Modular REST API integration layer separating network logic from UI components.",
-            "Video tutor profile layouts tuned for quick evaluation on mobile networks.",
-            "Direct WhatsApp integration matching how students and tutors already communicate.",
-          ],
-        },
-      ],
-      outcomes: [
-        "Won 3rd place and 15,000 EGP at the Creativa Ismailia Hackathon.",
-        "Shipped a responsive web app deployed on Vercel with clean modular API boundaries.",
       ],
     },
   },

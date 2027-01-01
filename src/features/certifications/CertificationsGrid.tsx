@@ -187,11 +187,13 @@ export function CertificationsGrid({
         )}
       </div>
 
-      {/* Remaining certifications on /certifications */}
+      {/* Remaining certifications on /certifications (dynamic masonry packing) */}
       {restItems.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="columns-1 gap-4 space-y-4 md:columns-2">
           {restItems.map((cert) => (
-            <CompactCertCard key={cert.id} cert={cert} />
+            <div key={cert.id} className="break-inside-avoid">
+              <CompactCertCard cert={cert} />
+            </div>
           ))}
         </div>
       )}
