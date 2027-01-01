@@ -171,6 +171,12 @@
     "subtitle": "A short, honest timeline of the projects, milestones, and lessons shaping how I engineer software today.",
     "closing": "Want to build something together or talk about a role?",
     "closingCta": "Download CV",
+    "gallery": {
+      "openPhoto": "View photo",
+      "close": "Close photo viewer",
+      "prev": "Previous photo",
+      "next": "Next photo"
+    },
     "entries": {
       "highSeas": {
         "date": "2013",
@@ -185,7 +191,7 @@
       "university": {
         "date": "University",
         "title": "Breaking Out of My Shell",
-        "body": "I finally got into university and into the Computer Science program, which was the field I had always dreamed of as a kid. When I first stepped foot there, I thought, \"That's it, I finally did it. I can rest, life is over, I won.\" Little did I know, that was only the beginning of a very long four years, and of life in general.\n\nStill, my first year of university was easily the most fun. I finally stopped being a shut-in and started meeting people, discovering places, and doing activities. Even attending classes was fun. I really enjoyed the physics labs with their alien-looking devices, and the computer and programming labs I had always dreamed of. With the stress of high school finally over, I had the freedom to do what I wanted when I wanted.\n\nBecause of all that, I thrived academically too, but I knew academics alone wouldn't cut it for my major. Computer Science is all about self-studying, and I realized that early on. I decided to pick a track and chose frontend development. Little did I know how big of an impact that would have. I almost finished the entire track in my first year, and even decided to learn extra quirky stuff for my classmates back then, like Linux and systems development. I built a ton of personal projects that benefited me before anyone else, and finally saw my skills paying off. I was so happy and proud of what I was doing, especially after I finished the full MERN stack course online from Mahara-Tech and became a software developer."
+        "body": "I finally got into university and into the Computer Science program, which was the field I had always dreamed of as a kid. When I first stepped foot there, I thought, \"That's it, I finally did it. I can rest, life is over, I won.\" Little did I know, that was only the beginning of a very long four years, and of life in general.\n\nStill, my first year of university was easily the most fun. I finally stopped being a shut-in and started meeting people, discovering places, and doing activities. I also started going to the gym regularly, which gave me a solid routine and kept me grounded outside of screens. Even attending classes was fun. I really enjoyed the physics labs with their alien-looking devices, and the computer and programming labs I had always dreamed of. With the stress of high school finally over, I had the freedom to do what I wanted when I wanted.\n\nBecause of all that, I thrived academically too, but I knew academics alone wouldn't cut it for my major. Computer Science is all about self-studying, and I realized that early on. I decided to pick a track and chose frontend development. Little did I know how big of an impact that would have. I almost finished the entire track in my first year, and even decided to learn extra quirky stuff for my classmates back then, like Linux and systems development. I built a ton of personal projects that benefited me before anyone else, and finally saw my skills paying off. I was so happy and proud of what I was doing, especially after I finished the full MERN stack course online from Mahara-Tech and became a software developer."
       },
       "modaresy": {
         "date": "2024 – Early 2026",

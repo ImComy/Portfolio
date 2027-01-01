@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Divider } from "@/components/ui/Divider";
+import { DiaryGallery, type DiaryPhoto } from "@/features/diary/DiaryGallery";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { profile } from "@/data/profile";
 
@@ -14,6 +15,40 @@ const ENTRY_KEYS = [
   "modaresy",
   "now",
 ] as const;
+
+type DiaryKey = (typeof ENTRY_KEYS)[number];
+
+const ENTRY_GALLERIES: Partial<Record<DiaryKey, DiaryPhoto[]>> = {
+  highSeas: [
+    { src: "/diary/high-seas/1.jpg", alt: "Early childhood photo outdoors" },
+    { src: "/diary/high-seas/2.jpg", alt: "School days with friends in Ismailia" },
+    { src: "/diary/high-seas/3.jpg", alt: "Toddler photo at home" },
+  ],
+  highSchool: [
+    { src: "/diary/high-school/1.jpg", alt: "High school days selfie" },
+    { src: "/diary/high-school/2.jpg", alt: "High school elevator mirror photo" },
+  ],
+  university: [
+    { src: "/diary/university/1.jpg", alt: "Suez Canal University campus view" },
+    { src: "/diary/university/2.jpg", alt: "First-year university friends" },
+    { src: "/diary/university/3.jpg", alt: "University physics lab" },
+    { src: "/diary/university/4.jpg", alt: "Hanging out with friends on campus" },
+    { src: "/diary/university/5.jpg", alt: "On campus in first year" },
+    { src: "/diary/university/6.jpg", alt: "Holding Business English certificate with a friend" },
+  ],
+  modaresy: [
+    { src: "/diary/modaresy/1.jpg", alt: "Holding the 3rd place 15,000 EGP Creativa Hub Ismailia cheque" },
+    { src: "/diary/modaresy/2.jpg", alt: "Modaresy hackathon team" },
+    { src: "/diary/modaresy/3.jpg", alt: "Outside Creativa Hub Ismailia" },
+    { src: "/diary/modaresy/4.jpg", alt: "Creativa Egypt map wall in Ismailia" },
+    { src: "/diary/modaresy/5.jpg", alt: "Creativa Hub Ismailia courtyard" },
+    { src: "/diary/modaresy/6.jpg", alt: "During the hackathon seminar room session" },
+    { src: "/diary/modaresy/7.jpg", alt: "Modaresy team and organizers with the 3rd place cheque" },
+  ],
+  now: [
+    { src: "/diary/now/1.jpg", alt: "Fourth-year Computer Science friends on campus" },
+  ],
+};
 
 export function DiaryView(): React.ReactElement {
   const { t } = useI18n();
@@ -63,6 +98,9 @@ export function DiaryView(): React.ReactElement {
                     <p key={idx}>{para}</p>
                   ))}
               </div>
+              {ENTRY_GALLERIES[key] && (
+                <DiaryGallery photos={ENTRY_GALLERIES[key]!} />
+              )}
             </div>
           </li>
         ))}
