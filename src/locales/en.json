@@ -136,6 +136,17 @@
       }
     },
     "orbitHint": "Drag to orbit · Hover or tap an icon to inspect",
+    "flowerEasterEgg": {
+      "c3": "uh, can i help you?",
+      "c5": "bro i'm literally just a flower",
+      "c7": "of everything in here, you're just annoying me?",
+      "c9": "ok ok i'm blooming!! happy?!",
+      "c11": "stop annoying me, scroll down",
+      "c13": "that's it, i'm telling the cat",
+      "c15": "wait... why is she happy about this?!",
+      "c17": "0 bugs in prod, 100% flower harassment",
+      "c19": "congrats, you beat the portfolio"
+    },
     "orbit": {
       "frontend": { "label": "Frontend", "value": "React, Next.js, TypeScript & Tailwind CSS" },
       "backend": { "label": "Backend", "value": "Node.js, Express, MongoDB, .NET & SQL" },

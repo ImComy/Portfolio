@@ -28,7 +28,8 @@ export type CatCommand =
   | { type: "PET" }
   | { type: "BELLY" }
   | { type: "MUSIC_PLAY" }
-  | { type: "MUSIC_PAUSE" };
+  | { type: "MUSIC_PAUSE" }
+  | { type: "FLOWER_SNITCH" };
 
 const DEFAULT_SETTINGS: CatSettings = {
   mode: "roam",

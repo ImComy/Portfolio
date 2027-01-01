@@ -498,6 +498,11 @@ export function PixelCat(): React.ReactElement {
         musicDisappointedUntilRef.current = now + 2000;
         setMood("sleepy");
         showBubble("...", "muted", 1600);
+      } else if (cmd.type === "FLOWER_SNITCH") {
+        if (settingsRef.current.mode === "off") return;
+        setMood("playful");
+        tempAnimRef.current = { name: "beg", until: performance.now() + 2200 };
+        showBubble("✿ !", "accent", 2200);
       }
     });
   }, [

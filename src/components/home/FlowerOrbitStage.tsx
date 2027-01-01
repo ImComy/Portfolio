@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/layout/LocaleProvider";
+import { dispatchCatCommand } from "@/hooks/useCatSettings";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useAtmosphere } from "@/hooks/useAtmosphere";
 import { getAtmospherePalette } from "@/lib/atmosphere-palette";
@@ -247,6 +248,25 @@ export function FlowerOrbitStage(): React.ReactElement {
   const [hoveredId, setHoveredId] = useState<OrbitId | null>(null);
   const [selectedId, setSelectedId] = useState<OrbitId | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [flowerQuip, setFlowerQuip] = useState<{
+    text: string;
+    tone: "accent" | "warm";
+  } | null>(null);
+
+  const pokeCountRef = useRef<number>(0);
+  const pokeResetTimerRef = useRef<number | null>(null);
+  const quipHideTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pokeResetTimerRef.current !== null) {
+        window.clearTimeout(pokeResetTimerRef.current);
+      }
+      if (quipHideTimerRef.current !== null) {
+        window.clearTimeout(quipHideTimerRef.current);
+      }
+    };
+  }, []);
 
   const activeOrbitId = hoveredId ?? selectedId;
   const activeOrbitRef = useRef<OrbitId | null>(null);
@@ -346,12 +366,53 @@ export function FlowerOrbitStage(): React.ReactElement {
         e.currentTarget.releasePointerCapture(e.pointerId);
       }
 
-      // Quick tap on the flower/stage triggers a gentle bloom pulse
+      // Quick tap on the flower/stage triggers a gentle bloom pulse & escalating Easter egg
       if (ds.moved < 6) {
-        camRef.current.bloomPulse = 1;
+        const nextCount = pokeCountRef.current + 1;
+        pokeCountRef.current = nextCount;
+
+        if (pokeResetTimerRef.current !== null) {
+          window.clearTimeout(pokeResetTimerRef.current);
+        }
+        pokeResetTimerRef.current = window.setTimeout(() => {
+          pokeCountRef.current = 0;
+        }, 60000);
+
+        camRef.current.bloomPulse = nextCount === 9 ? 1.8 : 1;
+
+        const keyMap: Record<number, { key: string; tone: "accent" | "warm" }> = {
+          3: { key: "about.flowerEasterEgg.c3", tone: "accent" },
+          5: { key: "about.flowerEasterEgg.c5", tone: "accent" },
+          7: { key: "about.flowerEasterEgg.c7", tone: "warm" },
+          9: { key: "about.flowerEasterEgg.c9", tone: "warm" },
+          11: { key: "about.flowerEasterEgg.c11", tone: "accent" },
+          13: { key: "about.flowerEasterEgg.c13", tone: "warm" },
+          15: { key: "about.flowerEasterEgg.c15", tone: "accent" },
+          17: { key: "about.flowerEasterEgg.c17", tone: "warm" },
+          19: { key: "about.flowerEasterEgg.c19", tone: "accent" },
+        };
+
+        if (nextCount === 13) {
+          dispatchCatCommand({ type: "FLOWER_SNITCH" });
+        }
+
+        const entry =
+          nextCount > 19 && nextCount % 2 === 1
+            ? keyMap[19]
+            : keyMap[nextCount];
+
+        if (entry) {
+          setFlowerQuip({ text: t(entry.key), tone: entry.tone });
+          if (quipHideTimerRef.current !== null) {
+            window.clearTimeout(quipHideTimerRef.current);
+          }
+          quipHideTimerRef.current = window.setTimeout(() => {
+            setFlowerQuip(null);
+          }, 3600);
+        }
       }
     },
-    []
+    [t]
   );
 
   useEffect(() => {
@@ -467,15 +528,15 @@ export function FlowerOrbitStage(): React.ReactElement {
 
       // 0. Expanding bloom pulse ripple ring when tapped
       if (cam.bloomPulse > 0.01) {
-        const progress = 1 - cam.bloomPulse;
-        const rippleR = (24 + progress * 110) * zoom;
+        const progress = Math.max(0, Math.min(1, 1 - cam.bloomPulse));
+        const rippleR = Math.max(1, (24 + progress * 110) * zoom);
         ctx.beginPath();
         ctx.arc(cx, cy, rippleR, 0, Math.PI * 2);
         ctx.strokeStyle = hslStr(
           tokens.warm[0],
           tokens.warm[1],
           tokens.warm[2],
-          cam.bloomPulse * 0.42
+          Math.min(1, cam.bloomPulse) * 0.42
         );
         ctx.lineWidth = 1.5;
         ctx.setLineDash([3, 5]);
@@ -955,6 +1016,21 @@ export function FlowerOrbitStage(): React.ReactElement {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 h-full w-full"
       />
+
+      {/* Flower Easter Egg Quip Bubble */}
+      {flowerQuip && (
+        <div
+          aria-live="polite"
+          className={cn(
+            "pointer-events-none absolute left-1/2 top-3 z-40 -translate-x-1/2 whitespace-nowrap rounded-full border bg-surface-elevated/95 px-3 py-1 font-mono text-[11px] shadow-md backdrop-blur-sm",
+            flowerQuip.tone === "warm"
+              ? "border-warm/50 text-warm"
+              : "border-accent/50 text-accent"
+          )}
+        >
+          {flowerQuip.text}
+        </div>
+      )}
 
       {/* Interactive Orbiting Pills */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
