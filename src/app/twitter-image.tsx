@@ -1,1 +1,8 @@
-export { default, alt, size, contentType, runtime } from "./opengraph-image";
+export {
+  default,
+  alt,
+  size,
+  contentType,
+  runtime,
+  dynamic,
+} from "./opengraph-image";
