@@ -18,17 +18,39 @@ export function HomeView(): React.ReactElement {
   const { t } = useI18n();
   const { activeScene, activeWeather } = useAtmosphere();
   const palette = getAtmospherePalette(activeScene, activeWeather);
+  const isWarmDay =
+    activeScene === "day" &&
+    (activeWeather === "clear" ||
+      activeWeather === "partly-cloudy" ||
+      activeWeather === "dusty");
+  const isCoolDay = activeScene === "day" && !isWarmDay;
 
   return (
     <>
       <HeroSky>
         <div className="max-w-md space-y-3.5 text-scrim-foreground">
           <p className="inline-flex flex-wrap items-center gap-1.5 font-mono text-xs tracking-wide text-scrim-foreground/90">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span
+              className={
+                isWarmDay
+                  ? "h-1.5 w-1.5 rounded-full bg-warm"
+                  : isCoolDay
+                    ? "h-1.5 w-1.5 rounded-full bg-scrim-foreground"
+                    : "h-1.5 w-1.5 rounded-full bg-accent"
+              }
+              style={{ boxShadow: palette.particleGlow }}
+              aria-hidden="true"
+            />
             <span>{t("hero.buildingAt")}</span>
             <Link
               href="/partnerships/mot7km"
-              className="font-medium text-scrim-foreground underline decoration-accent/70 underline-offset-4 transition-colors hover:text-accent"
+              className={
+                isWarmDay
+                  ? "font-medium text-scrim-foreground underline decoration-warm/80 underline-offset-4 transition-colors hover:text-warm"
+                  : isCoolDay
+                    ? "font-medium text-scrim-foreground underline decoration-scrim-foreground/65 underline-offset-4 transition-colors hover:opacity-80"
+                    : "font-medium text-scrim-foreground underline decoration-accent/70 underline-offset-4 transition-colors hover:text-accent"
+              }
             >
               Mot7km
             </Link>
