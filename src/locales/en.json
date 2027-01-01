@@ -286,7 +286,12 @@
     "credentialId": "ID",
     "courseworkLabel": "Verified Track",
     "storyHeading": "Story & Context",
-    "learnedHeading": "What I Learned"
+    "learnedHeading": "What I Learned",
+    "metrics": {
+      "issuer": "Institution",
+      "duration": "Effort / Hours",
+      "category": "Focus Track"
+    }
   },
   "partnerships": {
     "pageTitle": "Partnerships & Experience",
@@ -301,6 +306,13 @@
     "contributionsHeading": "Key Contributions",
     "stackHeading": "Stack & Craft",
     "impactHeading": "Recognition & Outcome",
+    "metrics": {
+      "role": "Role",
+      "period": "Timeline",
+      "modaresyImpact": "3rd Place · 15,000 EGP",
+      "mot7kmImpact": "Production SaaS",
+      "impactLabel": "Key Milestone"
+    },
     "items": {
       "modaresy": {
         "company": "Modaresy",

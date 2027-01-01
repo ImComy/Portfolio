@@ -32,6 +32,7 @@ export interface Project {
   };
   /** Present on deep case-study projects */
   caseStudy?: {
+    metrics?: { label: string; value: string; tone?: "accent" | "warm" }[];
     context: string;
     problem: string;
     approach: ProjectSection[];

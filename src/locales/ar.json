@@ -286,7 +286,12 @@
     "credentialId": "رقم الشهادة",
     "courseworkLabel": "مسار تدريبي",
     "storyHeading": "القصة والسياق",
-    "learnedHeading": "ماذا تعلمت"
+    "learnedHeading": "ماذا تعلمت",
+    "metrics": {
+      "issuer": "الجهة المانحة",
+      "duration": "المدة / الساعات",
+      "category": "المسار"
+    }
   },
   "partnerships": {
     "pageTitle": "الشراكات والخبرات",
@@ -301,6 +306,13 @@
     "contributionsHeading": "أبرز المساهمات",
     "stackHeading": "التقنيات والأدوات",
     "impactHeading": "النتائج والتقدير",
+    "metrics": {
+      "role": "الدور",
+      "period": "الفترة",
+      "modaresyImpact": "المركز الثالث · 15,000 ج.م",
+      "mot7kmImpact": "منتج إنتاجي SaaS",
+      "impactLabel": "أبرز إنجاز"
+    },
     "items": {
       "modaresy": {
         "company": "Modaresy",
