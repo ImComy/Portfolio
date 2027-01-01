@@ -247,8 +247,8 @@ export function Footer(): React.ReactElement {
             </p>
           </div>
 
-          {/* 3-option highlight strip (stacks vertically on mobile like reference) */}
-          <div className="mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5">
+          {/* 3-option highlight strip: compact horizontal tabs on mobile, detailed 3-col on sm+ */}
+          <div className="mx-auto mt-7 grid max-w-2xl grid-cols-3 gap-2 sm:mt-8 sm:gap-5">
             {tabs.map((item) => {
               const active = tab === item.id;
               return (
@@ -257,27 +257,29 @@ export function Footer(): React.ReactElement {
                   type="button"
                   onClick={() => setTab(item.id)}
                   className={cn(
-                    "border-l-2 py-1 pl-3 text-left transition-all rtl:border-l-0 rtl:border-r-2 rtl:pl-0 rtl:pr-3 rtl:text-right",
+                    "border-b-2 pb-2 text-center transition-all sm:border-b-0 sm:border-l-2 sm:py-1 sm:pl-3 sm:text-left rtl:sm:border-l-0 rtl:sm:border-r-2 rtl:sm:pl-0 rtl:sm:pr-3 rtl:sm:text-right",
                     active
                       ? "border-scrim-foreground text-scrim-foreground opacity-100"
                       : "border-scrim-foreground/30 text-scrim-foreground/70 hover:border-scrim-foreground/60 hover:text-scrim-foreground/90"
                   )}
                 >
-                  <div className="text-xs font-medium leading-snug">{item.label}</div>
-                  <div className="mt-0.5 text-[11px] leading-snug opacity-80">{item.desc}</div>
+                  <div className="truncate text-xs font-medium leading-snug">{item.label}</div>
+                  <div className="mt-0.5 hidden text-[11px] leading-snug opacity-80 sm:block">
+                    {item.desc}
+                  </div>
                 </button>
               );
             })}
           </div>
 
           {/* Floating crisp modern Contact / Email Preview Card with translucent outer halo */}
-          <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-scrim-foreground/25 bg-scrim-foreground/20 p-2 shadow-2xl backdrop-blur-[3px] sm:p-2.5">
+          <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-scrim-foreground/25 bg-scrim-foreground/20 p-1.5 shadow-2xl backdrop-blur-[3px] sm:mt-8 sm:p-2.5">
             <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated text-foreground shadow-sm">
               {/* Top mini tab bar */}
-              <div className="flex items-center justify-between gap-3 border-b border-border bg-surface/70 px-4 py-2.5">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                  <Mail className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} aria-hidden="true" />
-                  <span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/70 px-3.5 py-2.5 sm:px-4">
+                <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="truncate">
                     {tab === "email"
                       ? t("footer.preview.emailTitle")
                       : tab === "links"
@@ -288,17 +290,17 @@ export function Footer(): React.ReactElement {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1 rounded-ui border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+                  className="inline-flex max-w-full items-center gap-1 rounded-ui border border-border bg-surface-elevated px-2 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3 w-3 text-accent" strokeWidth={2} />
+                      <Check className="h-3 w-3 shrink-0 text-accent" strokeWidth={2} />
                       <span>{t("footer.copied")}</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3 w-3" strokeWidth={1.75} />
-                      <span>{profile.email}</span>
+                      <Copy className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+                      <span className="truncate">{profile.email}</span>
                     </>
                   )}
                 </button>
@@ -310,28 +312,29 @@ export function Footer(): React.ReactElement {
                 <div
                   aria-hidden={tab !== "email"}
                   className={cn(
-                    "col-start-1 row-start-1 space-y-3 p-4 transition-opacity duration-150 sm:p-5",
+                    "col-start-1 row-start-1 space-y-3 p-3.5 transition-opacity duration-150 sm:p-5",
                     tab === "email"
                       ? "visible opacity-100"
                       : "invisible pointer-events-none opacity-0"
                   )}
                 >
                   <div className="divide-y divide-border/80 rounded-ui border border-border bg-background/60 text-xs">
-                    <div className="flex items-center gap-3 px-3 py-2">
-                      <span className="w-14 shrink-0 font-mono text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-2.5 px-3 py-2 sm:gap-3">
+                      <span className="w-12 shrink-0 font-mono text-[11px] text-muted-foreground sm:w-14">
                         {t("footer.preview.to")}
                       </span>
-                      <span className="truncate font-medium text-foreground">
-                        {profile.shortName}{" "}
-                        <span className="font-mono font-normal text-muted-foreground">
+                      <span className="min-w-0 truncate font-medium text-foreground">
+                        {profile.shortName}
+                        <span className="hidden font-mono font-normal text-muted-foreground sm:inline">
+                          {" "}
                           &lt;{profile.email}&gt;
                         </span>
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 px-3 py-1.5">
+                    <div className="flex items-center gap-2.5 px-3 py-2 sm:gap-3 sm:py-1.5">
                       <label
                         htmlFor="contact-subject"
-                        className="w-14 shrink-0 font-mono text-[11px] text-muted-foreground"
+                        className="w-12 shrink-0 font-mono text-[11px] text-muted-foreground sm:w-14"
                       >
                         {t("footer.preview.subject")}
                       </label>
@@ -341,7 +344,7 @@ export function Footer(): React.ReactElement {
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
                         placeholder={t("footer.preview.subjectPlaceholder")}
-                        className="w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+                        className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none sm:text-xs"
                       />
                     </div>
                   </div>
@@ -351,17 +354,17 @@ export function Footer(): React.ReactElement {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={t("footer.preview.messagePlaceholder")}
-                    className="w-full resize-none rounded-ui border border-border bg-background/60 px-3 py-2.5 text-xs leading-relaxed text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none"
+                    className="w-full resize-none rounded-ui border border-border bg-background/60 px-3 py-2.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/70 focus:border-accent focus:outline-none sm:text-xs"
                   />
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
                     <span className="font-mono text-[10px] text-muted-foreground">
                       {t("footer.preview.replyNote")}
                     </span>
                     <a
                       href={mailtoHref}
                       tabIndex={tab === "email" ? undefined : -1}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-ui bg-foreground px-3.5 text-xs font-medium text-background transition-opacity hover:opacity-90"
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-ui bg-foreground px-3.5 text-xs font-medium text-background transition-opacity hover:opacity-90 sm:h-8 sm:w-auto"
                     >
                       <span>{t("footer.preview.send")}</span>
                       <Send className="h-3.5 w-3.5 rtl:-scale-x-100" strokeWidth={1.75} />
@@ -446,28 +449,28 @@ export function Footer(): React.ReactElement {
                 <dl
                   aria-hidden={tab !== "availability"}
                   className={cn(
-                    "col-start-1 row-start-1 flex flex-col justify-center divide-y divide-border p-4 text-xs transition-opacity duration-150 sm:p-5",
+                    "col-start-1 row-start-1 flex flex-col justify-center divide-y divide-border p-3.5 text-xs transition-opacity duration-150 sm:p-5",
                     tab === "availability"
                       ? "visible opacity-100"
                       : "invisible pointer-events-none opacity-0"
                   )}
                 >
-                  <div className="flex items-center justify-between gap-4 py-2.5">
+                  <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
                       <MapPin className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
                       <span>{t("footer.availability.locationLabel")}</span>
                     </dt>
                     <dd className="font-medium text-foreground">{profile.location}</dd>
                   </div>
-                  <div className="flex items-center justify-between gap-4 py-2.5">
+                  <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="font-mono text-[11px] text-muted-foreground">
                       {t("footer.availability.educationLabel")}
                     </dt>
-                    <dd className="text-right font-medium text-foreground">
+                    <dd className="font-medium text-foreground sm:text-right">
                       {t("footer.availability.educationValue")}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-4 py-2.5">
+                  <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="font-mono text-[11px] text-muted-foreground">
                       {t("footer.availability.statusLabel")}
                     </dt>
@@ -476,7 +479,7 @@ export function Footer(): React.ReactElement {
                       <span>{t("footer.availability.statusValue")}</span>
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-4 py-2.5">
+                  <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="font-mono text-[11px] text-muted-foreground">
                       {t("footer.availability.languagesLabel")}
                     </dt>
