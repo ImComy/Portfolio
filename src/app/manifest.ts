@@ -3,7 +3,7 @@ import { profile } from "@/data/profile";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${profile.shortName} — ${profile.domain}`,
+    name: `${profile.shortName} (Comy)`,
     short_name: profile.handle,
     description: profile.bio,
     start_url: "/",

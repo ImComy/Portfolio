@@ -494,7 +494,7 @@ export function Footer(): React.ReactElement {
       {/* Minimal grounded copyright bar underneath the bottom pixel dissolve */}
       <div className="mx-auto flex max-w-editorial flex-col justify-between gap-2 px-5 pb-16 pt-6 font-mono text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:px-8 lg:px-10">
         <span>
-          © {new Date().getFullYear()} {profile.shortName} · {profile.domain}
+          © {new Date().getFullYear()} {profile.shortName} · {profile.handle}
         </span>
         <span>
           {profile.languages.map((lang) => `${lang.name} (${lang.level})`).join(" · ")}

@@ -47,7 +47,7 @@ export default function OpenGraphImage(): ImageResponse {
               letterSpacing: "0.06em",
             }}
           >
-            <span>COMY · IMCOMY.VERCEL.APP</span>
+            <span>COMY · @IMCOMY</span>
           </div>
 
           <div

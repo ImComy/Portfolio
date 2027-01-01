@@ -35,7 +35,7 @@ export const profile: ProfileData = {
   name: "Ahmed El-Shazly Mohamed Abbas",
   shortName: "Ahmed El-Shazly",
   handle: "ImComy",
-  domain: "imcomy.vercel.app",
+  domain: "Comy",
   siteUrl: "https://imcomy.vercel.app",
   location: "Ismailia, Egypt",
   role: "MERN Stack Developer · UI/UX Designer",

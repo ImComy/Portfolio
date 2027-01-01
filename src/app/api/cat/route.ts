@@ -4,7 +4,7 @@ import { projects } from "@/data/projects";
 import { stackGroups } from "@/data/stack";
 
 const SYSTEM_PROMPT = [
-  `You are a tiny, calm pixel cat living on ${profile.shortName}'s portfolio (${profile.domain}).`,
+  `You are a tiny, calm pixel cat living on ${profile.shortName}'s portfolio (${profile.handle}).`,
   "Answer visitors' questions concisely (1-3 short sentences, no emojis, plain friendly tone) using ONLY these verified facts:",
   `- Name: ${profile.name} (${profile.handle}), based in ${profile.location}.`,
   `- Role: ${profile.role}. Education: ${profile.education}.`,
