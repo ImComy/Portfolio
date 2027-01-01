@@ -287,23 +287,15 @@ export function Footer(): React.ReactElement {
                         : t("footer.preview.availabilityTitle")}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex max-w-full items-center gap-1 rounded-ui border border-border bg-surface-elevated px-2 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+                <a
+                  href={profile.cvPath}
+                  download="Ahmed-El-Shazly-CV.pdf"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-ui border border-border bg-surface-elevated px-2.5 py-1 font-mono text-[10px] font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
                 >
-                  {copied ? (
-                    <>
-                      <Check className="h-3 w-3 shrink-0 text-accent" strokeWidth={2} />
-                      <span>{t("footer.copied")}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-                      <span className="truncate">{profile.email}</span>
-                    </>
-                  )}
-                </button>
+                  <FileText className="h-3 w-3 shrink-0 text-warm" strokeWidth={1.8} aria-hidden="true" />
+                  <span>{t("footer.downloadCv")}</span>
+                  <ArrowUpRight className="h-2.5 w-2.5 opacity-70 rtl:-scale-x-100" strokeWidth={1.8} aria-hidden="true" />
+                </a>
               </div>
 
               {/* Fixed-height Grid Stack: prevents layout/height jump when switching tabs */}
@@ -372,102 +364,87 @@ export function Footer(): React.ReactElement {
                   </div>
                 </div>
 
-                {/* Tab 2: Direct Links & CV */}
+                {/* Tab 2: Direct Links & CV (Clean 2-Column Directory) */}
                 <div
                   aria-hidden={tab !== "links"}
                   className={cn(
-                    "col-start-1 row-start-1 flex flex-col justify-center divide-y divide-border p-2 transition-opacity duration-150 sm:p-3",
+                    "col-start-1 row-start-1 grid grid-cols-1 gap-5 p-4 transition-opacity duration-150 sm:grid-cols-2 sm:p-5",
                     tab === "links"
                       ? "visible opacity-100"
                       : "invisible pointer-events-none opacity-0"
                   )}
                 >
-                  <a
-                    href={profile.links.github}
-                    target="_blank"
-                    rel="noopener noreferrer me"
-                    tabIndex={tab === "links" ? undefined : -1}
-                    className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Github className="h-4 w-4 text-accent" strokeWidth={1.75} />
-                      <div>
-                        <div className="text-sm font-medium text-foreground">
-                          {t("footer.github")}
-                        </div>
-                        <div className="font-mono text-[11px] text-muted-foreground">
-                          github.com/ImComy
-                        </div>
-                      </div>
+                  {/* Column 1: Code & Work */}
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                      {t("footer.linksGroups.work")}
+                    </p>
+                    <div className="divide-y divide-border/70 border-t border-border/70">
+                      {[
+                        { label: t("footer.github"), sub: "github.com/ImComy", href: profile.links.github, me: true, download: false },
+                        { label: t("footer.linkedin"), sub: "in/ahmedelshazly74", href: profile.links.linkedin, me: true, download: false },
+                        { label: "Codeforces", sub: "Im_Comy", href: profile.links.codeforces, me: true, download: false },
+                        { label: "LeetCode", sub: "ImComy", href: profile.links.leetcode, me: true, download: false },
+                        { label: t("footer.downloadCv"), sub: "PDF", href: profile.cvPath, me: false, download: true },
+                      ].map((item) => (
+                        <a
+                          key={item.label}
+                          href={item.href}
+                          target={item.download ? undefined : "_blank"}
+                          rel={item.download ? undefined : item.me ? "noopener noreferrer me" : "noopener noreferrer"}
+                          download={item.download ? "Ahmed-El-Shazly-CV.pdf" : undefined}
+                          tabIndex={tab === "links" ? undefined : -1}
+                          className="group flex items-center justify-between gap-2 py-2 text-xs transition-colors hover:text-accent"
+                        >
+                          <span className="font-medium text-foreground group-hover:text-accent">
+                            {item.label}
+                          </span>
+                          <span className="flex items-center gap-1 font-mono text-[10.5px] text-muted-foreground">
+                            <span>{item.sub}</span>
+                            <ArrowUpRight className="h-3 w-3 opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+                          </span>
+                        </a>
+                      ))}
                     </div>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-                  </a>
-
-                  <a
-                    href={profile.links.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer me"
-                    tabIndex={tab === "links" ? undefined : -1}
-                    className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Linkedin className="h-4 w-4 text-accent" strokeWidth={1.75} />
-                      <div>
-                        <div className="text-sm font-medium text-foreground">
-                          {t("footer.linkedin")}
-                        </div>
-                        <div className="font-mono text-[11px] text-muted-foreground">
-                          linkedin.com/in/ahmedelshazly74
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-                  </a>
-
-                  <div className="flex flex-wrap items-center gap-1.5 px-3 py-2.5">
-                    {[
-                      { label: "WhatsApp", href: profile.links.whatsapp, me: true },
-                      { label: "Telegram", href: profile.links.telegram, me: true },
-                      { label: profile.phone, href: "tel:+201030137541", me: false },
-                      { label: "Codeforces", href: profile.links.codeforces, me: true },
-                      { label: "LeetCode", href: profile.links.leetcode, me: true },
-                      { label: "Instagram", href: profile.links.instagram, me: true },
-                      { label: "Facebook", href: profile.links.facebook, me: true },
-                      { label: "Discord", href: profile.links.discord, me: true },
-                    ].map((s) => (
-                      <a
-                        key={s.label}
-                        href={s.href}
-                        target={s.href.startsWith("tel:") ? undefined : "_blank"}
-                        rel={s.href.startsWith("tel:") ? undefined : s.me ? "noopener noreferrer me" : "noopener noreferrer"}
-                        tabIndex={tab === "links" ? undefined : -1}
-                        className="inline-flex items-center gap-1 rounded-ui border border-border bg-surface px-2 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
-                      >
-                        <span>{s.label}</span>
-                        <ArrowUpRight className="h-2.5 w-2.5 rtl:-scale-x-100" strokeWidth={1.8} />
-                      </a>
-                    ))}
                   </div>
 
-                  <a
-                    href={profile.cvPath}
-                    download="Ahmed-El-Shazly-CV.pdf"
-                    tabIndex={tab === "links" ? undefined : -1}
-                    className="group flex items-center justify-between rounded-ui px-3 py-3 transition-colors hover:bg-surface"
-                  >
-                    <div className="flex items-center gap-3">
-                      <FileText className="h-4 w-4 text-warm" strokeWidth={1.75} />
-                      <div>
-                        <div className="text-sm font-medium text-foreground">
-                          {t("footer.downloadCv")}
-                        </div>
-                        <div className="font-mono text-[11px] text-muted-foreground">
-                          Ahmed-El-Shazly-CV.pdf
-                        </div>
-                      </div>
+                  {/* Column 2: Direct & Social */}
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                      {t("footer.linksGroups.social")}
+                    </p>
+                    <div className="divide-y divide-border/70 border-t border-border/70">
+                      {[
+                        { label: t("about.email"), sub: profile.email, href: `mailto:${profile.email}`, me: false },
+                        { label: "Phone", sub: profile.phone, href: "tel:+201030137541", me: false },
+                        { label: "WhatsApp", sub: "Ahmed_ElShazly505", href: profile.links.whatsapp, me: true },
+                        { label: "Telegram", sub: "@ImComy", href: profile.links.telegram, me: true },
+                        { label: "Instagram", sub: "@im_comy", href: profile.links.instagram, me: true },
+                        { label: "Facebook", sub: "ImComy", href: profile.links.facebook, me: true },
+                        { label: "Discord", sub: "ImComy", href: profile.links.discord, me: true },
+                      ].map((item) => {
+                        const isExternal = item.href.startsWith("http");
+                        return (
+                          <a
+                            key={item.label}
+                            href={item.href}
+                            target={isExternal ? "_blank" : undefined}
+                            rel={isExternal ? (item.me ? "noopener noreferrer me" : "noopener noreferrer") : undefined}
+                            tabIndex={tab === "links" ? undefined : -1}
+                            className="group flex items-center justify-between gap-2 py-2 text-xs transition-colors hover:text-accent"
+                          >
+                            <span className="font-medium text-foreground group-hover:text-accent">
+                              {item.label}
+                            </span>
+                            <span className="flex items-center gap-1 font-mono text-[10.5px] text-muted-foreground">
+                              <span>{item.sub}</span>
+                              <ArrowUpRight className="h-3 w-3 opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+                            </span>
+                          </a>
+                        );
+                      })}
                     </div>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-                  </a>
+                  </div>
                 </div>
 
                 {/* Tab 3: Calm Availability & Profile Snapshot */}

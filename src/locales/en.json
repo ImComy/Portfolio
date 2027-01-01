@@ -89,9 +89,11 @@
     "metaEducationVal": "B.Sc. CS, Suez Canal Univ. (2023–2027)",
     "metaLanguages": "Languages",
     "metaLanguagesVal": "Arabic (Native) · English (C1) · German (B1)",
+    "metaExperienceVal": "+3 years of experience",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "email": "Email",
+    "moreLinks": "More profiles",
     "deck": {
       "hint": "Drag, toss, or click to shuffle",
       "shuffle": "Next card",
@@ -388,6 +390,10 @@
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "downloadCv": "Download CV",
+    "linksGroups": {
+      "work": "Code & Work",
+      "social": "Direct & Social"
+    },
     "contactLinksLabel": "Contact and external links",
     "tabs": {
       "email": {

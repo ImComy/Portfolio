@@ -89,9 +89,11 @@
     "metaEducationVal": "بكالوريوس علوم الحاسب، جامعة قناة السويس (2023–2027)",
     "metaLanguages": "اللغات",
     "metaLanguagesVal": "العربية (الأم) · الإنجليزية (C1) · الألمانية (B1)",
+    "metaExperienceVal": "+3 سنوات من الخبرة",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "email": "البريد",
+    "moreLinks": "المزيد من الروابط",
     "deck": {
       "hint": "اسحب أو ارمِ أو اضغط لتبديل البطاقات",
       "shuffle": "البطاقة التالية",
@@ -388,6 +390,10 @@
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "downloadCv": "تحميل السيرة الذاتية",
+    "linksGroups": {
+      "work": "العمل والبرمجة",
+      "social": "التواصل والحسابات"
+    },
     "contactLinksLabel": "روابط التواصل والحسابات",
     "tabs": {
       "email": {

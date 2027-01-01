@@ -8,6 +8,7 @@ import { AboutSection } from "@/components/home/AboutSection";
 import { WorkShowcaseSection } from "@/components/home/WorkShowcaseSection";
 import { StackSection } from "@/components/home/StackSection";
 import { Divider } from "@/components/ui/Divider";
+import { SocialLinksDock } from "@/components/ui/SocialLinksDock";
 import { useI18n } from "@/components/layout/LocaleProvider";
 import { useAtmosphere } from "@/hooks/useAtmosphere";
 import { getAtmospherePalette } from "@/lib/atmosphere-palette";
@@ -62,6 +63,8 @@ export function HomeView(): React.ReactElement {
               <span>{t("hero.contact")}</span>
             </Link>
           </div>
+
+          <SocialLinksDock variant="hero" className="pt-1" />
         </div>
       </HeroSky>
 

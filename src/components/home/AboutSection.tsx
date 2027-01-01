@@ -3,13 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Github,
+  Briefcase,
   Globe,
   GraduationCap,
-  Linkedin,
-  Mail,
   MapPin,
 } from "lucide-react";
 import { useI18n } from "@/components/layout/LocaleProvider";
@@ -97,10 +96,14 @@ export function AboutSection(): React.ReactElement {
           <p className="text-muted-foreground">{t("about.p2")}</p>
         </div>
 
-        <ul className="space-y-2 pt-1 text-sm text-muted-foreground">
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 pt-1 text-sm text-muted-foreground sm:grid-cols-2">
           <li className="flex items-center gap-2.5">
             <MapPin className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />
             <span>{t("about.metaLocationVal")}</span>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Briefcase className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t("about.metaExperienceVal")}</span>
           </li>
           <li className="flex items-center gap-2.5">
             <GraduationCap className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />
@@ -112,63 +115,42 @@ export function AboutSection(): React.ReactElement {
           </li>
         </ul>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-border pt-5">
-          <Link
-            href="/diary"
-            className="group inline-flex h-9 items-center gap-1.5 rounded-ui bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90"
-          >
-            <span>{t("about.readStory")}</span>
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-          </Link>
+        <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
+            <Link
+              href="/diary"
+              className="group inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-ui bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 sm:h-9 sm:w-auto"
+            >
+              <span>{t("about.readStory")}</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </Link>
 
-          <a
-            href={profile.cvPath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-9 items-center gap-1 rounded-ui border border-border bg-surface-elevated px-3.5 text-sm font-medium text-foreground transition-colors hover:border-foreground/25 hover:bg-surface"
-          >
-            <span>{t("about.downloadCv")}</span>
-            <ArrowUpRight
-              className="h-3.5 w-3.5 opacity-75 rtl:-scale-x-100"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-          </a>
-
-          <div className="flex items-center gap-1">
             <a
-              href={profile.links.github}
+              href={profile.cvPath}
               target="_blank"
-              rel="noopener noreferrer me"
-              aria-label={t("about.github")}
-              title={t("about.github")}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 w-full items-center justify-center gap-1 rounded-ui border border-border bg-surface-elevated px-3.5 text-sm font-medium text-foreground transition-colors hover:border-foreground/25 hover:bg-surface sm:h-9 sm:w-auto"
             >
-              <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </a>
-            <a
-              href={profile.links.linkedin}
-              target="_blank"
-              rel="noopener noreferrer me"
-              aria-label={t("about.linkedin")}
-              title={t("about.linkedin")}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
-            >
-              <Linkedin className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </a>
-            <a
-              href={`mailto:${profile.email}`}
-              aria-label={t("about.email")}
-              title={profile.email}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
-            >
-              <Mail className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("about.downloadCv")}</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 opacity-75 rtl:-scale-x-100"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </a>
           </div>
+
+          <Link
+            href="/#stack-heading"
+            className="hidden items-center gap-1 font-mono text-xs text-muted-foreground transition-colors hover:text-accent sm:inline-flex"
+          >
+            <span>{t("nav.stack")}</span>
+            <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
         </div>
       </div>
 
